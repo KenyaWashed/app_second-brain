@@ -1,0 +1,13 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Quyền của cửa sổ chính: các lệnh lõi cơ bản, và kéo, thu nhỏ, phóng to, đóng cửa sổ vì app tự vẽ thanh tiêu đề. Lệnh riêng của app (items_*, ai_chat, ...) luôn được gọi từ cửa sổ này.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-close"
+  ]
+}

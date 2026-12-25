@@ -1,0 +1,259 @@
+// Trang Bản đồ: cảnh 3D phủ cả cửa sổ, bên trên là chú thích kiêm công tắc lớp, ô ghi và thanh tên nhánh.
+
+import { useEffect, useRef, useState, type FocusEvent } from "react";
+import Composer from "./Composer";
+import GroupPanel from "./GroupPanel";
+import { NOTES_KEY, readNotes } from "./notes";
+import NotesPanel, { rememberSeen, saveNotes } from "./NotesPanel";
+import Ruler, { type Stop } from "./Ruler";
+import { BrainScene, type SceneStats } from "./scene/BrainScene";
+import { MAP_LAYERS, type Layers } from "./scene/graph";
+import UsageBox from "./UsageBox";
+import { useGraph } from "./useGraph";
+import Icon from "../../core/ui/Icon";
+import { BranchMark, StatusMark } from "../../core/ui/Marks";
+import { readyProviders } from "../../core/connections";
+import { useStore } from "../../core/store";
+import { NEWS_SHAPE } from "../../core/types";
+import "./map.css";
+
+interface Props {
+  selectedBranch: string;
+  onSelectBranch: (id: string) => void;
+  onOpenItem: (id: string) => void;
+  onOpenSettings: () => void;
+  paused: boolean; // có ngăn đang mở đè lên bản đồ
+}
+
+/** Cửa sổ nhỏ để test điều khiển cảnh. Chỉ có khi chạy dev hoặc khi test đặt __KW_TEST__ trước lúc mở trang. */
+interface TestHook {
+  focus: (id: string) => void;
+  open: (groupId: string, leafId?: string) => void;
+  overview: () => void;
+  skipIntro: () => void;
+  locate: (id: string) => { x: number; y: number } | null;
+  stats: () => SceneStats;
+}
+declare global {
+  interface Window {
+    __KW_TEST__?: boolean;
+    __kwMap?: TestHook;
+  }
+}
+
+// Không có "Đã xong": việc đã xong không lên bản đồ, xem MAP_LAYERS trong scene/graph.ts.
+const LAYERS: [keyof Layers, string][] = [
+  ["doing", "Đang làm"],
+  ["todo", "Chưa làm"],
+  ["idea", "Ý tưởng"],
+  ["news", "News"],
+];
+
+const COMPOSER_REST = 64; // chiều cao ô ghi lúc thu gọn, khớp với map.css
+
+export default function MapView({ selectedBranch, onSelectBranch, onOpenItem, onOpenSettings, paused }: Props) {
+  const { brain, settings, hasKey } = useStore();
+  const pageRef = useRef<HTMLElement>(null);
+  const hostRef = useRef<HTMLDivElement>(null);
+  const legendRef = useRef<HTMLDivElement>(null);
+  const dockRef = useRef<HTMLDivElement>(null);
+  const composerRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const notesRef = useRef<HTMLElement>(null);
+  const sceneRef = useRef<BrainScene | null>(null);
+  const standing = useRef<{ el: Element; row: number; group: string } | null>(null); // nút trong bảng mà bàn phím đang đứng
+  const [layers, setLayers] = useState<Layers>(MAP_LAYERS);
+  const [focus, setFocus] = useState<string | null>(null);
+  const [opened, setOpened] = useState<{ group: string; leaf: string | null } | null>(null); // nhóm đang mở trên bản đồ
+  const [cardFirst, setCardFirst] = useState(false); // thẻ của ô ghi hay bảng của nhóm được hiện khi không đủ chỗ cho cả hai: thứ vừa dùng sau cùng
+  const [webglError, setWebglError] = useState("");
+  // Ô ghi chú bên phải: chữ đang ghi và trạng thái mở, thu gọn nằm ở localStorage của máy này.
+  const [notes, setNotes] = useState(() => {
+    let saved = readNotes(null);
+    try {
+      saved = readNotes(localStorage.getItem(NOTES_KEY));
+    } catch {
+      // trình duyệt chặn localStorage thì ô ghi chú vẫn dùng được, chỉ không nhớ
+    }
+    rememberSeen(saved.seen, saved.hints, saved.size);
+    return { text: saved.text, open: saved.open };
+  });
+  useEffect(() => saveNotes(notes.text, notes.open), [notes]);
+  // Mở hay thu gọn bằng bàn phím thì con trỏ đi theo: mở thì vào ô chữ, thu gọn thì về nút "Ghi chú".
+  const toggleNotes = (open: boolean) => {
+    setNotes((n) => ({ ...n, open }));
+    if (open) requestAnimationFrame(() => pageRef.current?.querySelector<HTMLElement>(".map-notes-text")?.focus()); // đóng thì con trỏ vẫn ở tay nắm
+  };
+
+  const graph = useGraph(layers);
+  const openFrame = opened ? graph.frames.find((f) => f.groups.some((g) => g.id === opened.group)) : undefined;
+  const openGroup = openFrame?.groups.find((g) => g.id === opened?.group);
+  const panel = openGroup?.id; // đổi nhóm là bảng mới, phải đo lại
+
+  // Cảnh 3D sống lâu hơn một lần vẽ của React, nên nó luôn gọi bản mới nhất của các hàm này.
+  const live = useRef({ graph, onSelectBranch, onOpenItem, onOpenSettings });
+  live.current = { graph, onSelectBranch, onOpenItem, onOpenSettings };
+
+  // Tạo cảnh một lần khi vào trang, dọn khi rời trang.
+  useEffect(() => {
+    if (!hostRef.current) return;
+    let scene: BrainScene;
+    try {
+      scene = new BrainScene(hostRef.current, {
+        onFocus: (id) => {
+          setFocus(id);
+          if (live.current.graph.frames.some((f) => f.id === id && f.kind === "branch")) live.current.onSelectBranch(id!);
+        },
+        onGroup: (group, leaf) => {
+          setOpened(group === null ? null : { group, leaf });
+          setCardFirst(false);
+        },
+        onOpen: (id) => live.current.onOpenItem(id),
+        onOpenAi: () => live.current.onOpenSettings(),
+      });
+    } catch (err) {
+      console.error("[map] không tạo được WebGL:", err);
+      setWebglError("Máy này không vẽ được 3D (WebGL). Bạn vẫn ghi thêm được ở ô bên dưới, và xem mọi việc ở trang Cây.");
+      return;
+    }
+    sceneRef.current = scene;
+    if (import.meta.env.DEV || window.__KW_TEST__) {
+      window.__kwMap = {
+        focus: (id) => scene.goTo(id),
+        open: (groupId, leafId) => scene.openGroup(groupId, leafId),
+        overview: () => scene.goTo(null),
+        skipIntro: () => void scene.skipIntro(),
+        locate: (id) => scene.locate(id),
+        stats: () => scene.stats(),
+      };
+    }
+    return () => {
+      scene.dispose();
+      sceneRef.current = null;
+      setFocus(null);
+      setOpened(null);
+      delete window.__kwMap;
+    };
+  }, []);
+
+  useEffect(() => sceneRef.current?.setGraph(graph), [graph]);
+  useEffect(() => sceneRef.current?.setPaused(paused), [paused]);
+
+  // Báo cho cảnh biết phần dưới và bên phải bị che bao nhiêu, để hình luôn nằm giữa phần còn trống.
+  useEffect(() => {
+    // Bảng của nhóm và ô ghi chú không bao giờ hiện cùng lúc, cái nào đang hiện thì bản đồ né cái đó.
+    const page = pageRef.current, dock = dockRef.current, composer = composerRef.current, legend = legendRef.current, side = panelRef.current ?? notesRef.current;
+    if (!page || !dock || !composer) return;
+    const measure = () => {
+      const { bottom, right } = page.getBoundingClientRect(), box = composer.getBoundingClientRect(), dockTop = dock.getBoundingClientRect().top;
+      // Màn hình rộng: bảng của nhóm đứng bên phải. Hẹp: nó và chú thích nằm trên ô ghi, thứ nào đang ẩn thì cao 0.
+      const beside = side !== null && getComputedStyle(side).position === "absolute";
+      const stacked = [legend, beside ? null : side].flatMap((el) => el?.getBoundingClientRect() ?? []).filter((b) => b.height > 0 && b.bottom <= dockTop + 1);
+      const covered = bottom - Math.min(dockTop, ...stacked.map((b) => b.top));
+      const rest = covered - composer.offsetHeight + COMPOSER_REST;
+      const top = parseFloat(getComputedStyle(page).getPropertyValue("--hh")) || 60;
+      const left = beside && side.offsetWidth ? side.getBoundingClientRect().left : right;
+      page.style.setProperty("--map-rest", (box.right > left ? covered : rest) + "px"); // bảng của nhóm dừng lại trên ô ghi, kể cả lúc ô ghi mở cao
+      document.documentElement.style.setProperty("--side", right - left + "px"); // thông báo tránh bảng ra, xem toast.css
+      sceneRef.current?.setInsets(top, covered, rest, right - left);
+    };
+    const observer = new ResizeObserver(measure);
+    for (const el of [page, dock, composer, side]) if (el) observer.observe(el);
+    measure();
+    return () => {
+      observer.disconnect();
+      document.documentElement.style.removeProperty("--side");
+    };
+  }, [webglError, panel, notes.open]);
+
+  // Ghi lại nút đang đứng. Bấm chuột thì không cần: chỉ người dùng bàn phím mới lạc khi nút đó biến mất.
+  const onFocusIn = (e: FocusEvent<HTMLElement>) => {
+    const side = e.target.closest(".map-side"), row = e.target.closest(".map-side-row");
+    standing.current = side && panel && e.target.matches(":focus-visible") ? { el: e.target, row: row ? [...side.querySelectorAll(".map-side-row")].indexOf(row) : -1, group: panel } : null;
+  };
+
+  // Nút đó vừa bị gỡ (bảng khép lại, bài vừa đọc rời danh sách) thì đưa bàn phím tới chỗ gần nhất, đừng để rơi về đầu trang.
+  useEffect(() => {
+    const was = standing.current;
+    if (!was || was.el.isConnected) return;
+    standing.current = null;
+    const rows = panelRef.current?.querySelectorAll<HTMLElement>(".map-side-name");
+    const next = rows?.[Math.min(was.row, rows.length - 1)]
+      ?? panelRef.current?.querySelector("button")
+      ?? pageRef.current?.querySelector<HTMLElement>(`.map-groups [data-group="${CSS.escape(was.group)}"]`)
+      ?? pageRef.current?.querySelector<HTMLElement>(".map-stop[aria-current]");
+    next?.focus();
+  });
+
+  const stops: Stop[] = [
+    { id: null, name: "Toàn cảnh", label: "Toàn cảnh", percent: null },
+    ...graph.frames.map((f): Stop => {
+      const count = f.kind === "ai" ? readyProviders(settings, hasKey).length : f.groups.reduce((n, g) => n + g.leaves.length, 0);
+      const detail = f.kind === "branch" ? `xong ${f.percent}%` : f.kind === "news" ? `${count} bài chưa đọc` : `${count} mô hình`;
+      return { id: f.id, name: f.name, label: `${f.name}, ${detail}`, percent: f.percent };
+    }),
+  ];
+
+  // Bấm lần nữa vào chỗ đang đứng thì mở nó ra, giống như bấm lần nữa vào khung trên bản đồ. Đang mở một nhóm thì về khung trước.
+  const goTo = (id: string | null) => {
+    const frame = id !== null && id === focus && !opened ? graph.frames.find((f) => f.id === id) : undefined;
+    if (frame?.kind === "ai") onOpenSettings();
+    else if (frame?.itemId) onOpenItem(frame.itemId);
+    else sceneRef.current?.goTo(id);
+  };
+
+  // Bản đồ chỉ bấm được bằng chuột, nên các nhóm của khung đang đứng có thêm một hàng nút cho người dùng bàn phím.
+  const here = openGroup ? undefined : graph.frames.find((f) => f.id === focus && f.kind !== "ai");
+  const openByKey = (id: string) => {
+    sceneRef.current?.openGroup(id);
+    requestAnimationFrame(() => panelRef.current?.querySelector("button")?.focus());
+  };
+
+  return (
+    <section className="map-page always-dark" ref={pageRef}>
+      <h1 className="sr-only">Bản đồ</h1>
+      <div className="map-scene" ref={hostRef} role="img" aria-label={`Bản đồ 3D của bộ não, ${brain.branches.length} nhánh. Dùng các nút ở cuối trang hoặc phím mũi tên trái, phải để đi tới từng nhánh.`} />
+      <div className="map-shade" aria-hidden="true" />
+
+      {webglError && <p className="map-error" role="alert"><Icon name="alert" className="h-5 w-5 shrink-0" />{webglError}</p>}
+
+      <div className={"map-hud" + (cardFirst ? " is-card-first" : "")} onFocus={onFocusIn} onBlur={() => { standing.current = null; }}>
+        {!webglError && (
+          <div className="map-legend" ref={legendRef} role="group" aria-label="Loại đang hiện trên bản đồ">
+            {LAYERS.map(([key, label]) => (
+              <button key={key} type="button" aria-pressed={layers[key]} aria-label={label} title={layers[key] ? `Ẩn: ${label}` : `Hiện: ${label}`} onClick={() => setLayers((l) => ({ ...l, [key]: !l[key] }))}>
+                <i>{key === "news" ? <BranchMark shape={NEWS_SHAPE} size={15} /> : <StatusMark kind={key} size={15} />}</i>
+                <span>{label}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        {openFrame && openGroup && (
+          <GroupPanel key={openGroup.id} ref={panelRef} frame={openFrame} group={openGroup} picked={opened?.leaf ?? null} onPick={(id) => sceneRef.current?.select(id)} onClose={() => sceneRef.current?.goTo(openFrame.id)} onOpenItem={onOpenItem} />
+        )}
+        {/* Thanh ghi chú dính mép phải. Tay nắm đứng cùng bên, bấm để kéo ra hay đẩy vào. */}
+        {!openGroup && !webglError && (
+          <>
+            <button type="button" className={"map-notes-tab" + (notes.open ? " is-open" : "")} aria-expanded={notes.open} aria-controls="map-notes" onClick={() => toggleNotes(!notes.open)} title={notes.open ? "Đóng thanh ghi chú" : "Mở thanh ghi chú"}>
+              <Icon name={notes.open ? "arrowRight" : "arrowLeft"} className="h-4 w-4" /><span>Ghi chú</span>
+            </button>
+            <UsageBox />
+            {notes.open && <NotesPanel ref={notesRef} text={notes.text} onText={(text) => setNotes((n) => ({ ...n, text }))} fallbackBranchId={selectedBranch} />}
+          </>
+        )}
+        <div className="map-dock" ref={dockRef}>
+          {brain.branches.length === 0 && <p className="map-empty">Chưa có nhánh nào. Vào trang Sửa để tạo nhánh đầu tiên.</p>}
+          <div className="map-composer" ref={composerRef}>
+            <Composer fallbackBranchId={selectedBranch} onOpenItem={onOpenItem} onUse={() => setCardFirst(true)} />
+          </div>
+          {!webglError && <Ruler stops={stops} current={focus} onGo={goTo} />}
+        </div>
+        {!!here?.groups.length && (
+          <nav className="map-groups" aria-label={`Các nhóm trong ${here.name}`}>
+            {here.groups.map((g) => <button key={g.id} type="button" data-group={g.id} onClick={() => openByKey(g.id)}>{g.name}</button>)}
+          </nav>
+        )}
+      </div>
+    </section>
+  );
+}

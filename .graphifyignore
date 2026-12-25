@@ -1,0 +1,8 @@
+# runtime WebView2 data, build output, app icons
+data/
+KenyaWashed/
+dist/
+node_modules/
+src-tauri/icons/
+src-tauri/target/
+design/

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<title>Brain 3D mockups</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #070708; }
+  #cv { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+  #cap { position: fixed; left: 36px; top: 30px; font: 500 11px/1.6 ui-monospace, "IBM Plex Mono", Consolas, monospace; color: #e8e8ec; letter-spacing: 0.18em; text-transform: uppercase; pointer-events: none; }
+  #cap b { display: block; font-weight: 600; color: #fff; }
+  #cap span { display: block; font-size: 20px; letter-spacing: 0.06em; font-family: "Inter", "Segoe UI", sans-serif; font-weight: 300; text-transform: none; margin: 4px 0 6px; }
+  #cap i { font-style: normal; color: #8d8d96; letter-spacing: 0.12em; }
+  .corner { position: fixed; width: 14px; height: 14px; border-color: rgba(255,255,255,0.35); border-style: solid; pointer-events: none; }
+  .tl { left: 16px; top: 16px; border-width: 1px 0 0 1px; } .tr { right: 16px; top: 16px; border-width: 1px 1px 0 0; }
+  .bl { left: 16px; bottom: 16px; border-width: 0 0 1px 1px; } .br { right: 16px; bottom: 16px; border-width: 0 1px 1px 0; }
+  #legend { position: fixed; right: 36px; bottom: 30px; font: 500 10px/1.9 ui-monospace, Consolas, monospace; color: #9a9aa3; letter-spacing: 0.14em; text-transform: uppercase; text-align: right; pointer-events: none; }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;600&family=IBM+Plex+Mono:wght@500;600&display=swap" />
+<script type="importmap">
+{ "imports": { "three": "./lib/three.module.js", "three/addons/": "./lib/addons/" } }
+</script>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="cap"></div>
+<div id="legend"></div>
+<span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+<script type="module">
+  const style = new URLSearchParams(location.search).get("s") || "a";
+  import(`./styles/${style}.js`).then(() => { window.__ready = true; }).catch((e) => {
+    document.getElementById("cap").textContent = "ERROR " + e.message;
+    console.error(e);
+  });
+</script>
+</body>
+</html>

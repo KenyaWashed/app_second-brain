@@ -1,0 +1,249 @@
+/* Trang Dự án. */
+
+.pj-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pj-fig {
+  width: 84px;
+  height: 84px;
+  flex: none;
+  margin: -14px 0;
+  color: var(--gold);
+}
+
+.pj-tabs {
+  margin-bottom: 36px;
+}
+
+/* Bảng: ba cột cách nhau bằng đường kẻ dọc, không đóng hộp. */
+.pj-board {
+  --gap: 28px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.pj-col {
+  padding: 0 var(--gap);
+  border-left: 1px solid var(--line);
+}
+
+.pj-col:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.pj-col:last-child {
+  padding-right: 0;
+}
+
+.pj-col h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding-bottom: 12px;
+  font-size: 15px;
+}
+
+.pj-count {
+  margin-left: auto;
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.pj-col ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pj-add {
+  display: flex;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  transition: border-color 0.15s ease;
+}
+
+/* Dấu cộng nằm thẳng cột với dấu trạng thái ở các dòng dưới. */
+.pj-add > svg {
+  flex: none;
+  margin: 0 11px 0 -1px;
+  color: var(--mute);
+}
+
+.pj-add input {
+  flex: 1;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 14px;
+}
+
+/* Vạch vàng dưới ô thay cho viền focus bao quanh. */
+.pj-add input:focus-visible {
+  outline: none;
+}
+
+.pj-add button {
+  flex: none;
+  margin-right: -15px;
+}
+
+.pj-add:focus-within {
+  box-shadow: 0 1px 0 0 var(--gold);
+}
+
+.pj-empty {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  color: var(--mute);
+  font-size: 13px;
+}
+
+/* Một việc. */
+.pj-task {
+  position: relative;
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  padding: 8px 0 6px;
+  border-top: 1px solid var(--line);
+  animation: fadeIn 0.25s ease;
+}
+
+.pj-task > svg {
+  align-self: start;
+  margin-top: 11px;
+}
+
+.pj-name {
+  grid-column: 2 / -1;
+  justify-content: flex-start;
+  padding: 7px 0;
+  border: 0;
+  font-size: 14px;
+  line-height: 22px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.pj-name:focus-visible {
+  outline-offset: 0;
+}
+
+.pj-name:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.pj-task[data-kind="done"] > svg,
+.pj-task[data-kind="done"] .pj-name {
+  color: var(--mute);
+}
+
+/* Đang làm: đoạn kẻ dọc cạnh việc đó đổi thành vàng. */
+.pj-task[data-kind="doing"]::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  left: calc(-1 * var(--gap) - 2px);
+  width: 3px;
+  background: var(--gold-fill);
+}
+
+.pj-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-self: start;
+  grid-column: 2;
+  gap: 0 14px;
+}
+
+/* .tag là hộp flex nên không tự hiện dấu ba chấm; để dạng khối thì tên nhóm dài mới cắt gọn. */
+.pj-meta .tag {
+  display: block;
+}
+
+.pj-meta .du-tag,
+.pj-meta .pj-idea {
+  flex: none;
+}
+
+/* Kéo lên để hàng nút 38px ngang tầm với dòng chữ 18px bên cạnh.
+   Nút chuyển cột hơi mờ khi không dùng tới, rõ lên khi rê chuột hoặc đi bằng bàn phím.
+   Đừng mờ hơn 0.75: đây là chỗ duy nhất trên trang để chuyển cột, mờ quá là không ai thấy. */
+.pj-acts {
+  display: flex;
+  align-self: start;
+  margin: -10px -11px 0 0;
+}
+
+@media (hover: hover) and (min-width: 1001px) {
+  .pj-acts {
+    opacity: 0.75;
+    transition: opacity 0.15s ease;
+  }
+
+  .pj-task:hover .pj-acts,
+  .pj-task:focus-within .pj-acts {
+    opacity: 1;
+  }
+}
+
+/* Chưa có nhánh nào. */
+.pj-none {
+  border-top: 1px solid var(--line);
+}
+
+.pj-none-fig {
+  width: 120px;
+  margin-bottom: 12px;
+  color: var(--mute);
+}
+
+.pj-none-title {
+  color: var(--ink);
+  font-size: 17px;
+}
+
+/* Nút ở đây cao 44px. */
+@media (max-width: 1000px) {
+  .pj-acts {
+    margin: -13px -14px 0 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .pj-tabs {
+    margin-bottom: 28px;
+  }
+
+  .pj-fig {
+    width: 64px;
+    height: 64px;
+  }
+
+  .pj-board {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 44px;
+  }
+
+  .pj-col {
+    padding: 0;
+    border-left: 0;
+  }
+
+  /* Không còn đường kẻ dọc nên vạch vàng nằm ở mép màn hình. */
+  .pj-task[data-kind="doing"]::before {
+    left: -20px;
+  }
+}

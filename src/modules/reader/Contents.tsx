@@ -1,0 +1,99 @@
+// Ngăn mục lục bên phải: danh sách trang (khi cửa sổ hẹp) và cả cây dạng danh sách gập mở được.
+
+import { useState, type CSSProperties, type ReactNode } from "react";
+import Icon from "../../core/ui/Icon";
+import { BranchMark } from "../../core/ui/Marks";
+import { useStore } from "../../core/store";
+import { branchPercent, branchProgress, branchShape } from "../../core/helpers";
+import { NAV, type ViewName } from "../../core/nav";
+import { NEWS_SHAPE, TOPICS, type Shape } from "../../core/types";
+import { Drawer, NewsRow, TaskRow } from "./Reader";
+import "./reader.css";
+
+interface Props {
+  open: boolean;
+  view: ViewName;
+  onView: (v: ViewName) => void;
+  onClose: () => void;
+  onOpenItem: (id: string) => void;
+  onWelcome: () => void;
+}
+
+/** Một nhánh gập mở được. Vạch dưới tên nhánh dài theo phần trăm đã xong. */
+function BranchFold({ shape, name, note, pct = 0, children }: { shape: Shape; name: string; note: string; pct?: number; children: ReactNode }) {
+  return (
+    <details className="rd-branch" open>
+      <summary>
+        <BranchMark shape={shape} size={18} />
+        <span className="rd-name">{name}</span>
+        <span className="rd-num">{note}</span>
+        <Icon name="chevronRight" className="h-4 w-4 shrink-0" />
+        <span className="pct-bar" style={{ "--pct": pct + "%" } as CSSProperties} aria-hidden="true" />
+      </summary>
+      <div className="rd-inside">{children}</div>
+    </details>
+  );
+}
+
+/** Một nhóm hoặc một chủ đề, đóng sẵn để mục lục mở ra vẫn gọn. Chỉ dựng các dòng bên trong khi nhóm mở, nên có hàng trăm việc vẫn nhẹ. */
+function GroupFold({ name, count, children }: { name: string; count: number; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <details className="rd-group" onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary>
+        <span className="rd-name">{name}</span>
+        <span className="rd-num">{count}</span>
+        <Icon name="chevronRight" className="h-4 w-4 shrink-0" />
+      </summary>
+      {open && (count ? children : <p className="note">Nhóm này chưa có việc nào.</p>)}
+    </details>
+  );
+}
+
+export default function Contents({ open, view, onView, onClose, onOpenItem, onWelcome }: Props) {
+  const { brain } = useStore();
+  const unread = brain.news.filter((n) => !n.read);
+
+  return (
+    <Drawer id="contents" open={open} titleId="contents-title" closeLabel="Đóng mục lục" heading={<h2 id="contents-title">Mục lục</h2>} onClose={onClose}>
+      <nav className="rd-pages" aria-label="Các trang trong mục lục">
+        {NAV.map((item) => (
+          <button key={item.id} type="button" aria-current={view === item.id ? "page" : undefined} onClick={() => onView(item.id)}>
+            <span>{item.label}</span>
+            {item.id === "news" && unread.length > 0 && <span className="rd-num">{unread.length} bài mới</span>}
+          </button>
+        ))}
+      </nav>
+
+      {brain.branches.length === 0 && <p className="note">Chưa có nhánh nào. Thêm nhánh đầu tiên ở trang Sửa.</p>}
+      {brain.branches.map((b) => {
+        const groups = brain.groups.filter((g) => g.branchId === b.id);
+        const nodes = brain.nodes.filter((n) => n.branchId === b.id);
+        const loose = nodes.filter((n) => !groups.some((g) => g.id === n.groupId));
+        const pct = branchPercent(brain, b.id);
+        const hasTasks = branchProgress(brain, b.id).total > 0;
+        return (
+          <BranchFold key={b.id} shape={branchShape(b)} name={b.name} note={hasTasks ? pct + "%" : "chưa có việc"} pct={pct}>
+            {groups.map((g) => {
+              const inside = nodes.filter((n) => n.groupId === g.id);
+              return <GroupFold key={g.id} name={g.name} count={inside.length}>{inside.map((n) => <TaskRow key={n.id} node={n} onOpen={onOpenItem} />)}</GroupFold>;
+            })}
+            {loose.length > 0 && <GroupFold name="Chưa vào nhóm" count={loose.length}>{loose.map((n) => <TaskRow key={n.id} node={n} onOpen={onOpenItem} />)}</GroupFold>}
+            {groups.length + loose.length === 0 && <p className="note">Nhánh này chưa có nhóm hay việc nào.</p>}
+          </BranchFold>
+        );
+      })}
+
+      <BranchFold shape={NEWS_SHAPE} name="News" note={unread.length ? `${unread.length} bài mới` : "đã đọc hết"}>
+        {TOPICS.map((t) => {
+          const inside = unread.filter((n) => n.topic === t);
+          return inside.length > 0 && <GroupFold key={t} name={t} count={inside.length}>{inside.map((n) => <NewsRow key={n.id} title={n.title} minutes={n.minutes} onOpen={() => onOpenItem(n.id)} />)}</GroupFold>;
+        })}
+        {unread.length === 0 && <p className="note">Không còn bài nào chưa đọc.</p>}
+      </BranchFold>
+
+      <p className="rd-total">{brain.branches.length} nhánh, {brain.nodes.length} việc, {brain.news.length} tin</p>
+      <button type="button" className="rd-welcome" onClick={onWelcome}>Xem lại trang giới thiệu</button>
+    </Drawer>
+  );
+}

@@ -1,0 +1,438 @@
+/* Trang Sửa: cây để chọn, khung ô sửa, và phần JSON ở cuối. */
+
+.ed-add,
+.ed-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Nút nằm trên dãy núi lưới nên cần nền đặc để chữ dễ đọc. */
+.ed-add button {
+  background: var(--bg);
+}
+
+.ed-desk {
+  display: grid;
+  grid-template-columns: minmax(300px, 400px) minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+  scroll-margin-top: calc(var(--hh) + 16px);
+}
+
+/* Ô lọc: cùng kiểu với ô tìm trên top bar. */
+.ed-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 42px;
+  padding-left: 12px;
+  border: 1px solid var(--line-strong);
+  color: var(--mute);
+  transition: border-color 0.15s ease;
+}
+
+.ed-filter:focus-within {
+  border-color: var(--gold);
+}
+
+.ed-filter svg {
+  flex: none;
+}
+
+.ed-filter input {
+  flex: 1;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  font-size: 14px;
+}
+
+.ed-filter input:focus-visible {
+  outline: none;
+}
+
+.ed-filter button {
+  width: 40px;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ed-tree {
+  position: relative; /* để offsetTop của dòng tính từ đầu cây */
+  max-height: max(440px, calc(100vh - 330px));
+  margin-top: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.ed-row,
+.ed-head {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  font-size: 14px;
+  text-align: left;
+}
+
+.ed-row {
+  color: var(--ink);
+}
+
+.ed-row:hover {
+  background: var(--surface2);
+}
+
+.ed-row:focus-visible {
+  outline-offset: -2px;
+}
+
+.ed-row[aria-selected="true"] {
+  background: var(--gold-soft);
+  color: var(--gold);
+}
+
+.ed-row.is-branch,
+.ed-head {
+  margin-top: 14px;
+  font-weight: 500;
+}
+
+.ed-row.is-branch:first-child {
+  margin-top: 0;
+}
+
+.ed-head {
+  color: var(--mute);
+}
+
+.ed-row.is-node:not([aria-selected="true"]) .ed-row-name,
+.ed-row.is-news:not([aria-selected="true"]) .ed-row-name {
+  color: var(--mute);
+}
+
+.ed-row.is-node:hover:not([aria-selected="true"]) .ed-row-name,
+.ed-row.is-news:hover:not([aria-selected="true"]) .ed-row-name {
+  color: var(--ink);
+}
+
+.ed-row-name {
+  flex: 1;
+  overflow: hidden;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ed-row-count {
+  flex: none;
+  margin-left: auto;
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.ed-row[aria-selected="true"] .ed-row-count {
+  color: inherit;
+}
+
+/* Nét nối của cây. Mỗi cột rộng 16px cộng khoảng cách 10px; nét dọc rơi đúng giữa dấu của dòng cha. */
+.ed-guide {
+  position: relative;
+  width: 16px;
+  flex: none;
+  align-self: stretch;
+}
+
+.ed-guide::before,
+.ed-guide::after {
+  content: "";
+  position: absolute;
+  left: 7.5px;
+  background: var(--line-strong);
+}
+
+.ed-guide::before {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+
+.ed-guide::after {
+  top: 50%;
+  right: -5px;
+  height: 1px;
+}
+
+.ed-guide.is-end::before {
+  bottom: 50%;
+}
+
+.ed-guide.is-line::after,
+.ed-guide.is-blank::before,
+.ed-guide.is-blank::after {
+  content: none;
+}
+
+.ed-none {
+  padding: 24px 12px;
+  color: var(--mute);
+  overflow-wrap: anywhere;
+}
+
+/* Ô sửa */
+.ed-pane {
+  display: grid;
+  gap: 18px;
+  padding: 28px;
+}
+
+.ed-pane h2 {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.ed-pane h2 svg {
+  margin-top: 4px;
+}
+
+/* Tên quá dài thì cắt ở ba dòng, chữ đầy đủ nằm trong ô ngay dưới. */
+.ed-pane h2 span {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.ed-where {
+  margin-top: -10px;
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.ed-field {
+  display: grid;
+  gap: 6px;
+}
+
+.ed-field > span,
+.ed-shapes legend {
+  padding: 0;
+  color: var(--mute);
+  font-size: 13px;
+}
+
+/* Trình duyệt tự thụt chữ trong ô chọn 4px, bớt lại cho thẳng với các ô chữ. */
+.ed-field select.field {
+  padding-left: 8px;
+}
+
+.ed-field textarea {
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.ed-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.ed-shapes {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ed-shapes > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.ed-shapes label {
+  position: relative; /* giữ ô radio ẩn nằm trong nút của nó */
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  color: var(--mute);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.ed-shapes label:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.ed-shapes label:has(:checked) {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+  color: var(--gold);
+}
+
+.ed-shapes label:has(:focus-visible) {
+  outline: 1px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.ed-shapes p {
+  margin-top: 8px;
+  color: var(--mute);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.ed-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+/* Chữ của nút xoá thẳng hàng với mép trái các ô. */
+.ed-foot .ghost {
+  margin-left: -14px;
+}
+
+.ed-back {
+  display: none;
+}
+
+.ed-empty {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 20px;
+  min-height: 480px;
+  color: var(--mute);
+}
+
+.ed-empty svg {
+  width: 200px;
+  height: 200px;
+  color: var(--line-strong);
+}
+
+/* JSON */
+.ed-json {
+  margin-top: 56px;
+  border-top: 1px solid var(--line);
+}
+
+.ed-json summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 56px;
+  font-size: 15px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.ed-json summary::-webkit-details-marker {
+  display: none;
+}
+
+.ed-json summary::after {
+  content: "+";
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 18px;
+}
+
+.ed-json[open] summary::after {
+  content: "\2212";
+}
+
+.ed-json textarea {
+  display: block;
+  min-height: 260px;
+  margin: 4px 0 14px;
+  padding: 14px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+@media (max-width: 1000px) {
+  .ed-desk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Chỉ hiện một bên: cây, hoặc ô sửa của dòng đang chọn. */
+  .ed-desk.has-item .ed-side,
+  .ed-empty {
+    display: none;
+  }
+
+  .ed-tree {
+    max-height: max(360px, 62vh);
+  }
+
+  .ed-row,
+  .ed-head,
+  .ed button,
+  .ed .field {
+    min-height: 44px;
+  }
+
+  .ed .ed-back {
+    display: inline-flex;
+    justify-self: start;
+    margin: -8px 0 -6px -14px;
+  }
+}
+
+@media (max-width: 640px) {
+  .ed-pane {
+    padding: 20px 18px;
+  }
+
+  .ed-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ed-pane h2 {
+    font-size: 22px;
+  }
+
+  .ed-pane h2 svg {
+    margin-top: 1px;
+  }
+
+  /* Bảy hình nằm vừa một hàng ở 390px. */
+  .ed-shapes > div {
+    gap: 4px;
+  }
+
+  .ed-shapes label {
+    flex: 1 1 36px;
+    width: auto;
+  }
+}

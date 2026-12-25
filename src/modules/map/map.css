@@ -1,0 +1,1363 @@
+/* Trang Bản đồ. Cảnh 3D phủ cả cửa sổ, nằm sau top bar trong suốt. Trang này luôn tối. */
+
+.map-page {
+  position: relative;
+  isolation: isolate;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 440px;
+  margin-top: calc(var(--hh) * -1);
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.map-scene,
+.map-shade {
+  position: absolute;
+  inset: 0;
+}
+
+.map-scene {
+  overflow: hidden;
+  user-select: none;
+  animation: fadeIn 0.5s ease both;
+}
+
+.map-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+/* Tối dần ở rìa, ở đáy và sau top bar, để chữ của giao diện đọc rõ trên lưới. */
+.map-shade {
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 90%, transparent), color-mix(in srgb, var(--bg) 72%, transparent) 48px, transparent 104px),
+    linear-gradient(0deg, color-mix(in srgb, var(--bg) 92%, transparent), color-mix(in srgb, var(--bg) 60%, transparent) 90px, transparent 210px),
+    radial-gradient(ellipse at 50% 46%, transparent 52%, color-mix(in srgb, var(--bg) 62%, transparent) 100%);
+}
+
+/* Đang có thẻ để đọc hoặc duyệt thì cảnh lùi lại phía sau. */
+.map-shade::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.map-page:has(.map-card) .map-shade::after {
+  opacity: 0.5;
+}
+
+/* ---- Chữ trên bản đồ. Cỡ ở đây là cỡ lớn nhất, labels.ts chỉ thu nhỏ lại. ---- */
+
+.map-labels {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.map-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  color: var(--ink);
+  line-height: 1.15;
+  text-shadow: 0 0 2px var(--bg), 0 0 4px var(--bg), 0 0 8px var(--bg), 0 0 12px var(--bg);
+  white-space: nowrap;
+  transform-origin: 0 0;
+  transition: none !important; /* labels.ts đo bề rộng ngay sau khi đổi --leaf; base.css đặt transition 0.01ms khi giảm chuyển động, đủ để số đo ra là số cũ */
+  will-change: transform, opacity;
+}
+
+.map-label b {
+  display: block;
+  font-weight: inherit;
+}
+
+.map-label.is-core {
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+}
+
+.map-label.is-frame {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  font-size: 43px;
+  font-weight: 300;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.map-label.is-frame b {
+  padding: 0.12em 0; /* chừa chỗ cho dấu của chữ hoa như Ạ, Ế */
+}
+
+.map-label.is-frame i {
+  color: var(--gold);
+  font-size: 30px;
+  font-style: normal;
+  font-weight: 300;
+  letter-spacing: 0.03em;
+}
+
+.map-label.is-group {
+  color: color-mix(in srgb, var(--ink) 85%, var(--bg));
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 500;
+  background: color-mix(in srgb, var(--bg) 60%, transparent); /* tên nhóm hay rơi đúng vào bó sợi sáng */
+}
+
+/* Tên từng việc của nhóm đang mở, đứng cạnh dấu. --leaf là bề rộng còn trống, do labels.ts đặt. */
+.map-label.is-leaf {
+  max-width: var(--leaf, 200px);
+  padding: 2px 5px;
+  background: color-mix(in srgb, var(--bg) 60%, transparent);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: normal;
+}
+
+.map-label.is-leaf b {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--lines, 2);
+}
+
+.map-label.is-leaf i {
+  display: block;
+  overflow: hidden;
+  color: var(--mute);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.is-tight .map-label.is-leaf i {
+  display: none;
+}
+
+.map-label.is-leaf i.is-doing,
+.map-label.is-leaf.is-on b {
+  color: var(--gold);
+}
+
+.map-label.is-leaf.is-left {
+  text-align: right;
+}
+
+/* Chữ dồn sang phải thì dấu ba chấm rơi ra ngoài ô và bị cắt, nên nới ô thêm một chút về phía dấu của việc. */
+.map-label.is-leaf.is-left b {
+  margin-right: -14px;
+  padding-right: 14px;
+}
+
+.map-label.is-leaf.is-hot b {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.map-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  max-width: min(320px, calc(100% - 24px));
+  padding: 9px 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  font-size: 13px;
+  line-height: 1.45;
+  pointer-events: none;
+}
+
+.map-tip b,
+.map-tip span {
+  display: block;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.map-tip span {
+  color: var(--mute);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.map-tip .is-doing {
+  color: var(--gold);
+}
+
+.map-tip p {
+  margin-top: 6px;
+  color: var(--ink);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* Tên mấy việc đầu của một nhóm, mỗi tên đúng một dòng. */
+.map-tip .is-list {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+
+/* ---- Lớp giao diện ở đáy: chú thích bên trái, ô ghi và thanh tên nhánh ở giữa. ---- */
+
+.map-hud {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(0, 1060px) minmax(0, 1fr);
+  align-items: end;
+  padding: 0 36px 24px;
+  pointer-events: none;
+}
+
+.map-hud button,
+.map-hud select,
+.map-hud textarea,
+.map-write,
+.map-card,
+.map-side {
+  pointer-events: auto;
+}
+
+.map-legend {
+  display: grid;
+  justify-items: start;
+}
+
+.map-legend button {
+  justify-content: flex-start;
+  gap: 11px;
+  min-height: 32px;
+  padding: 0 10px 0 0;
+  border: 0;
+  color: var(--ink);
+}
+
+.map-legend button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.map-legend i {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+}
+
+/* Lớp đang tắt: dấu mờ và bị gạch chéo, chữ vẫn đọc được. */
+.map-legend button[aria-pressed="false"] {
+  color: var(--mute);
+}
+
+.map-legend button[aria-pressed="false"] svg {
+  opacity: 0.45;
+}
+
+.map-legend button[aria-pressed="false"] i::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -3px;
+  width: 22px;
+  height: 1px;
+  background: currentColor;
+  transform: rotate(-45deg);
+}
+
+.map-dock {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* không có dòng này thì một link dài đẩy cả ô ghi ra ngoài cửa sổ */
+  justify-items: center;
+  gap: 14px;
+}
+
+/* Thẻ và ô ghi chia nhau phần giữa top bar và thanh tên nhánh: ô ghi cao lên thì thẻ thấp lại. */
+.map-composer,
+.map-live {
+  display: flex;
+  flex-direction: column;
+}
+
+.map-composer {
+  width: 100%;
+  max-width: 680px;
+  max-height: calc(max(100dvh, 440px) - var(--hh) - 110px);
+}
+
+.map-live {
+  min-height: 0;
+}
+
+/* ---- Ô ghi ---- */
+
+.map-write {
+  flex: none;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  transition: border-color 0.15s ease;
+}
+
+.map-write:hover {
+  border-color: var(--mute);
+}
+
+.map-write.is-open:focus-within {
+  border-color: var(--gold);
+}
+
+.map-line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  color: var(--mute);
+}
+
+.map-line svg {
+  position: absolute;
+  right: 18px;
+  pointer-events: none;
+}
+
+.map-line textarea {
+  display: block;
+  width: 100%;
+  height: 62px;
+  max-height: 150px;
+  padding: 20px 18px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 22px;
+  resize: none;
+}
+
+.map-write:not(.is-open) textarea {
+  height: 62px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.map-line textarea:focus-visible {
+  outline: none; /* viền vàng của cả ô ghi đã báo focus */
+}
+
+.map-send {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 6px 6px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.map-send select {
+  flex: none;
+  max-width: 46%;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.map-hint {
+  flex: 1;
+  overflow: hidden;
+  color: var(--mute);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.map-hint b {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.map-usage {
+  flex: none;
+  min-height: 0;
+  padding: 4px 0;
+  border: 0;
+  color: var(--mute);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 4px;
+}
+
+.map-usage:hover {
+  color: var(--ink);
+}
+
+.map-send .pri {
+  flex: none;
+}
+
+/* ---- Thẻ phía trên ô ghi: đang nghĩ, trả lời, lỗi, bản nháp ---- */
+
+.map-card {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: min(56vh, 520px);
+  margin-bottom: 10px;
+  padding: 18px 20px;
+  overflow: auto;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  animation: fadeIn 0.2s ease both;
+}
+
+.map-thinking {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--mute);
+}
+
+.map-thinking i {
+  width: 28px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--gold-fill) 40%, var(--line) 40%) 0 0 / 250% 100%;
+  animation: mapThinking 1.1s linear infinite;
+}
+
+.map-thinking button {
+  margin-left: auto;
+}
+
+@keyframes mapThinking {
+  from { background-position: 100% 0; }
+  to { background-position: -70% 0; }
+}
+
+.map-fail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.map-fail p {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+
+.map-fail svg {
+  margin-top: 3px;
+}
+
+.map-fail button {
+  flex: none;
+}
+
+.map-asked {
+  margin-bottom: 10px;
+  color: var(--mute);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.map-answer {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.map-why {
+  margin-bottom: 16px;
+  color: var(--mute);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.map-fields {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 14px 12px;
+}
+
+.map-fields label {
+  display: grid;
+  grid-column: span 2;
+  gap: 6px;
+  color: var(--mute);
+  font-size: 13px;
+}
+
+.map-fields .is-wide {
+  grid-column: 1 / -1;
+}
+
+/* Không dùng thẻ label: bấm vào chữ sẽ bấm nhầm luôn nút bên trong. */
+.map-due {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  color: var(--mute);
+  font-size: 13px;
+}
+
+.map-fields textarea {
+  resize: vertical;
+}
+
+.map-url {
+  margin-top: 10px;
+  overflow: hidden;
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.map-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.map-actions .tag {
+  flex: 1;
+}
+
+/* ---- Bảng của nhóm đang mở: bên phải bản đồ, từ dưới top bar tới trên ô ghi ---- */
+
+.map-side {
+  --page: max(100dvh, 440px);
+  position: absolute;
+  top: calc(100% - var(--page) + var(--hh) + 14px);
+  right: 36px;
+  display: flex;
+  flex-direction: column;
+  width: clamp(290px, 31vw, 400px);
+  max-height: calc(var(--page) - var(--hh) - var(--map-rest, 150px) - 28px);
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  animation: fadeIn 0.3s ease both;
+}
+
+.map-side-head {
+  display: grid;
+  flex: none;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  padding: 8px 8px 14px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.map-side-back {
+  justify-self: start;
+  gap: 9px;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.map-side-back:hover {
+  color: var(--ink);
+}
+
+.map-side-head h2,
+.map-side-head p,
+.map-side-head .map-side-link {
+  grid-column: 1 / -1;
+  margin-right: 10px;
+}
+
+.map-side-head h2 {
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.map-side-head p {
+  margin-top: 4px;
+  color: var(--mute);
+  font-size: 13px;
+}
+
+.map-side-list {
+  min-height: 0;
+  overflow: auto;
+}
+
+.map-side-row + .map-side-row {
+  border-top: 1px solid var(--line);
+}
+
+/* Vạch vàng bên trái là việc đang chọn. */
+.map-side-row.is-open {
+  position: relative;
+}
+
+.map-side-row.is-open::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  background: var(--gold-fill);
+}
+
+.map-side-name {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 18px;
+  border: 0;
+  text-align: left;
+}
+
+.map-side-name:hover {
+  background: var(--surface);
+}
+
+.map-side-name svg {
+  margin-top: 2px;
+}
+
+.map-side-name b,
+.map-side-name i,
+.map-side-name em {
+  display: block;
+  font-style: normal;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.map-side-name b {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.is-done .map-side-name b {
+  color: var(--mute);
+}
+
+.map-side-name i {
+  margin-top: 2px;
+  color: var(--mute);
+  font-size: 12px;
+}
+
+.map-side-name i.is-doing {
+  color: var(--gold);
+}
+
+.map-side-name em {
+  display: -webkit-box;
+  margin-top: 5px;
+  overflow: hidden;
+  color: var(--mute);
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.map-side-more {
+  display: grid;
+  gap: 12px;
+  padding: 0 18px 16px 46px;
+}
+
+.map-side-more p {
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.map-side-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+.map-side-link {
+  justify-content: flex-start;
+  gap: 9px;
+  min-width: 0;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.map-side-link > span {
+  overflow: hidden;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-overflow: ellipsis;
+  text-underline-offset: 4px;
+  white-space: nowrap;
+}
+
+.map-side-link:hover > span {
+  text-decoration-color: currentColor;
+}
+
+.map-side-status {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.map-side-status button {
+  position: relative;
+  gap: 7px;
+  min-height: 38px;
+  padding: 4px;
+  color: var(--mute);
+  font-size: 13px;
+}
+
+.map-side-status button + button {
+  margin-left: -1px;
+}
+
+.map-side-status button:hover {
+  z-index: 1;
+  color: var(--ink);
+}
+
+/* Vàng chỉ dành cho trạng thái đang chọn, nên dấu "đang làm" chưa chọn theo màu chữ. */
+.map-side-status button:not([aria-pressed="true"]) svg {
+  color: inherit;
+}
+
+.map-side-status button[aria-pressed="true"] {
+  z-index: 2;
+  border-color: var(--gold);
+  background: var(--gold-soft);
+  color: var(--ink);
+}
+
+.map-side-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.map-side-acts button {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.map-side-acts .ghost:only-child {
+  margin-left: -12px;
+}
+
+/* Thẻ của ô ghi và bảng của nhóm không đứng cạnh nhau được thì chỉ hiện thứ vừa dùng sau cùng. Thứ kia vẫn còn đó.
+   Từ 1432px ô ghi mới đứng giữa cửa sổ và cách hẳn bảng ra. */
+@media (max-width: 1431px) {
+  .map-hud.is-card-first:has(.map-card) .map-side,
+  .map-hud:not(.is-card-first):has(.map-side) .map-card {
+    display: none;
+  }
+
+  /* Thẻ đang ẩn thì cảnh không phải lùi lại nữa. */
+  .map-page:has(.map-hud:not(.is-card-first) .map-side) .map-shade::after {
+    opacity: 0;
+  }
+}
+
+/* Bảng của nhóm đang mở thì ô ghi về bề rộng cũ, để hai thứ đứng cạnh nhau được. */
+.map-hud:has(.map-side) .map-composer {
+  max-width: 560px;
+}
+
+/* Vừa đủ rộng để đứng cạnh nhau thì bảng hẹp lại một chút, chừa 16px giữa nó và ô ghi (rộng 560px, đứng giữa). */
+@media (min-width: 1432px) {
+  .map-side {
+    width: min(400px, 50vw - 332px);
+  }
+}
+
+/* Các nhóm của khung đang đứng, chỉ hiện khi đi tới bằng phím Tab. */
+.map-groups {
+  position: absolute;
+  top: calc(100% - max(100dvh, 440px) + var(--hh) + 14px);
+  left: 36px;
+  display: grid;
+  max-height: 50dvh;
+  overflow: auto;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+}
+
+.map-groups:not(:focus-within) {
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+}
+
+.map-groups button {
+  justify-content: flex-start;
+  min-height: 36px;
+  border: 0;
+}
+
+/* ---- Thanh tên nhánh ---- */
+
+.map-ruler {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+}
+
+.map-stops {
+  display: flex;
+}
+
+.map-stops button {
+  min-height: 38px;
+  border: 0;
+  color: var(--mute);
+}
+
+.map-stops button:hover {
+  color: var(--ink);
+}
+
+.map-stops .map-stop {
+  flex: 1 1 0;
+  padding: 0 7px;
+}
+
+.map-stops .map-stop[aria-current] {
+  color: var(--ink);
+}
+
+.map-stop span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.map-stops.is-compact {
+  width: 100%;
+  max-width: 420px;
+}
+
+.map-stops.is-compact button {
+  min-height: 44px;
+}
+
+.map-stops.is-compact button:not(.map-stop) {
+  flex: none;
+  width: 44px;
+  padding: 0;
+}
+
+.is-compact .map-stop {
+  font-size: 14px;
+}
+
+.is-compact em {
+  color: var(--gold);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-style: normal;
+}
+
+.map-ticks {
+  position: relative;
+  height: 15px;
+  background: repeating-linear-gradient(90deg, var(--line-strong) 0 1px, transparent 1px calc((100% - 1px) / var(--marks))) 0 4px / 100% 7px no-repeat;
+}
+
+.map-ticks::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  right: -44px;
+  left: -44px;
+  height: 1px;
+  background: var(--line-strong);
+}
+
+/* Cùng nhịp với máy quay: nhanh lúc đầu, chậm dần khi tới nơi. */
+.map-ticks i {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 15px;
+  margin-left: -1px;
+  background: var(--gold-fill);
+  transition: left 1.1s cubic-bezier(0.3, 0.1, 0.1, 1);
+}
+
+.map-empty {
+  max-width: 560px;
+  color: var(--mute);
+  text-align: center;
+}
+
+.map-error {
+  position: absolute;
+  top: 34%;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  gap: 12px;
+  width: min(520px, calc(100% - 40px));
+  padding: 18px 20px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  transform: translateX(-50%);
+}
+
+/* Hẹp: chú thích thành một hàng dấu nằm trên ô ghi. */
+@media (max-width: 900px) {
+  .map-hud {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding: 0 16px 10px;
+  }
+
+  .map-legend {
+    display: flex;
+    justify-content: center;
+  }
+
+  .map-hud:has(.map-card) .map-legend {
+    display: none;
+  }
+
+  .map-legend button {
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 12px;
+  }
+
+  .map-dock {
+    grid-column: 1;
+    gap: 6px;
+  }
+
+  .map-shade {
+    background: linear-gradient(0deg, color-mix(in srgb, var(--bg) 94%, transparent), color-mix(in srgb, var(--bg) 70%, transparent) 150px, transparent 270px);
+  }
+}
+
+/* Hẹp mà cao, như điện thoại: bảng của nhóm nằm ngay trên ô ghi, thay cho chú thích. */
+@media (max-width: 900px) {
+  .map-side {
+    right: 16px;
+  }
+
+}
+
+@media (max-width: 900px) and (max-aspect-ratio: 13 / 10) {
+  .map-side {
+    position: static;
+    width: auto;
+    max-height: 44dvh;
+  }
+
+  .map-hud:has(.map-side) .map-legend {
+    display: none;
+  }
+}
+
+/* Cửa sổ thấp mà đang có thẻ: ô ghi chỉ giữ hai dòng để còn chỗ đọc thẻ. Bảng việc thì cuộn cả đầu bảng để còn chỗ cho việc. */
+@media (max-height: 620px) {
+  .map-side {
+    overflow: auto;
+  }
+
+  .map-side-list {
+    flex: none;
+    overflow: visible;
+  }
+
+  .map-side-head h2 {
+    font-size: 19px;
+  }
+
+  .map-composer:has(.map-card) .map-line textarea {
+    max-height: 68px;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Chữ nằm dưới dấu để các lớp vừa một hàng. */
+  .map-legend button {
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    padding: 4px 0;
+    font-size: 11px;
+  }
+
+  .map-line textarea {
+    font-size: 16px; /* nhỏ hơn thì iPhone tự phóng to trang khi bấm vào ô */
+  }
+
+  .map-hud select,
+  .map-send .pri,
+  .map-actions button {
+    min-height: 44px;
+  }
+
+  .map-ticks::before {
+    right: 0;
+    left: 0;
+  }
+
+  .map-fields label {
+    grid-column: span 3;
+  }
+
+  .map-card {
+    padding: 16px;
+  }
+}
+
+/* ---- Thanh ghi chú: dính mép phải, cao từ top bar tới trên ô ghi. Mở nhóm thì thanh này nhường chỗ ---- */
+
+.map-notes,
+.map-notes-tab {
+  --page: max(100dvh, 440px);
+  --notes-w: clamp(280px, 26vw, 360px);
+  --notes-h: calc(var(--page) - var(--hh) - var(--map-rest, 150px) - 14px);
+  position: absolute;
+  top: calc(100% - var(--page) + var(--hh));
+  pointer-events: auto;
+}
+
+.map-notes {
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  width: var(--notes-w);
+  height: var(--notes-h);
+  overflow: hidden; /* chỗ còn lại thấp quá thì cắt bớt, không tràn xuống ô ghi */
+  border: solid var(--line-strong);
+  border-width: 0 0 1px 1px;
+  background: var(--bg);
+  animation: mapNotesIn 0.22s ease both;
+}
+
+@keyframes mapNotesIn {
+  from { transform: translateX(24px); opacity: 0; }
+}
+
+.map-notes-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 8px 10px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.map-notes-head h2 {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.map-notes-text {
+  flex: 0 0 auto; /* cao đúng mức người dùng đã kéo, danh sách gợi ý nhận phần còn lại */
+  min-height: 72px;
+  max-height: 62%;
+  padding: 12px 16px;
+  border: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  resize: none; /* đổi chiều cao bằng thanh ngăn ngay bên dưới */
+}
+
+/* Thanh ngăn: kéo lên xuống để chia chỗ giữa ô chữ và danh sách gợi ý. */
+.map-notes-grip {
+  position: relative;
+  flex: 0 0 12px;
+  border-bottom: 1px solid var(--line);
+  cursor: row-resize;
+  touch-action: none;
+}
+
+.map-notes-grip::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: calc(50% - 18px);
+  width: 36px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.map-notes-grip:hover::before {
+  border-color: var(--ink);
+}
+
+.map-notes-grip.is-on::before,
+.map-notes-grip:focus-visible::before {
+  border-color: var(--gold);
+}
+
+.map-notes-grip:focus-visible {
+  outline: none;
+}
+
+/* Ô này bỏ viền của .field nên phải tự vẽ dấu đang gõ. */
+.map-notes-text:focus {
+  outline: 1px solid var(--gold);
+  outline-offset: -1px;
+}
+
+.map-notes-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+  padding: 4px 8px 4px 16px;
+  color: var(--mute);
+  font-size: 12.5px;
+}
+
+.map-notes-status.is-busy span,
+.map-notes-item .is-busy {
+  color: var(--gold);
+}
+
+.map-notes-status button,
+.map-notes-acts button,
+.map-notes-all {
+  flex-shrink: 0;
+  min-height: 30px;
+  padding: 0 10px;
+  font-size: 12.5px;
+}
+
+.map-notes-list {
+  flex: 1 1 auto; /* danh sách co lại và tự cuộn, để nút thêm cả loạt bên dưới không đè lên nó */
+  min-height: 0;
+  overflow-y: auto;
+  border-top: 1px solid var(--line);
+}
+
+.map-notes-item {
+  display: grid;
+  gap: 4px;
+  padding: 12px 16px;
+}
+
+.map-notes-item + .map-notes-item {
+  border-top: 1px solid var(--line);
+}
+
+.map-notes-item b {
+  font-size: 14px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.map-notes-item span {
+  color: var(--mute);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+.map-notes-acts {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.map-notes-all {
+  flex: 0 0 auto;
+  margin: 10px 16px 12px;
+}
+
+/* DL gợi ý: nhãn và nút mở lịch để đổi ngày hay bỏ. Lịch mở ra nằm ngay trong danh sách, danh sách tự cuộn. */
+.map-notes-due {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 2px;
+}
+
+.map-notes-due > span {
+  color: var(--ink);
+}
+
+/* Tay nắm: một dải đứng ở mép phải. Thanh mở thì nó đứng ở mép trái của thanh, cùng bên. */
+.map-notes-tab {
+  right: 0;
+  flex-direction: column;
+  gap: 10px;
+  width: 34px;
+  min-height: 0;
+  height: min(132px, var(--notes-h));
+  margin-top: 14px;
+  padding: 10px 0;
+  border-right: 0;
+  background: var(--bg);
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: right 0.22s ease, color 0.15s ease;
+}
+
+.map-notes-tab.is-open {
+  right: var(--notes-w);
+}
+
+.map-notes-tab span {
+  writing-mode: vertical-rl;
+}
+
+.map-notes-tab:hover {
+  color: var(--ink);
+}
+
+/* ---- Ô đếm token: một ô riêng ở góc dưới phải, ngay dưới thanh ghi chú ---- */
+
+.map-tokens {
+  --page: max(100dvh, 440px);
+  position: absolute;
+  top: calc(100% - var(--map-rest, 150px));
+  right: 0;
+  display: grid;
+  gap: 4px;
+  width: clamp(280px, 26vw, 360px);
+  max-height: calc(var(--map-rest, 150px) - 62px); /* dừng trên thanh tên nhánh */
+  padding: 10px 16px;
+  overflow: hidden auto;
+  border: solid var(--line-strong);
+  border-width: 1px 0 1px 1px;
+  background: var(--bg);
+  font-size: 12.5px;
+  pointer-events: auto;
+}
+
+.map-tokens header,
+.map-tokens li,
+.map-tokens footer {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.map-tokens h2 {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.map-tokens header b {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.map-tokens li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.map-tokens li i {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-style: normal;
+  color: var(--mute);
+}
+
+.map-tokens p,
+.map-tokens footer {
+  color: var(--mute);
+}
+
+.map-tokens footer button {
+  min-height: 26px;
+  padding: 0 8px;
+  border: 0;
+  color: var(--mute);
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.map-tokens footer button:hover {
+  color: var(--ink);
+}
+
+/* Có cột bên phải (thanh ghi chú, ô token) thì ô ghi và thanh tên nhánh đứng giữa phần còn trống bên trái cột đó,
+   không chui xuống dưới ô token. Thanh tên nhánh tự đo chỗ của nó, chật thì thu về một tên. */
+@media (min-width: 1100px) {
+  .map-hud:has(.map-tokens) {
+    --map-col: calc(clamp(280px, 26vw, 360px) + 20px);
+    grid-template-columns: 150px minmax(0, 1fr); /* không chia đều hai bên nữa: bên phải đã có cột */
+    padding-right: var(--map-col);
+  }
+
+  /* Dưới ô token không còn thanh tên nhánh nên nó được cao tới sát đáy. */
+  .map-tokens {
+    max-height: calc(var(--map-rest, 150px) - 24px);
+  }
+}
+
+/* Cửa sổ hẹp thì không đủ chỗ cho cả bản đồ lẫn ô ghi chú: ẩn ô này, vẫn ghi nhanh được ở ô ghi phía dưới. */
+@media (max-width: 1099px) {
+  .map-notes,
+  .map-notes-tab,
+  .map-tokens {
+    display: none;
+  }
+}

@@ -1,0 +1,45 @@
+/* Hộp hỏi lại: nền đen, nét trắng mảnh, góc vuông, như mọi bảng khác của app. */
+
+.ask {
+  width: min(440px, calc(100vw - 32px));
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.ask::backdrop {
+  background: color-mix(in srgb, var(--bg) 72%, transparent); /* nền của app phủ mờ lên trang, không thêm màu mới */
+}
+
+.ask-body {
+  display: grid;
+  gap: 10px;
+  padding: 24px;
+}
+
+.ask h2 {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.ask p {
+  color: var(--mute);
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.ask-acts {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.ask-acts button {
+  min-width: 84px;
+}

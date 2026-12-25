@@ -1,0 +1,290 @@
+/* Trang Tiến độ. */
+
+.pg-desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 384px;
+  align-items: start;
+  gap: 48px;
+}
+
+/* Lịch lớn: kẻ ô mảnh, số ngày ở góc trên, dưới là tên việc. */
+.pg-cal .mo-head {
+  min-height: 40px;
+  margin-bottom: 8px;
+}
+
+.pg-cal .mo-head strong {
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.pg-cal .mo-names span {
+  padding: 8px 10px;
+  text-align: left;
+}
+
+.pg-cal .mo-week:not(.mo-names) {
+  border-top: 1px solid var(--line);
+}
+
+.pg-cal .mo-week:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.pg-cal .mo-day {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 5px;
+  min-height: 112px;
+  padding: 7px 7px 8px;
+  text-align: left;
+}
+
+/* Đường kẻ dọc vẽ riêng, để viền vàng của ngày đang chọn không bị lệch. */
+.pg-cal .mo-day + .mo-day::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -1px;
+  width: 1px;
+  background: var(--line);
+}
+
+.pg-cal .mo-day b {
+  justify-self: start;
+  align-self: flex-start;
+}
+
+.pg-in {
+  display: grid;
+  gap: 3px;
+}
+
+.pg-mini {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.pg-mini > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.is-roomy .pg-mini {
+  align-items: flex-start;
+}
+
+.is-roomy .pg-mini > svg {
+  margin-top: 2px;
+}
+
+.is-roomy .pg-mini > span {
+  display: -webkit-box;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.pg-mini.is-done {
+  color: var(--mute);
+}
+
+.pg-mini.is-late {
+  font-weight: 600;
+}
+
+.pg-more {
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+/* Danh sách theo deadline. */
+.pg-list:focus {
+  outline: none;
+}
+
+.pg-list > section + section {
+  margin-top: 36px;
+}
+
+.pg-list h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding-bottom: 8px;
+  font-size: 15px;
+  scroll-margin: 90px 0 220px; /* top bar ở trên; ở dưới chừa chỗ để thấy cả vài việc đầu của ngày */
+}
+
+.pg-list h2 > span {
+  margin-left: auto;
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.pg-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pg-task {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  column-gap: 12px;
+  padding: 8px 0 12px;
+  border-top: 1px solid var(--line);
+}
+
+.pg-task > svg {
+  margin-top: 11px;
+}
+
+.pg-task > .icon-btn {
+  margin-right: -11px;
+}
+
+.pg-name {
+  justify-content: flex-start;
+  padding: 7px 0;
+  border: 0;
+  font-size: 14px;
+  line-height: 22px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.pg-name:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.pg-task[data-kind="done"] > svg,
+.pg-task[data-kind="done"] .pg-name {
+  color: var(--mute);
+}
+
+/* Nút deadline và chỗ nằm chung một hàng; lịch mở ra thì chiếm cả hàng dưới. */
+.pg-due {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  grid-column: 2 / -1;
+}
+
+.pg-due .du-btn {
+  min-height: 32px;
+  padding: 4px 10px;
+  border-color: var(--line);
+}
+
+.pg-due .du-btn:hover {
+  border-color: var(--ink);
+}
+
+.pg-due .du-btn[aria-expanded="true"] {
+  border-color: var(--gold);
+}
+
+.pg-due .du-pick {
+  order: 1;
+  flex: 1 1 100%;
+}
+
+.pg-due .tag {
+  flex: 1 1 100px;
+}
+
+.pg-none {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  color: var(--mute);
+}
+
+.pg-back {
+  margin: 0 0 4px -14px;
+}
+
+.pg-all {
+  margin: 0 0 0 12px;
+}
+
+.pg-add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.pg-add input {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 1180px) {
+  .pg-desk {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 32px;
+  }
+}
+
+@media (max-width: 1000px) {
+  .pg-desk {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 44px;
+  }
+
+  .pg-due .du-btn,
+  .pg-add .field,
+  .pg-add button {
+    min-height: 44px;
+  }
+}
+
+/* Điện thoại: ô nhỏ chỉ đủ chỗ cho dấu trạng thái, tên việc xem ở danh sách bên dưới. */
+@media (max-width: 640px) {
+  .pg-cal .mo-names span {
+    padding: 8px 0;
+    text-align: center;
+  }
+
+  .pg-cal .mo-day {
+    align-items: center;
+    min-height: 62px;
+    padding: 5px 0;
+  }
+
+  .pg-cal .mo-day b {
+    align-self: center;
+  }
+
+  .pg-in {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .pg-in .pg-mini > span,
+  .pg-more > span {
+    display: none;
+  }
+
+  .pg-more {
+    font-size: 11px;
+  }
+}

@@ -1,0 +1,26 @@
+/* Điểm vào của CSS dùng chung. CSS riêng của từng trang nằm cạnh trang đó trong src/modules. */
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap");
+/* Chỉ quét mã nguồn giao diện để Tailwind không quét thư mục dữ liệu/sqlite. */
+@import "tailwindcss" source(none);
+@import "./tokens.css";
+@import "./base.css";
+@import "./components.css";
+@source "../../../src";
+@source "../../../index.html";
+
+@theme inline {
+  --color-*: initial;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface2: var(--surface2);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-gold: var(--gold);
+  --color-gold-fill: var(--gold-fill);
+  --color-on-gold: var(--on-gold);
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}

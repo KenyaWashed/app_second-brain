@@ -1,0 +1,83 @@
+/* Lịch một tháng. Cỡ ở đây là bản nhỏ trong ô chọn deadline, trang Tiến độ tự phóng to. */
+
+.mo-head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.mo-head strong {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.mo-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.mo-names span {
+  padding: 6px 0;
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-align: center;
+}
+
+.mo-day {
+  position: relative;
+  min-height: 36px;
+  padding: 0;
+  border-color: transparent;
+}
+
+.mo-day b {
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 24px;
+  font-size: 13px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.mo-day.is-past,
+.mo-day.is-out {
+  color: var(--mute);
+}
+
+.mo-day.is-out b {
+  opacity: 0.6;
+}
+
+.mo-day:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+/* Hôm nay: số nằm trong ô đặc. Vàng để dành cho ngày đang chọn. */
+.mo-day[aria-current] b {
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 500;
+  opacity: 1;
+}
+
+.mo-day[aria-selected="true"] {
+  z-index: 1;
+  border-color: var(--gold);
+  background: var(--gold-soft);
+  color: var(--ink);
+}
+
+.mo-day:focus-visible {
+  z-index: 2;
+  outline-offset: -3px;
+}
+
+@media (max-width: 1000px) {
+  .mo-day {
+    min-height: 44px;
+  }
+}

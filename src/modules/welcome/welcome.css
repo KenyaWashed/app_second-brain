@@ -1,0 +1,97 @@
+/* Trang giới thiệu: chữ và ô nhập bên trái, bản đồ 3D bên phải. Luôn tối vì bản đồ chỉ vẽ được trên nền đen. */
+
+.wl {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(480px, 5fr) 7fr;
+  background: var(--bg);
+}
+
+.wl-side {
+  display: flex;
+  overflow-y: auto;
+  margin-top: var(--hh);
+  padding: 24px 56px 56px;
+}
+
+.wl-body {
+  width: 100%;
+  max-width: 520px;
+  margin: auto;
+  animation: fadeIn 0.35s ease both;
+}
+
+.wl h1 {
+  font-size: clamp(38px, 4.4vw, 60px);
+  font-weight: 300;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  outline: none;
+}
+
+.wl-lead {
+  margin: 18px 0 36px;
+  color: var(--mute);
+  font-size: 15px;
+}
+
+.wl-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.wl-next p {
+  flex: 1 1 100%;
+  color: var(--mute);
+  font-size: 13px;
+}
+
+.wl-next .pri {
+  min-height: 42px;
+  padding: 7px 20px;
+}
+
+.wl-skip {
+  padding: 7px 0;
+  border: 0;
+  font-size: 15px;
+}
+
+.wl-skip svg {
+  transition: transform 0.2s ease;
+}
+
+.wl-skip:hover svg {
+  transform: translateX(4px);
+}
+
+.wl-picture {
+  position: relative;
+  overflow: hidden;
+  border-left: 1px solid var(--line);
+}
+
+/* Hẹp quá thì bỏ hình, chữ được cả cửa sổ. */
+@media (max-width: 1000px) {
+  .wl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wl-picture {
+    display: none;
+  }
+
+  .wl-side {
+    padding: 16px 20px 40px;
+  }
+
+  .wl button {
+    min-height: 44px;
+  }
+}

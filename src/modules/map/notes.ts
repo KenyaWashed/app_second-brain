@@ -1,0 +1,99 @@
+// Ô ghi chú cạnh bản đồ: phần tính toán. Mỗi dòng là một ý, AI (hoặc từ khoá) gợi ý chỗ xếp ý đó vào bộ não.
+// Không đụng React hay trình duyệt, nên có test: tests/map-notes.test.ts.
+
+import type { Brain, RouteResult } from "../../core/types";
+
+export const NOTES_KEY = "kw-map-notes-v1"; // khoá localStorage: chữ đang ghi và ô đang mở hay thu gọn
+export const SCAN_AFTER = 4000; // ngừng gõ chừng này mili giây thì đọc các dòng đã viết xong
+export const SCAN_LAST_AFTER = 12000; // ngừng lâu chừng này thì đọc cả dòng cuối chưa xuống dòng
+export const SCAN_MOST = 6; // mỗi lượt đọc tối đa chừng này dòng, để một trang ghi chú dài không tốn token một lúc
+const SHORTEST = 4; // dòng ngắn hơn thì chưa thành ý
+const LONGEST = 300; // dòng dài hơn thì chỉ gửi phần đầu
+export const MOST_TEXT = 20000; // ô ghi chú nhận tối đa chừng này chữ
+const MOST_SEEN = 300; // nhớ chừng này dòng đã đọc, để mở lại app không hỏi AI lại
+
+export interface NotesState {
+  text: string;
+  open: boolean;
+  seen: string[]; // các dòng đã được đọc hoặc đã bị bỏ: không tự đọc lại, kể cả sau khi mở lại app
+  hints: Record<string, RouteResult>; // gợi ý đã có cho từng dòng: mở lại app vẫn còn, không tốn token hỏi lại
+  size: number; // chiều cao ô chữ, người dùng kéo thanh ngăn để chia chỗ với danh sách gợi ý
+}
+
+export const SIZE = { least: 72, usual: 132, most: 640 };
+/** Chiều cao ô chữ hợp lệ: số lạ hay ngoài khoảng thì đưa về trong khoảng. */
+export const fitSize = (value: unknown): number => (typeof value === "number" && Number.isFinite(value) ? Math.min(SIZE.most, Math.max(SIZE.least, Math.round(value))) : SIZE.usual);
+
+/** Đọc thứ đã lưu. Hỏng hay chưa có thì là ô trống đang mở. */
+export function readNotes(raw: string | null): NotesState {
+  try {
+    const saved: unknown = raw ? JSON.parse(raw) : null;
+    if (saved && typeof saved === "object") {
+      const { text, open, seen, hints, size } = saved as Record<string, unknown>;
+      const lines = Array.isArray(seen) ? seen.filter((s): s is string => typeof s === "string").slice(-MOST_SEEN) : [];
+      return { text: typeof text === "string" ? Array.from(text).slice(0, MOST_TEXT).join("") : "", open: open !== false, seen: lines, hints: readHints(hints), size: fitSize(size) };
+    }
+  } catch {
+    // chữ lưu hỏng thì coi như chưa có
+  }
+  return { text: "", open: true, seen: [], hints: {}, size: SIZE.usual };
+}
+
+/** Gợi ý đã lưu. Chỉ nhận thứ đúng dạng, để một bản lưu hỏng không làm vỡ thanh ghi chú. */
+function readHints(raw: unknown): Record<string, RouteResult> {
+  const out: Record<string, RouteResult> = {};
+  if (!raw || typeof raw !== "object") return out;
+  for (const [line, v] of Object.entries(raw as Record<string, unknown>).slice(-MOST_SEEN)) {
+    const r = v as Partial<RouteResult> | null;
+    if (r && typeof r.title === "string" && (r.target === "node" || r.target === "news") && (r.type === "Việc" || r.type === "Ý tưởng") && typeof r.by === "string") {
+      out[line] = { ...r, confidence: Number(r.confidence) || 0, why: typeof r.why === "string" ? r.why : "" } as RouteResult;
+    }
+  }
+  return out;
+}
+
+/** Gợi ý để lưu lại: chỉ giữ gợi ý của dòng còn nằm trong ghi chú. */
+export function hintsToKeep(text: string, hints: Iterable<[string, RouteResult]>): Record<string, RouteResult> {
+  const here = new Set(noteLines(text));
+  return Object.fromEntries([...hints].filter(([line]) => here.has(line)).slice(-MOST_SEEN));
+}
+
+/** Danh sách dòng đã đọc để lưu lại: chỉ giữ dòng còn nằm trong ghi chú, mới nhất ở cuối. */
+export const seenToKeep = (text: string, seen: Iterable<string>): string[] => {
+  const here = new Set(noteLines(text));
+  return [...new Set(seen)].filter((line) => here.has(line)).slice(-MOST_SEEN);
+};
+
+/** Bỏ dấu đầu dòng ("-", "*", "•", "1.") và khoảng trắng thừa. Cắt theo ký tự trọn vẹn, không để lại nửa emoji. */
+const clean = (line: string): string => Array.from(line.replace(/^\s*(?:[-*+•–]|\d{1,2}[.)])\s+/, "").replace(/\s+/g, " ").trim()).slice(0, LONGEST).join("");
+
+/** Các ý trong ghi chú: mỗi dòng một ý. Bỏ dòng quá ngắn và dòng trùng. */
+export function noteLines(text: string): string[] {
+  const out: string[] = [];
+  for (const raw of text.split(/\r?\n/)) {
+    const line = clean(raw);
+    if (line.length >= SHORTEST && !out.includes(line)) out.push(line);
+  }
+  return out;
+}
+
+/**
+ * Các dòng cần đọc ở lượt này: chưa có gợi ý và chưa bị bỏ (`known`), tối đa SCAN_MOST dòng.
+ * `typing` là người dùng còn đang gõ: dòng cuối chưa xuống dòng thì chừa lại, đọc lúc đó là tốn một câu hỏi cho nửa ý.
+ */
+export function linesToScan(text: string, known: ReadonlySet<string>, typing: boolean): string[] {
+  const whole = typing && !/\n\s*$/.test(text) ? text.slice(0, Math.max(0, text.lastIndexOf("\n"))) : text;
+  return noteLines(whole).filter((line) => !known.has(line)).slice(0, SCAN_MOST);
+}
+
+/** Xoá khỏi ghi chú dòng đã xếp vào bộ não. Các dòng khác giữ nguyên từng chữ. */
+export function dropLine(text: string, line: string): string {
+  return text.split(/\r?\n/).filter((raw) => clean(raw) !== line).join("\n").replace(/^\n+/, "");
+}
+
+/** Chỗ một gợi ý sẽ nằm, viết cho người đọc: "Research › E2D" hoặc "News › Paper". */
+export function placeOf(route: RouteResult, brain: Brain): string {
+  if (route.target === "news") return "News › " + (route.topic ?? "Khác");
+  const branch = brain.branches.find((b) => b.id === route.branchId)?.name ?? "Chưa rõ nhánh";
+  return route.groupName ? `${branch} › ${route.groupName}` : branch;
+}

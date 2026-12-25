@@ -1,0 +1,105 @@
+/* Cửa sổ tự vẽ thanh tiêu đề. data-frame chỉ có khi app chạy trong khung không viền (Windows, Linux). */
+
+.win-buttons {
+  display: flex;
+  flex: none;
+  align-self: stretch;
+  margin-right: -28px; /* sát góc cửa sổ, bù lại lề của thanh chứa nó */
+}
+
+.win-buttons button {
+  width: 46px;
+  min-height: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  color: var(--mute);
+}
+
+.win-buttons button:hover {
+  background: var(--surface2);
+  color: var(--ink);
+}
+
+/* Nút đóng đổi hẳn thành mảng đặc, để không bấm nhầm. */
+.win-buttons .win-close:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.win-buttons button:focus-visible {
+  outline-offset: -5px;
+}
+
+.win-buttons svg {
+  width: 10px;
+  height: 10px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+}
+
+.win-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--hh);
+  padding: 0 28px;
+  font-family: var(--font-sans);
+}
+
+/* Trang giới thiệu có hình 3D chạy lên tận mép trên, nút cần nền riêng mới thấy rõ. */
+.win-bar .win-buttons {
+  background: var(--bg);
+}
+
+.win-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 1000px) {
+  .topbar .win-buttons {
+    margin-right: -16px;
+  }
+}
+
+/* Trang cuộn bên dưới thanh tiêu đề. Để cả cửa sổ cuộn thì thanh cuộn chiếm mất góc phải, nút đóng không còn nằm ở góc. */
+:root[data-frame] {
+  --frame-top: var(--hh);
+}
+
+:root[data-frame] .shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+:root[data-frame] .shell > main {
+  flex: 1;
+  min-height: 0;
+}
+
+:root[data-frame] .shell:not(.is-map) > main {
+  position: relative;
+  overflow-y: auto;
+}
+
+:root[data-frame] .shell:not(.is-map) .ridge {
+  top: 0;
+}
+
+/* Viền mảnh quanh cửa sổ, nếu không thì nền đen lẫn vào cửa sổ khác phía sau. */
+:root[data-frame="normal"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  border: 1px solid var(--line-strong);
+  pointer-events: none;
+}

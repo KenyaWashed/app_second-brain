@@ -1,0 +1,74 @@
+/* Deadline: chữ ngắn, nút và lịch nhỏ mở ra bên dưới. Quá hạn nhận ra bằng dấu than và chữ đậm, không bằng màu. */
+
+.du-tag.is-late {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.du-alert {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin: -2px 5px 0 0;
+  vertical-align: middle;
+}
+
+.du-field {
+  display: grid;
+  justify-items: start;
+}
+
+.du-btn {
+  gap: 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+.du-btn b {
+  font-weight: 500;
+}
+
+.du-btn > span:not(.sr-only) {
+  color: var(--mute);
+}
+
+.du-btn.is-late b,
+.du-btn.is-late > span:not(.sr-only) {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Lịch đang mở thì nút của nó là chỗ đang làm việc. */
+.du-btn[aria-expanded="true"] {
+  border-color: var(--gold);
+}
+
+.du-pick {
+  width: min(320px, 100%);
+  margin-top: 8px;
+  padding: 8px 12px 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  animation: fadeIn 0.15s ease;
+}
+
+.du-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.du-quick button {
+  flex: 1 0 auto;
+  padding: 7px 10px;
+}
+
+@media (max-width: 1000px) {
+  .du-btn,
+  .du-quick button {
+    min-height: 44px;
+  }
+}

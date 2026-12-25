@@ -1,0 +1,284 @@
+/* Trang AI: mỗi mục là một hàng có vạch trên, tên và lời giải thích bên trái, các ô bên phải. */
+
+.set-sec {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 760px);
+  gap: 24px 88px;
+  padding: 36px 0 52px;
+  border-top: 1px solid var(--line);
+}
+
+.set > .set-sec:last-child {
+  padding-bottom: 0;
+}
+
+.set-about h2 {
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+
+.set-about p {
+  max-width: 44ch;
+  margin-top: 12px;
+  color: var(--mute);
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.set-body h3 {
+  margin-bottom: 16px;
+  font-size: 15px;
+}
+
+/* Ô key và hai nút của nó nằm cùng hàng. */
+.set-key {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 8px;
+  align-items: end;
+}
+
+.set-key button {
+  min-height: 40px;
+}
+
+.set-key + .fm-live + .fm-grid {
+  margin-top: 22px;
+}
+
+.fm-act .set-check {
+  margin-left: 12px;
+}
+
+.set-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* Ô đánh dấu vuông góc: ô của hệ điều hành luôn bo tròn. */
+.set-check input {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin: 0;
+  border: 1px solid var(--line-strong);
+  appearance: none;
+  cursor: pointer;
+}
+
+.set-check:hover input {
+  border-color: var(--ink);
+}
+
+.set-check input:checked {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+.set-check input:checked::after {
+  content: "";
+  width: 10px;
+  height: 5px;
+  margin-top: -3px;
+  border: solid var(--bg);
+  border-width: 0 0 2px 2px;
+  transform: rotate(-45deg);
+}
+
+/* Thứ tự dùng */
+.set-order,
+.set-models {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.set-order li {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) minmax(0, 1fr) 92px;
+  gap: 4px 16px;
+  align-items: center;
+  min-height: 57px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.set-order li:first-child {
+  min-height: 0;
+  padding-top: 2px;
+}
+
+.set-order li:last-child {
+  min-height: 0;
+  padding: 16px 0 0;
+  border-bottom: 0;
+}
+
+.set-order li:only-child {
+  padding-top: 2px;
+}
+
+.set-order button {
+  padding: 7px 0;
+}
+
+.set-when,
+.set-detail {
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.set-when.is-first {
+  color: var(--gold);
+}
+
+.set-name {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.set-detail {
+  overflow-wrap: anywhere;
+}
+
+/* Phần nâng cao: gập lại, bên trong vẫn là các mục như trên. */
+.set-more {
+  border-top: 1px solid var(--line);
+}
+
+.set-more summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 72px;
+  color: var(--mute);
+  font-size: 15px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.set-more summary::-webkit-details-marker {
+  display: none;
+}
+
+.set-more summary:hover,
+.set-more[open] summary {
+  color: var(--ink);
+}
+
+.set-more summary svg {
+  transition: transform 0.15s ease;
+}
+
+.set-more[open] summary svg {
+  transform: rotate(90deg);
+}
+
+/* Các model đã thêm */
+.set-models {
+  margin-bottom: 36px;
+}
+
+.set-models li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  gap: 0 20px;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.set-models li:first-child {
+  padding-top: 0;
+}
+
+.set-model {
+  display: grid;
+  gap: 2px;
+}
+
+.set-models select {
+  width: auto;
+}
+
+.set-row-act {
+  display: flex;
+  margin-right: -14px;
+}
+
+.set-models .fm-live {
+  grid-column: 1 / -1;
+}
+
+.set-browser {
+  margin: 0 0 36px;
+}
+
+.set-folder {
+  margin: 0;
+}
+
+.set-folder dt {
+  color: var(--mute);
+  font-size: 13px;
+}
+
+.set-folder dd {
+  margin: 6px 0 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1000px) {
+  .set-sec {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 32px 0 44px;
+  }
+
+  .set-about p {
+    max-width: 62ch;
+  }
+
+  .set button,
+  .set .field,
+  .set-check {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 640px) {
+  .set-key {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .set-key .fm-field {
+    grid-column: 1 / -1;
+  }
+
+  /* Chữ chỉ thứ tự nằm trên, tên và model nằm dưới. */
+  .set-order li {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .set-when {
+    grid-column: 1 / -1;
+  }
+
+  .set-models li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .set-model {
+    grid-column: 1 / -1;
+  }
+}

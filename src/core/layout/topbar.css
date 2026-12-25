@@ -1,0 +1,269 @@
+/* Top bar và ô tìm nhanh. */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  height: var(--hh);
+  padding: 0 28px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+
+/* Trên bản đồ: chữ nằm thẳng trên cảnh 3D, chỉ có lớp tối mờ dần cho dễ đọc. */
+.topbar.over-map {
+  border-bottom-color: transparent;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 86%, transparent), transparent);
+}
+
+.tb-brand {
+  flex: none;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+}
+
+.tb-nav {
+  display: flex;
+  align-self: stretch;
+  gap: 4px;
+  margin: 0 auto;
+}
+
+.tb-nav button {
+  position: relative;
+  height: 100%;
+  padding: 0 14px;
+  border: 0;
+  color: var(--mute);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.tb-nav button:hover {
+  color: var(--ink);
+}
+
+/* Trang đang mở: vạch vàng, cùng nghĩa với vạch vàng dưới khung trên bản đồ. */
+.tb-nav button[aria-current] {
+  color: var(--ink);
+}
+
+.tb-nav button::after {
+  content: "";
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  left: 14px;
+  height: 2px;
+  background: var(--gold-fill);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.tb-nav button[aria-current]::after {
+  transform: scaleX(1);
+}
+
+.tb-nav button:focus-visible {
+  outline-offset: -6px;
+}
+
+.tb-dot {
+  flex: none;
+  width: 5px;
+  height: 5px;
+  margin-left: -1px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+.tb-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+
+.tb-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 168px;
+  height: 38px;
+  margin-right: 8px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  color: var(--mute);
+  transition: width 0.2s ease, border-color 0.15s ease;
+}
+
+.tb-search svg {
+  flex: none;
+}
+
+.tb-search:focus-within {
+  width: 280px;
+  border-color: var(--gold);
+}
+
+.tb-search input {
+  flex: 1;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  font-size: 14px;
+}
+
+/* Khung ngoài đã đổi vàng khi đang gõ, thêm viền ở trong là thành hai khung chồng nhau. */
+.tb-search input:focus-visible {
+  outline: none;
+}
+
+.tb-search kbd {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.tb-search:focus-within kbd {
+  display: none;
+}
+
+.tb-results {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: -1px;
+  width: min(440px, calc(100vw - 32px));
+  max-height: min(420px, 70vh);
+  overflow: auto;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+
+.tb-results p {
+  padding: 14px 16px;
+  color: var(--mute);
+  font-size: 13px;
+}
+
+.tb-results button {
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 16px;
+  border: 0;
+  text-align: left;
+}
+
+.tb-results button[aria-selected="true"] {
+  background: var(--surface2);
+}
+
+.tb-results span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tb-results em {
+  flex: none;
+  max-width: 45%;
+  overflow: hidden;
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-style: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Cửa sổ tự vẽ thanh tiêu đề có thêm ba nút ở cuối top bar. Từ 1190px trở xuống, bảy tên trang không còn đủ chỗ
+   và đè lên nhau, nên khoảng cách và ô tìm thu lại một nấc. Số 1190 đo trên app thật, thêm trang thì phải đo lại. */
+@media (max-width: 1190px) {
+  :root[data-frame] .topbar {
+    gap: 16px;
+    padding-left: 16px;
+  }
+
+  :root[data-frame] .tb-nav button {
+    padding: 0 8px;
+  }
+
+  /* Vạch vàng của trang đang mở lùi vào đúng bằng lề của nút, nếu không nó ngắn hơn chữ, tên "AI" gần như mất vạch. */
+  :root[data-frame] .tb-nav button::after {
+    right: 8px;
+    left: 8px;
+  }
+
+  :root[data-frame] .tb-search:not(:focus-within) {
+    width: 120px;
+  }
+
+  /* Lúc gõ, ô tìm chỉ nở ra phần còn trống của cửa sổ. Nở đủ 280px thì ăn hết chỗ vừa dành ra và tên trang lại đè nhau.
+     Số 890 là bề rộng các thứ còn lại khi ô tìm rộng 0, đo trên app thật. */
+  :root[data-frame] .tb-search:focus-within {
+    width: clamp(120px, calc(100vw - 890px), 280px);
+  }
+
+  :root[data-frame] .tb-search kbd {
+    display: none;
+  }
+}
+
+/* Hẹp quá thì các trang chuyển vào ngăn mục lục (nút ba gạch). */
+@media (max-width: 1000px) {
+  .topbar {
+    gap: 16px;
+    padding: 0 16px;
+  }
+
+  .tb-nav {
+    display: none;
+  }
+
+  .tb-tools {
+    flex: 1;
+    justify-content: flex-end;
+  }
+
+  .tb-search {
+    flex: 0 1 220px;
+    width: auto;
+  }
+
+  .tb-search:focus-within {
+    flex-basis: 320px;
+    width: auto;
+  }
+
+  .tb-search kbd {
+    display: none;
+  }
+
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* Điện thoại: danh sách rộng hơn ô tìm nhiều, nên bám theo cả top bar thay vì bám theo ô. */
+@media (max-width: 640px) {
+  .tb-search {
+    position: static;
+  }
+
+  .tb-results {
+    top: calc(100% + 4px);
+    right: 16px;
+    left: 16px;
+    width: auto;
+  }
+}

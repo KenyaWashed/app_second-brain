@@ -1,0 +1,588 @@
+/* Trang News: bảng tin paper ở trên, danh sách bài cần đọc ở dưới. */
+
+/* ---------- Bảng tin paper ---------- */
+
+/* Dòng lịch: lần cập nhật gần nhất, lần tới, nút cập nhật. */
+.nw-sched {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+  flex-wrap: wrap;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.nw-sched p {
+  flex: 1 1 320px;
+  color: var(--mute);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Đang chạy thì chữ rõ lên, kèm vạch vàng nhỏ chạy bên trái: vàng là việc đang làm. */
+.nw-sched p.is-busy {
+  padding-left: 12px;
+  border-left: 2px solid var(--gold-fill);
+  color: var(--ink);
+}
+
+.nw-sched-acts {
+  display: flex;
+  gap: 4px;
+}
+
+.nw-options {
+  display: grid;
+  gap: 2px;
+  padding: 12px 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.nw-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* Ô đánh dấu vuông góc: ô của hệ điều hành luôn bo tròn. */
+.nw-check input {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin: 0;
+  border: 1px solid var(--line-strong);
+  appearance: none;
+  cursor: pointer;
+}
+
+.nw-check:hover input {
+  border-color: var(--ink);
+}
+
+.nw-check input:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.nw-check input:checked {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+.nw-check input:checked::after {
+  content: "";
+  width: 10px;
+  height: 5px;
+  margin-top: -3px;
+  border: solid var(--bg);
+  border-width: 0 0 2px 2px;
+  transform: rotate(-45deg);
+}
+
+/* Còn paper chưa có tóm tắt tiếng Việt. */
+.nw-wait {
+  display: flex;
+  align-items: center;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  margin: 14px 0 0;
+  color: var(--mute);
+  font-size: 13px;
+}
+
+/* Hàng nút lọc và ô sắp xếp. */
+.nw-bar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px 28px;
+  margin-top: 22px;
+}
+
+.nw-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.nw-chips button {
+  gap: 8px;
+  min-height: 34px;
+  padding: 5px 10px;
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+.nw-chips button:hover {
+  color: var(--ink);
+}
+
+.nw-chips button[aria-pressed="true"] {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+  color: var(--ink);
+}
+
+.nw-chips .nw-count {
+  font-size: 12px;
+}
+
+/* Hàng nút lọc chủ đề của bài cần đọc nằm ngay dưới ô thêm bài. */
+.nw-add + .nw-chips {
+  margin-bottom: 14px;
+}
+
+.nw-sort {
+  flex: none;
+  width: auto;
+  min-width: 200px;
+  min-height: 34px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+/* Mấy dòng nói mục đang chọn là gì. */
+.nw-about {
+  max-width: 76ch;
+  margin-top: 18px;
+  color: var(--mute);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+/* Hướng nghiên cứu mà AI dùng để chọn paper. */
+.nw-focus {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 24px;
+  max-width: 76ch;
+  margin-top: 12px;
+  padding-left: 14px;
+  border-left: 1px solid var(--line-strong);
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.nw-focus p > span,
+.nw-focus label {
+  display: block;
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.nw-focus > button {
+  flex: none;
+}
+
+.nw-focus.is-editing {
+  display: grid;
+  gap: 8px;
+}
+
+.nw-focus textarea {
+  resize: vertical;
+}
+
+.nw-focus .note {
+  margin: 0;
+}
+
+.nw-focus-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Một ngày, hoặc cả danh sách khi không chia theo ngày. */
+.nw-group {
+  margin-top: 30px;
+}
+
+/* Không có dòng tên ngày thì kẻ một nét ở đầu, để paper đầu tiên không trôi lơ lửng dưới hàng nút. */
+.nw-group.is-flat {
+  border-top: 1px solid var(--line-strong);
+}
+
+.nw-day {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line-strong);
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.nw-day span {
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* Một paper. */
+.nw-paper {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 132px;
+  gap: 14px 36px;
+  padding: 20px 0 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.nw-paper .nw-name {
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.nw-paper .nw-meta {
+  margin-top: 2px;
+}
+
+.nw-sum {
+  display: -webkit-box;
+  max-width: 88ch;
+  margin-top: 10px;
+  overflow: hidden;
+  font-size: 14.5px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+}
+
+/* Tóm tắt còn là tiếng Anh của nguồn: chữ nhạt hơn, ngắn hơn và có dấu EN ở đầu. */
+.nw-sum[lang="en"] {
+  color: var(--mute);
+  -webkit-line-clamp: 3;
+}
+
+.nw-lang {
+  margin-right: 8px;
+  padding: 1px 5px;
+  border: 1px solid var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.nw-why {
+  max-width: 88ch;
+  margin-top: 8px;
+  padding-left: 12px;
+  border-left: 1px solid var(--ink);
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
+
+.nw-why span {
+  margin-right: 10px;
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.nw-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nw-tags .tag {
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+}
+
+/* Tên hội nghị là tag nổi nhất: viền và chữ đậm hơn, không dùng màu. */
+.nw-tags .tag.is-venue {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.nw-tags .tag.is-more {
+  border-color: transparent;
+}
+
+.nw-paper-side {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.nw-votes {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  margin-bottom: 8px;
+  color: var(--mute);
+}
+
+.nw-votes b {
+  color: var(--ink);
+  font-size: 24px;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.nw-votes span {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.nw-more {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 22px;
+  gap: 14px;
+}
+
+.nw-more span {
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+/* ---------- Bài cần đọc và bài đã đọc ---------- */
+
+.nw-count {
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+/* Ô thêm bài. */
+.nw-add {
+  display: flex;
+  align-items: center;
+  padding: 14px 0;
+}
+
+.nw-add:focus-within {
+  box-shadow: 0 1px 0 0 var(--gold);
+}
+
+/* Dấu cộng nằm thẳng cột với vòng tròn chưa đọc ở các dòng dưới. */
+.nw-add > svg {
+  flex: none;
+  margin: 0 12px 0 -2px;
+  color: var(--mute);
+}
+
+.nw-add input {
+  flex: 1;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 14px;
+}
+
+/* Vạch vàng dưới ô thay cho viền focus bao quanh. */
+.nw-add input:focus-visible {
+  outline: none;
+}
+
+.nw-add button {
+  flex: none;
+  margin-left: 16px;
+}
+
+/* Một bài. */
+.nw-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px 32px;
+  align-items: center;
+  padding: 16px 0 18px 26px;
+  border-top: 1px solid var(--line);
+  animation: fadeIn 0.25s ease;
+}
+
+/* Vòng tròn nhỏ = chưa đọc, cùng dấu với chấm trên top bar. */
+.nw-row:not([data-read])::before {
+  content: "";
+  position: absolute;
+  top: 28px;
+  left: 1px;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+}
+
+.nw-name {
+  justify-content: flex-start;
+  padding: 5px 0;
+  border: 0;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.nw-name:focus-visible {
+  outline-offset: 0;
+}
+
+.nw-name:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.nw-row[data-read] .nw-name {
+  color: var(--mute);
+}
+
+.nw-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.nw-text {
+  display: -webkit-box;
+  max-width: 76ch;
+  margin-top: 8px;
+  overflow: hidden;
+  color: var(--mute);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.nw-acts {
+  display: flex;
+  gap: 4px;
+}
+
+/* Khối báo danh sách trống nhận bàn phím khi dòng cuối cùng vừa rời đi. Nó không phải nút nên không vẽ viền. */
+.nw-none:focus {
+  outline: none;
+}
+
+/* Danh sách trống. */
+.nw-none-fig {
+  width: 120px;
+  margin-bottom: 12px;
+  color: var(--mute);
+}
+
+.nw-none-title {
+  color: var(--ink);
+  font-size: 17px;
+}
+
+.nw-none-act {
+  margin-top: 10px;
+}
+
+@media (max-width: 900px) {
+  .nw-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nw-acts {
+    flex-wrap: wrap;
+  }
+
+  .nw-acts button {
+    min-height: 44px;
+  }
+
+  .nw-acts .ghost:first-child {
+    margin-left: -14px;
+  }
+
+  .nw-bar {
+    flex-direction: column;
+  }
+
+  .nw-sort {
+    align-self: stretch;
+    min-height: 44px;
+  }
+
+  .nw-chips button,
+  .nw-sched-acts button,
+  .nw-wait button,
+  .nw-focus button {
+    min-height: 44px;
+  }
+
+  .nw-focus:not(.is-editing) {
+    flex-direction: column;
+  }
+
+  /* Hẹp thì số upvote và các nút nằm thành một hàng dưới paper. */
+  .nw-paper {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nw-paper-side {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .nw-paper-side button {
+    min-height: 44px;
+  }
+
+  .nw-votes {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin: 0 auto 0 0;
+  }
+
+  .nw-votes svg {
+    align-self: center;
+  }
+
+  .nw-votes b {
+    font-size: 20px;
+  }
+}
+
+/* Điện thoại: bảy nút lọc xếp chồng chiếm cả màn hình, nên cho chúng thành một hàng vuốt ngang, chạm hai mép để thấy còn nữa. */
+@media (max-width: 600px) {
+  .nw-bar .nw-chips {
+    flex-wrap: nowrap;
+    align-self: stretch;
+    margin: 0 -20px;
+    padding: 0 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .nw-bar .nw-chips button {
+    flex: none;
+  }
+
+  /* Khung cuộn ngang cắt mất viền focus nằm ngoài nút, nên viền lùi vào trong. */
+  .nw-bar .nw-chips button:focus-visible {
+    outline-offset: -4px;
+  }
+}

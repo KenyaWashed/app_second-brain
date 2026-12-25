@@ -1,0 +1,325 @@
+/* Thành phần dùng chung cho mọi trang. Class chỉ một trang dùng thì để trong module của trang đó. */
+
+@layer components {
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    flex: none;
+    padding: 0;
+    border-color: transparent;
+    color: var(--mute);
+  }
+
+  .icon-btn:hover {
+    border-color: var(--line-strong);
+    color: var(--ink);
+  }
+
+  /* Việc chính của mỗi màn hình: mảng đặc màu chữ. */
+  button.pri {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--bg);
+    font-weight: 500;
+  }
+
+  button.pri:hover {
+    border-color: var(--mute);
+    background: var(--mute);
+    color: var(--bg);
+  }
+
+  button.pri:disabled:hover {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  button.ghost {
+    border-color: transparent;
+    color: var(--mute);
+  }
+
+  button.ghost:hover {
+    border-color: var(--line-strong);
+    color: var(--ink);
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+  }
+
+  /* Ô nhập dùng chung: đặt class này lên input, textarea, select. */
+  .field {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid var(--line-strong);
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    transition: border-color 0.15s ease;
+  }
+
+  .field:hover {
+    border-color: var(--mute);
+  }
+
+  /* Viền đã vàng nên không vẽ thêm khung ngoài. */
+  .field:focus {
+    border-color: var(--gold);
+    outline: none;
+  }
+
+  .tag {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--mute);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.5;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .note {
+    margin: 10px 0 0;
+    color: var(--mute);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* Khung kính như trên bản đồ: nét trước rõ, nét sau lệch và mờ. */
+  .card {
+    padding: 22px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    box-shadow: 6px 6px 0 -1px var(--bg), 6px 6px 0 0 var(--line);
+  }
+
+  /* Vạch vàng dưới khung = phần đã xong. Đặt --pct từ 0% tới 100%. */
+  .pct-bar {
+    position: relative;
+    height: 4px;
+    background: var(--line);
+  }
+
+  .pct-bar::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--pct, 0%);
+    background: var(--gold-fill);
+    transition: width 0.5s ease;
+  }
+
+  .page {
+    position: relative;
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 56px 36px 96px;
+  }
+
+  .top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px 40px;
+    flex-wrap: wrap;
+    margin-bottom: 36px;
+  }
+
+  .top h1 {
+    font-size: clamp(38px, 5vw, 64px);
+    font-weight: 300;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+  }
+
+  .top p {
+    max-width: 58ch;
+    margin-top: 14px;
+    color: var(--mute);
+    font-size: 15px;
+  }
+
+  /* Dãy núi (.ridge) nằm ngay sau phần đầu trang: viền chữ bằng màu nền để nét núi không cắt qua chữ. */
+  .top h1,
+  .top p,
+  .figures {
+    text-shadow: 2px 0 var(--bg), -2px 0 var(--bg), 0 2px var(--bg), 0 -2px var(--bg), 1.5px 1.5px var(--bg), -1.5px 1.5px var(--bg), 1.5px -1.5px var(--bg), -1.5px -1.5px var(--bg);
+  }
+
+  .top h1,
+  .top p {
+    overflow-wrap: anywhere;
+  }
+
+  .top-main {
+    flex: 1 1 420px;
+  }
+
+  /* Số lớn bên phải đầu trang: <b> số, <span> chú thích, .pct-bar bên dưới. */
+  .figures {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: end;
+    gap: 14px 18px;
+    flex: 0 1 320px;
+  }
+
+  .figures b {
+    font-size: 52px;
+    font-weight: 300;
+    font-variant-numeric: tabular-nums;
+    line-height: 0.8;
+    letter-spacing: -0.03em;
+  }
+
+  .figures span {
+    color: var(--mute);
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: right;
+  }
+
+  .figures .pct-bar {
+    grid-column: 1 / -1;
+  }
+
+  /* Hàng nút chọn: chữ nằm trên một đường kẻ, nút có aria-pressed="true" mang vạch vàng như top bar. */
+  .tabs {
+    display: flex;
+    gap: 28px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .tabs button {
+    position: relative;
+    flex: none;
+    gap: 9px;
+    min-height: 46px;
+    max-width: 260px;
+    padding: 0;
+    border: 0;
+    color: var(--mute);
+    font-size: 14px;
+  }
+
+  .tabs button > span {
+    overflow: hidden;
+    line-height: 1.5;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tabs button:hover,
+  .tabs button[aria-pressed="true"] {
+    color: var(--ink);
+  }
+
+  .tabs button[aria-pressed="true"] svg {
+    color: var(--gold);
+  }
+
+  .tabs button::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: var(--gold-fill);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .tabs button[aria-pressed="true"]::after {
+    transform: scaleX(1);
+  }
+
+  .tabs button:focus-visible {
+    outline-offset: -4px;
+  }
+
+  /* Dòng báo kết quả: biểu tượng, chữ, vạch bên trái. Lỗi thì vạch dày và chữ đậm hơn. */
+  .msg {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 16px 0;
+    padding: 4px 0 4px 14px;
+    border-left: 1px solid var(--line-strong);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+
+  .msg.is-error {
+    border-left: 3px solid var(--ink);
+    font-weight: 500;
+  }
+
+  .msg.is-busy {
+    color: var(--mute);
+  }
+
+  .msg svg {
+    flex: none;
+    margin-top: 3px;
+  }
+
+  .empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 48px 24px;
+    color: var(--mute);
+    text-align: center;
+  }
+}
+
+@media (hover: none) {
+  .tabs {
+    scrollbar-width: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .page {
+    padding: 36px 20px 72px;
+  }
+
+  .figures {
+    flex: 1 1 100%;
+    margin-top: 12px;
+  }
+
+  /* Hàng nút chạm hai mép màn hình để thấy còn cuộn được. */
+  .page > .tabs {
+    gap: 24px;
+    margin-right: -20px;
+    margin-left: -20px;
+    padding: 0 20px;
+  }
+}
+
+/* Dãy núi lưới sau tiêu đề trang, nối các trang với cảnh trên bản đồ. */
+.ridge {
+  position: absolute;
+  top: var(--hh);
+  left: 0;
+  width: 100%;
+  height: 260px;
+  color: var(--line-strong);
+  opacity: 0.55;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 20%, #000 75%), linear-gradient(180deg, #000 45%, transparent);
+  mask-image: linear-gradient(90deg, transparent 20%, #000 75%), linear-gradient(180deg, #000 45%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}

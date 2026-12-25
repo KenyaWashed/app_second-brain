@@ -1,0 +1,508 @@
+/* Hai ngăn kéo bên phải: ngăn đọc và mục lục. Theo nền của app, kể cả khi mở trên bản đồ luôn tối. */
+
+.rd-dim {
+  position: fixed;
+  inset: var(--frame-top, 0px) 0 0; /* chừa thanh tiêu đề, xem core/layout/window.css */
+  z-index: 60;
+  background: var(--bg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
+.rd-dim.on {
+  opacity: 0.66;
+  pointer-events: auto;
+}
+
+/* Lúc đóng, visibility đợi ngăn trượt ra xong mới tắt. */
+.rd-panel {
+  --rd-pad: 32px;
+  position: fixed;
+  inset: var(--frame-top, 0px) 0 0 auto;
+  z-index: 70;
+  width: min(480px, 100%);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-left: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  outline: none;
+  transform: translateX(100%);
+  visibility: hidden;
+  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 0.28s;
+}
+
+.rd-panel.on {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Cao bằng top bar, nút đóng nằm đúng chỗ nút ba gạch vừa bấm. */
+.rd-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: var(--hh);
+  padding: 0 28px 0 var(--rd-pad);
+  background: var(--surface);
+}
+
+/* Chữ cuộn lên thì mờ dần dưới đầu ngăn, không bị cắt ngang. */
+.rd-head::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: 14px;
+  background: linear-gradient(var(--surface), transparent);
+  pointer-events: none;
+}
+
+.rd-head .icon-btn {
+  margin-left: auto;
+}
+
+.rd-head h2 {
+  font-size: 26px;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+}
+
+.rd-body {
+  padding: 12px var(--rd-pad) 72px;
+}
+
+/* Ngăn đọc */
+
+/* Khối sợi chỉ chiếm phần giữa của khung SVG, nên khung to hơn và lùi ra để hình rộng cỡ 120px và thẳng cột với chữ. */
+.rd-figure {
+  width: 176px;
+  height: 176px;
+  margin: -20px 0 0 -26px;
+  color: var(--gold);
+}
+
+.rd-title {
+  font-size: 34px;
+  font-weight: 300;
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+
+.rd-title.long {
+  font-size: 22px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.rd-lead {
+  margin-top: 10px;
+  color: var(--mute);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.rd-path {
+  margin-top: 14px;
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.rd-path button {
+  display: inline;
+  min-height: 0;
+  padding: 4px 0;
+  border: 0;
+  font-size: inherit;
+  line-height: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 4px;
+}
+
+.rd-path button:hover {
+  text-decoration-color: currentColor;
+}
+
+.rd-progress {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-top: 28px;
+}
+
+.rd-progress .mono {
+  font-size: 14px;
+}
+
+.rd-progress .pct-bar {
+  width: 100%;
+}
+
+.rd-status {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 28px;
+}
+
+.rd-status button {
+  position: relative;
+  min-height: 44px;
+  padding: 6px 8px;
+  color: var(--mute);
+  font-size: 14px;
+}
+
+.rd-status button + button {
+  margin-left: -1px;
+}
+
+.rd-status button:hover {
+  z-index: 1;
+  color: var(--ink);
+}
+
+/* Vàng chỉ dành cho trạng thái đang chọn, nên dấu "đang làm" chưa chọn theo màu chữ. */
+.rd-status button:not([aria-pressed="true"]) svg {
+  color: inherit;
+}
+
+.rd-status button[aria-pressed="true"] {
+  z-index: 2;
+  border-color: var(--gold);
+  background: var(--gold-soft);
+  color: var(--ink);
+}
+
+.rd-due {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+  margin-top: 12px;
+}
+
+.rd-due > span {
+  color: var(--mute);
+}
+
+.rd-due .du-btn {
+  min-height: 44px;
+  font-size: 14px;
+}
+
+.rd-text {
+  margin-top: 28px;
+  font-size: 15px;
+  line-height: 1.7;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.rd-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 14px;
+}
+
+.rd-link {
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 20px;
+  padding: 8px 0;
+  border-width: 1px 0;
+  border-color: var(--line);
+  font-size: 14px;
+}
+
+.rd-link > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 28px;
+}
+
+.rd-actions button {
+  min-height: 40px;
+  padding: 8px 16px;
+  font-size: 14px;
+}
+
+.rd-actions .ghost {
+  margin-left: auto;
+}
+
+.rd-list {
+  margin-top: 36px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.rd-list + .rd-list {
+  margin-top: 20px;
+}
+
+.rd-list h3 {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  font-size: 15px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.rd-list h3 button {
+  justify-content: flex-start;
+  width: 100%;
+  min-height: inherit;
+  padding: 0;
+  border: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  text-align: left;
+}
+
+.rd-list h3 svg {
+  color: var(--mute);
+  transition: transform 0.15s ease;
+}
+
+.rd-list h3 button:hover svg {
+  color: var(--ink);
+  transform: translateX(3px);
+}
+
+/* Dòng việc và dòng tin, dùng ở cả hai ngăn. Nền khi rê chuột lấn ra ngoài để chữ vẫn thẳng cột. */
+.rd-row {
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 12px;
+  width: calc(100% + 24px);
+  min-height: 38px;
+  margin: 0 -12px;
+  padding: 8px 12px;
+  border: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  text-align: left;
+}
+
+.rd-row:hover {
+  background: var(--surface2);
+}
+
+.rd-row > svg {
+  margin-top: 4px;
+}
+
+/* Tên quá dài thì cắt ở dòng thứ ba, mở mục ra sẽ đọc được đủ. */
+.rd-row > span:first-of-type {
+  display: -webkit-box;
+  flex: 1;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.rd-row.done {
+  color: var(--mute);
+}
+
+.rd-row:focus-visible,
+.rd-panel summary:focus-visible {
+  outline-offset: -1px;
+}
+
+.rd-num {
+  flex: none;
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+/* Mục lục */
+
+.rd-pages {
+  display: none;
+}
+
+.rd-panel summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.rd-panel summary::-webkit-details-marker {
+  display: none;
+}
+
+.rd-panel summary > svg:last-of-type {
+  color: var(--mute);
+  transition: transform 0.15s ease;
+}
+
+.rd-panel details[open] > summary > svg:last-of-type {
+  transform: rotate(90deg);
+}
+
+.rd-panel summary:hover > svg:last-of-type {
+  color: var(--ink);
+}
+
+.rd-name {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.rd-branch > summary {
+  position: relative;
+  min-height: 52px;
+  padding: 10px 0;
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+.rd-branch > summary .pct-bar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+}
+
+.rd-inside {
+  padding: 6px 0 22px 30px;
+}
+
+.rd-group > summary {
+  min-height: 38px;
+  padding: 6px 0;
+}
+
+.rd-group .rd-name {
+  font-weight: 500;
+}
+
+.rd-group > summary:hover .rd-name {
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 4px;
+}
+
+.rd-group[open] {
+  padding-bottom: 10px;
+}
+
+.rd-group .note,
+.rd-inside > .note {
+  margin: 6px 0;
+}
+
+.rd-total {
+  margin-top: 28px;
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.rd-welcome {
+  margin-top: 16px;
+}
+
+@media (max-width: 1000px) {
+  .rd-panel {
+    --rd-pad: 24px;
+  }
+
+  .rd-head {
+    padding-right: 16px;
+  }
+
+  /* Tên các trang ngay dưới đã lớn, nên tên ngăn nhỏ lại. */
+  .rd-head h2 {
+    font-size: 17px;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  .rd-row,
+  .rd-group > summary,
+  .rd-list h3,
+  .rd-actions button {
+    min-height: 44px;
+  }
+
+  .rd-row {
+    padding-block: 11px;
+  }
+
+  .rd-pages {
+    display: grid;
+    margin-bottom: 32px;
+  }
+
+  .rd-pages button {
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 14px;
+    min-height: 56px;
+    padding: 8px 0;
+    border: 0;
+    color: var(--mute);
+    font-size: 30px;
+    font-weight: 300;
+    letter-spacing: -0.02em;
+  }
+
+  .rd-pages .rd-num {
+    letter-spacing: 0;
+  }
+
+  .rd-pages button:hover,
+  .rd-pages button[aria-current] {
+    color: var(--ink);
+  }
+
+  /* Trang đang mở: vạch vàng dưới chữ, giống top bar. */
+  .rd-pages button[aria-current] > span:first-child {
+    box-shadow: 0 2px 0 var(--gold-fill);
+  }
+}
+
+@media (max-width: 640px) {
+  .rd-panel {
+    width: 100%;
+    border-left: 0;
+  }
+
+  .rd-title {
+    font-size: 30px;
+  }
+}

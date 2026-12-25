@@ -1,0 +1,60 @@
+# core: phần dùng chung của giao diện
+
+Thư mục `src/core/`, cùng `src/App.tsx` và `src/main.tsx`. Mọi module đều dựa vào đây, nên sửa ở đây là ảnh hưởng mọi trang. Task phải ghi rõ file core trong Target Files.
+
+## File
+
+- `types.ts`: `Branch`, `Group`, `BrainNode`, `NewsItem` (gộp lại là `Item`), `Brain`, `Settings`, `RouteResult`. Bảng `BRANCH_SHAPES`, `STATUS_LABEL`, `TOPICS`. Thêm `Paper`, `PaperAsk`, `PaperPrefs` của bảng tin paper: paper không phải `Item`.
+- `store.tsx`: `StoreProvider`, `useStore()`, `newId(prefix)`. Giữ dữ liệu trong bộ nhớ và nhớ đúng một bước hoàn tác. `createQueue` xếp các lần lưu theo thứ tự, `changesBetween` tìm phần khác nhau để hoàn tác chỉ ghi lại đúng phần đó.
+- `backend.ts`: mọi lệnh gọi xuống Rust. `isTauri()` cho biết đang chạy trong app hay trong trình duyệt. `loadPapers`, `fetchPapers`, `savePapers` là của bảng tin paper.
+- `dates.ts`: mọi phép tính ngày của deadline và lịch: `dayKey`, `dueOf`, `addDays`, `monthWeeks` (tuần bắt đầu từ thứ Hai), `groupByDue`, `byDue`, `longDay`, `dayText`, `dueNotice`. Ngày là chuỗi `2026-12-30` theo lịch của máy.
+- `useToday.ts`: ngày hôm nay, tự đổi lúc nửa đêm và khi cửa sổ được mở lại.
+- `connections.ts`: các cách nối AI mà bản này có (đọc `edition.json`), `providerOrder` (thứ tự hỏi), `readyProviders`, `hasAi`, `effortOf` (mức suy nghĩ đang dùng của một AI), `modelOf` (model đang chọn của một cách nối, đã bỏ đuôi mức suy nghĩ do bản cũ lưu).
+- `routing.ts`: `routeByKeywords`, `guessFromLink`, `routeWithAi`, `askAboutBrain`, `errorText`.
+- `helpers.ts`: `branchShape`, `leafKind`, `branchPercent`, `branchProgress`, `itemsFromRoute`, `safeUrl`...
+- `nav.ts`: danh sách trang `NAV` và kiểu `ViewName`. Bảy trang: Bản đồ, Cây, Dự án, Tiến độ, News, Sửa, AI.
+- `layout/Topbar.tsx`: top bar và ô tìm nhanh (phím `/`). `layout/WindowButtons.tsx`: ba nút của cửa sổ, và `WindowBar` cho màn hình không có top bar.
+- `ui/Marks.tsx`: `BranchMark`, `StatusMark`, `StrandFigure`, `Ridge`. `ui/Icon.tsx`: biểu tượng. `ui/Toast.tsx`: thông báo có nút Hoàn tác.
+- `usage.ts`: sổ đếm token AI đã dùng. `aiChat` trong `backend.ts` ghi vào sau mỗi câu hỏi, `useUsage()` cho giao diện đọc, `inMillions` viết số theo M.
+- `ui/Confirm.tsx`: hộp hỏi lại trước việc không hoàn tác được (tiền tố `ask`). Nơi cần hỏi gọi `await ask({ title, detail, ok })`, `App.tsx` gắn `ConfirmHost` một lần. Không dùng `confirm()` của trình duyệt: hộp đó màu trắng, lạc khỏi giao diện.
+- `ui/Month.tsx`: lịch tháng tự vẽ (tiền tố `mo-`), đi được bằng phím mũi tên, Home, End, PageUp, PageDown. `ui/Due.tsx`: `DueTag` là chữ deadline ngắn, `DueField` là nút mở lịch để đặt, đổi, bỏ deadline (tiền tố `du-`).
+- `ui/Form.tsx`: ô có nhãn và dòng báo kết quả (tiền tố `fm-`). `ui/Account.tsx`: tài khoản đồng bộ. `ui/Connections.tsx`: danh sách cách nối AI (tiền tố `cx-`), mỗi AI đã nối có dòng `cx-now` ghi model đang dùng và tài khoản. Trang AI và trang giới thiệu dùng chung ba thứ này. `ui/Effort.tsx`: ô chọn mức suy nghĩ.
+- `styles/`: `tokens.css` (màu), `base.css` (thẻ gốc), `components.css` (`.field`, `.tag`, `.card`, `.pct-bar`, `.page`, `.top`, `.empty`, `.icon-btn`, `button.pri`, `button.ghost`), `index.css` (gộp lại, khai báo Tailwind).
+
+## Cách dùng
+
+- Sửa dữ liệu: `await upsert([item], "Đã đổi ...")`. Có nhãn thì hiện nút Hoàn tác, không có nhãn thì sửa im lặng.
+- `upsert` đổi màn hình trước rồi mới lưu. Lưu hỏng thì thông báo ở cuối trang tự báo và hàm ném lỗi. Trang bắt lỗi để trả lại chữ vừa gõ, không cần tự báo thêm.
+- Thao tác lưu mới phải đi qua `inTurn` trong `store.tsx`, nếu không hai lần lưu gần nhau có thể đè nhau.
+- Tạo item mới thì lấy id từ `newId`, để hai máy không tạo trùng id.
+- Mở link ngoài: kiểm tra bằng `safeUrl` trước, rồi gọi `openExternal`.
+- Phần trăm của nhánh chỉ tính việc, không tính ý tưởng: dùng `branchPercent`, đừng tự đếm.
+- Việc đang làm và đã xong luôn hiện dấu của trạng thái, kể cả khi loại là "Ý tưởng": dùng `leafKind`.
+
+## Cần nhớ
+
+- Cửa sổ trên Windows và Linux không có thanh tiêu đề của hệ điều hành. Rust đặt `window.__KENYA_FRAME__`, rồi `WindowButtons.tsx` đặt `data-frame` trên thẻ `html`. Lúc đó `<main>` là chỗ cuộn, không phải cả cửa sổ, và ngăn bên phải bắt đầu dưới top bar (`--frame-top`).
+- Màn hình nào phủ cả cửa sổ thì phải có `WindowBar`. Vùng kéo cửa sổ là `data-tauri-drag-region="deep"`, nút và ô nhập bên trong vẫn bấm được.
+- Thứ tự hỏi AI chỉ tính ở `providerOrder`: gói trả tháng, key Claude, OpenRouter, rồi model dự phòng. `settings.aiFirst` đưa một AI lên đầu.
+- Lời dặn AI ở `routing.ts` (`ROUTE_STYLE`, `ASK_STYLE`, `CHAT_STYLE`) viết tiếng Anh và rất ngắn để ít token. Thêm chữ vào đó là thêm tiền cho mọi câu hỏi. Tên trường viết tắt trong câu trả lời (`pid`, `sum`, `dep`...) phải khớp chỗ đọc ở cùng file.
+- `routeWithAi` và `askAboutBrain` nhận thêm hàm `stopped`: người dùng thôi chờ rồi thì không hỏi AI kế tiếp nữa.
+- `brainAsText` bỏ bớt việc đã xong khi danh sách quá dài, và phải ghi rõ đã bỏ bao nhiêu, nếu không AI trả lời như thể các việc đó không có.
+- Thông báo ở cuối trang đọc biến `--side` trên thẻ `html`: bề rộng của bảng đang đứng bên phải. Trang nào có bảng như vậy thì tự đặt và tự bỏ.
+- `updateSettings` lưu hỏng thì quay về bản đã lưu được gần nhất (`savedRef`), không phải bản ngay trước, vì bản ngay trước có thể cũng chưa lưu được.
+- `Branch.color` là số thứ tự của hình trong `BRANCH_SHAPES`, không phải màu.
+- `src/App.tsx` có một hàm `sync` dùng cho cả hai đồng hồ (5 phút, và 20 giây sau mỗi lần sửa). Kéo về được gì thì nó đọc lại dữ liệu.
+- Thông báo lỗi (`is-error`) không tự biến mất khi dữ liệu được đọc lại.
+- Khoá localStorage: `kw-items-v1`, `kw-settings-v1`, `kw-papers-v1`. Chỉ dùng khi chạy trong trình duyệt.
+- Deadline đọc qua `dueOf`, không đọc thẳng `node.due`: giá trị từ máy khác hoặc JSON nhập vào có thể không phải ngày.
+- `ASK_STYLE` giải thích dấu `@` là deadline, và `askAboutBrain` chỉ kèm dòng "Today" khi có việc mang deadline, để câu hỏi thường không tốn thêm token.
+- `Settings.papers` có thể thiếu ở bản cài đặt cũ. Đọc qua `paperPrefs` trong `src/modules/news/papers.ts`.
+- `src/App.tsx` nghe phím Escape: đứng ở trang khác Bản đồ thì về Bản đồ. Không làm gì khi đang gõ trong ô, khi ngăn đọc, ngăn mục lục, hộp hỏi hay lịch đang mở (chúng dùng Escape để đóng).
+- `src/App.tsx` gắn `PaperClock` của module news một lần, để lịch lấy paper chạy ở mọi trang.
+- Ô chọn ngày nằm trong ngăn đọc phải có `data-keys`: `Drawer` của reader chặn mọi phím trừ Tab, trừ khi phím rơi vào thẻ có thuộc tính đó.
+- `guessFromLink` trả về id nhánh của dữ liệu mẫu (`comp`, `personal`, `research`, `learn`, `notice`). Nhánh đó có thể đã bị xoá, nơi gọi phải kiểm tra. Xem `settleRoute` trong `src/modules/map/Composer.tsx`.
+- Màu trong CSS phải lấy từ biến trong `tokens.css`, `tests/architecture.test.ts` kiểm tra. Cần màu trong suốt thì dùng `color-mix(in srgb, var(--bg) 60%, transparent)`.
+- Tailwind chỉ quét `src/` và `index.html`. Màu Tailwind chỉ có các tên khai báo trong `styles/index.css`.
+
+## Test
+
+`tests/store.test.ts`, `tests/connections.test.ts`, `tests/helpers.test.ts`, `tests/routing.test.ts`, `tests/dates.test.ts`, `tests/architecture.test.ts`.

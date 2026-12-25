@@ -1,0 +1,68 @@
+/* Thông báo hoàn tác. --side là bề rộng của bảng đang đứng bên phải (trang Bản đồ), để thông báo nằm giữa phần còn trống. */
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: calc(50% - var(--side, 0px) / 2);
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: max-content;
+  max-width: min(560px, calc(100vw - 32px - var(--side, 0px)));
+  padding: 8px 8px 8px 16px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 12px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.toast.on {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+
+.toast.at-top {
+  top: calc(var(--hh) + 12px);
+  bottom: auto;
+}
+
+/* Tên việc dài thì cắt ở dòng thứ hai. */
+.toast-msg {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* Lời báo lỗi thì phải đọc được hết, vì lý do nằm ở cuối câu. */
+.toast.is-error .toast-msg {
+  -webkit-line-clamp: 6;
+}
+
+/* Lúc thông báo ẩn, nút cũng phải ẩn thật để phím Tab không dừng ở đó. */
+.toast button {
+  flex: none;
+  min-height: 36px;
+  visibility: hidden;
+  transition: visibility 0s 0.2s, border-color 0.15s ease;
+}
+
+.toast.on button {
+  visibility: visible;
+  transition: visibility 0s, border-color 0.15s ease;
+}
+
+@media (max-width: 640px) {
+  .toast {
+    bottom: 16px;
+    width: calc(100vw - 32px);
+    justify-content: space-between;
+  }
+}

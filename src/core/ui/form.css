@@ -1,0 +1,61 @@
+/* Ô có nhãn, lưới ô và dòng báo kết quả. */
+
+/* Lưới hai cột cho các ô ngắn; ô dài chiếm cả hàng. */
+.fm-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.fm-field {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+
+.fm-field.is-wide {
+  grid-column: 1 / -1;
+}
+
+.fm-field > span {
+  color: var(--mute);
+  font-size: 13px;
+}
+
+/* Trình duyệt tự thụt chữ trong ô chọn 4px, bớt lại cho thẳng với các ô chữ. */
+.fm-field select.field {
+  padding-left: 8px;
+}
+
+/* Trạng thái ngắn cạnh nhãn: "đã lưu", "chưa có". */
+.fm-state {
+  margin-left: 12px;
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.fm-state.is-on {
+  color: var(--ink);
+}
+
+.fm-act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.fm-hint {
+  margin-top: 16px;
+  color: var(--mute);
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .fm-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

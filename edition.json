@@ -1,0 +1,5 @@
+{
+  "cloudUrl": "",
+  "cloudAnonKey": "",
+  "connections": ["chatgpt", "claude_code", "antigravity", "openrouter"]
+}

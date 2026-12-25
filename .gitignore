@@ -1,0 +1,28 @@
+# Tự sinh ra
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+graphify-out/
+*.log
+setup-log.txt
+
+# Dữ liệu thật và key. Không bao giờ đưa lên git.
+data/
+KenyaWashed/
+.env
+.env.*
+sk-*
+*.sqlite
+*.sqlite-*
+
+# File đóng gói
+*.exe
+*.zip
+
+# Nháp của từng AI
+_ai/sandbox/*/*
+!_ai/sandbox/*/.gitkeep
+
+# Cài đặt riêng của từng máy
+.claude/settings.local.json

@@ -1,0 +1,50 @@
+/* Token màu và nền. Chỉ sửa màu ở đây.
+   Quy tắc: nét trắng trên nền đen, --gold chỉ dùng cho thứ đang chọn hoặc đang làm. Góc luôn vuông. */
+
+:root {
+  color-scheme: dark;
+  --hh: 60px; /* chiều cao top bar */
+  --bg: #09090a;
+  --surface: #0f0f10;
+  --surface2: #1a1a19;
+  --ink: #f3f1ec;
+  --mute: #a5a29a;
+  --line: #2c2b28;
+  --line-strong: #5d5a54;
+  --gold: #ffc65c; /* chữ và nét */
+  --gold-fill: #ffc65c; /* mảng đặc */
+  --on-gold: #14100a;
+  --gold-soft: rgba(255, 198, 92, 0.1);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f3f1ec;
+  --surface: #faf9f5;
+  --surface2: #e6e3da;
+  --ink: #141310;
+  --mute: #5f5c55;
+  --line: #d0ccc1;
+  --line-strong: #8d897f;
+  --gold: #865600;
+  --gold-fill: #b27700; /* sáng hơn nữa thì chìm vào nền sáng */
+  --on-gold: #14100a;
+  --gold-soft: rgba(178, 119, 0, 0.12);
+}
+
+/* Vùng luôn tối, kể cả khi app ở nền sáng: bản đồ 3D và top bar nằm trên nó. */
+.always-dark {
+  color-scheme: dark;
+  --bg: #09090a;
+  --surface: #0f0f10;
+  --surface2: #1a1a19;
+  --ink: #f3f1ec;
+  --mute: #a5a29a;
+  --line: #2c2b28;
+  --line-strong: #5d5a54;
+  --gold: #ffc65c;
+  --gold-fill: #ffc65c;
+  --on-gold: #14100a;
+  --gold-soft: rgba(255, 198, 92, 0.1);
+  color: var(--ink);
+}

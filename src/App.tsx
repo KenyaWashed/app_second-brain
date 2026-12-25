@@ -1,0 +1,140 @@
+// Khung chính của app: trang giới thiệu lần đầu, top bar, trang đang mở, ngăn đọc, ngăn mục lục và thông báo hoàn tác.
+// Đây là chỗ duy nhất ghép các module với nhau; module không tự import module khác.
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import Topbar from "./core/layout/Topbar";
+import { ConfirmHost } from "./core/ui/Confirm";
+import Toast from "./core/ui/Toast";
+import { Ridge } from "./core/ui/Marks";
+import { useStore } from "./core/store";
+import { isTauri, syncNow } from "./core/backend";
+import type { ViewName } from "./core/nav";
+import MapBackdrop from "./modules/map/MapBackdrop";
+import MapView from "./modules/map/MapView";
+import TreeView from "./modules/tree/TreeView";
+import ProjectsView from "./modules/projects/ProjectsView";
+import ProgressView from "./modules/progress/ProgressView";
+import NewsView from "./modules/news/NewsView";
+import PaperClock from "./modules/news/PaperClock";
+import EditView from "./modules/editor/EditView";
+import SettingsView from "./modules/settings/SettingsView";
+import Reader from "./modules/reader/Reader";
+import Contents from "./modules/reader/Contents";
+import WelcomeView from "./modules/welcome/WelcomeView";
+
+export default function App() {
+  const { brain, items, settings, updateSettings, hasKey, reload } = useStore();
+  const syncOn = !!hasKey["sync_refresh"];
+  const [view, setView] = useState<ViewName>("map");
+  const [readerId, setReaderId] = useState<string | null>(null);
+  const [contentsOpen, setContentsOpen] = useState(false);
+  const [selectedBranch, setSelectedBranch] = useState<string>("research");
+  const [editId, setEditId] = useState<string | null>(null);
+  // Đăng nhập và nối AI chỉ chạy trong app cài trên máy, nên bản trình duyệt không tự mở trang giới thiệu.
+  const [welcome, setWelcome] = useState(() => isTauri() && !settings.welcomed);
+  const mainRef = useRef<HTMLElement>(null);
+
+  // Nhánh đang chọn bị xoá thì chọn nhánh đầu tiên.
+  useEffect(() => {
+    if (!brain.branches.some((b) => b.id === selectedBranch) && brain.branches[0]) setSelectedBranch(brain.branches[0].id);
+  }, [brain.branches, selectedBranch]);
+
+  // Một lần đồng bộ vừa kéo về vừa đẩy lên. Có thứ kéo về thì phải đọc lại,
+  // nếu không màn hình giữ bản cũ và lần sửa sau ghi đè lên bản mới.
+  const sync = useCallback(
+    () => syncNow()
+      .then((report) => (report.pulled > 0 ? reload() : undefined))
+      .catch((err) => console.warn("[sync] lỗi đồng bộ:", err)),
+    [reload],
+  );
+
+  // Đã đăng nhập đồng bộ thì đồng bộ lúc mở app và mỗi 5 phút.
+  useEffect(() => {
+    if (!syncOn) return;
+    void sync();
+    const timer = setInterval(sync, 5 * 60 * 1000);
+    return () => clearInterval(timer);
+  }, [syncOn, sync]);
+
+  // Vừa sửa gì thì 20 giây sau đẩy lên luôn (gõ liên tục thì chỉ đẩy một lần).
+  useEffect(() => {
+    if (!syncOn) return;
+    const timer = setTimeout(sync, 20000);
+    return () => clearTimeout(timer);
+  }, [items, syncOn, sync]);
+
+  // Mở một item trong ngăn đọc bên phải.
+  const openItem = useCallback((id: string) => {
+    setReaderId(id);
+    setContentsOpen(false);
+  }, []);
+
+  // Chuyển trang thì đóng các ngăn đang mở và về đầu trang.
+  const goTo = (next: ViewName) => {
+    setView(next);
+    setReaderId(null);
+    setContentsOpen(false);
+    window.scrollTo(0, 0);
+    mainRef.current?.scrollTo(0, 0); // trong cửa sổ tự vẽ thanh tiêu đề thì <main> mới là chỗ cuộn
+  };
+
+  // Đứng ở trang khác mà bấm Escape thì về Bản đồ. Phím này nhường cho thứ đang cần nó trước:
+  // ngăn đọc, ngăn mục lục, hộp hỏi, lịch (các thứ đó tự chặn phím hoặc đang mở), và ô đang gõ.
+  const goToRef = useRef(goTo);
+  goToRef.current = goTo;
+  const busy = view === "map" || welcome || !!readerId || contentsOpen;
+  useEffect(() => {
+    if (busy) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || e.isComposing) return;
+      const target = e.target instanceof Element ? e.target : null;
+      if (target?.closest("input, textarea, select, [contenteditable], dialog, [data-keys]") || document.querySelector("dialog[open]")) return;
+      goToRef.current("map");
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [busy]);
+
+  // Xem xong trang giới thiệu thì nhớ lại để lần sau vào thẳng bản đồ.
+  const leaveWelcome = () => {
+    setWelcome(false);
+    goTo("map");
+    if (!settings.welcomed) void updateSettings({ ...settings, welcomed: true }).catch((err) => console.warn("[app] không lưu được cài đặt:", err));
+  };
+
+  // Chuyển sang trang Sửa và chọn sẵn item.
+  const editItem = (id: string) => {
+    setEditId(id);
+    goTo("edit");
+  };
+
+  // Mở bảng Dự án của một nhánh.
+  const openBranchBoard = (branchId: string) => {
+    setSelectedBranch(branchId);
+    goTo("proj");
+  };
+
+  if (welcome) return <WelcomeView picture={<MapBackdrop />} onDone={leaveWelcome} />;
+
+  return (
+    <div className={"shell relative min-h-screen bg-bg text-ink antialiased" + (view === "map" ? " is-map" : "")}>
+      <Topbar view={view} menuOpen={contentsOpen} onView={goTo} onMenu={() => setContentsOpen((v) => !v)} onOpenItem={openItem} />
+      <main ref={mainRef}>
+        {view !== "map" && <Ridge />}
+        {view === "map" && <MapView selectedBranch={selectedBranch} onSelectBranch={setSelectedBranch} onOpenItem={openItem} onOpenSettings={() => goTo("ai")} paused={!!readerId || contentsOpen} />}
+        {view === "tree" && <TreeView onOpenItem={openItem} />}
+        {view === "proj" && <ProjectsView branchId={selectedBranch} onSelectBranch={setSelectedBranch} onOpenItem={openItem} />}
+        {view === "due" && <ProgressView branchId={selectedBranch} onOpenItem={openItem} />}
+        {view === "news" && <NewsView onOpenItem={openItem} onOpenSettings={() => goTo("ai")} />}
+        {view === "edit" && <EditView selectedId={editId} onSelect={setEditId} />}
+        {view === "ai" && <SettingsView />}
+      </main>
+
+      <Contents open={contentsOpen} view={view} onView={goTo} onClose={() => setContentsOpen(false)} onOpenItem={openItem} onWelcome={() => { setContentsOpen(false); setWelcome(true); }} />
+      <Reader itemId={readerId} onClose={() => setReaderId(null)} onOpenItem={openItem} onEdit={editItem} onOpenBoard={openBranchBoard} />
+      <Toast onMap={view === "map" && !readerId && !contentsOpen} />
+      <ConfirmHost />
+      <PaperClock />
+    </div>
+  );
+}
