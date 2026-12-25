@@ -2,6 +2,7 @@
 name = "kenyawashed"
 version = "0.2.0"
 description = "Kenyawashed second brain"
+license = "AGPL-3.0-only"
 edition = "2021"
 
 # Thư viện chính nằm trong lib.rs để dùng chung cho máy tính và điện thoại (Android, iOS).

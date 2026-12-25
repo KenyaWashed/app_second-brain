@@ -1,56 +1,56 @@
 # Kenyawashed second brain
 
-App ghi chú dạng bản đồ não, chạy trên máy tính. Bạn gõ việc, ý tưởng hoặc dán link, AI xếp vào đúng nhánh rồi hiện lên bản đồ 3D.
+A desktop note-taking app shaped like a brain map. Type a task, an idea or paste a link, and an AI files it under the right branch and shows it on a 3D map.
 
-![Trang Bản đồ: các nhánh trên bản đồ 3D, thanh ghi chú bên phải, ô ghi ở dưới](docs/images/ban-do.png)
+![Map page: branches on the 3D map, the notes sidebar on the right, the capture box at the bottom](docs/images/ban-do.png)
 
-Ảnh chụp trên dữ liệu mẫu có sẵn trong app.
+Screenshots use the sample data that ships with the app. The interface is in Vietnamese.
 
-## Dùng để làm gì
+## What it is for
 
-- Gom việc, ý tưởng, link và bài cần đọc vào một chỗ, chia theo nhánh (Job, Learn, Research, Personal...).
-- Nhìn cả bộ não trên một bản đồ: nhánh nào đang làm, xong bao nhiêu phần trăm.
-- Ghi nhanh rồi để AI lo việc xếp chỗ và gợi ý deadline. Không nối AI thì app xếp bằng từ khoá.
-- Theo dõi việc theo deadline và đọc paper mới mỗi ngày, có tóm tắt tiếng Việt.
+- Keep tasks, ideas, links and reading in one place, grouped by branch (Job, Learn, Research, Personal and so on).
+- See the whole brain on one map: which branches are active and how much of each is done.
+- Capture quickly and let the AI pick the place and suggest a deadline. With no AI connected, the app files notes by keyword.
+- Track work by deadline, and read new papers every day with a short summary.
 
-## Các trang
+## Pages
 
-| Trang | Làm gì |
+| Page | What it does |
 |---|---|
-| Bản đồ | Bản đồ 3D của các nhánh. Ô ghi ở dưới, thanh ghi chú bên phải, ô đếm token AI đã dùng. |
-| Cây | Toàn bộ nhánh, nhóm và việc dạng cây. |
-| Dự án | Bảng việc của từng nhánh. |
-| Tiến độ | Lịch tháng và việc xếp theo deadline. |
-| News | Paper mới mỗi ngày kèm tóm tắt ngắn, và bài đã lưu để đọc. |
-| Sửa | Thêm, sửa, xoá nhánh, nhóm và việc. |
-| AI | Nối AI, chọn thứ tự hỏi, bật đồng bộ. |
+| Bản đồ (Map) | 3D map of the branches. Capture box at the bottom, notes sidebar on the right, a counter of AI tokens used. |
+| Cây (Tree) | Every branch, group and task as a tree. |
+| Dự án (Projects) | Task board for each branch. |
+| Tiến độ (Progress) | Month calendar and tasks sorted by deadline. |
+| News | New papers every day with short summaries, plus saved reading. |
+| Sửa (Edit) | Add, edit and delete branches, groups and tasks. |
+| AI | Connect an AI, set the order they are asked in, turn on sync. |
 
-Phím `/` để tìm nhanh. Phím `Esc` ở trang khác thì về Bản đồ. Nút mặt trời đổi nền sáng, tối.
+Press `/` to search. Press `Esc` on any other page to go back to the map. The sun button switches between dark and light.
 
-![Trang Tiến độ: lịch tháng và danh sách việc theo deadline](docs/images/tien-do.png)
+![Progress page: month calendar and the list of tasks by deadline](docs/images/tien-do.png)
 
-## Cách chạy
+## How to run
 
-### Windows, cách nhanh
+### Windows, the quick way
 
-1. Đặt mã nguồn vào `D:\kenyawashed\app_secondbrain`.
-2. Bấm đúp `setup.bat`. Script kiểm tra máy, in kế hoạch, chờ bạn gõ `Y`, rồi cài cái còn thiếu (Rust, Node.js, Visual C++ Build Tools, WebView2) và build app.
-3. Mở `KenyaWashed\KenyaWashed.exe`. Dữ liệu nằm trong `KenyaWashed\data`.
+1. Put the source in `D:\kenyawashed\app_secondbrain`.
+2. Double-click `setup.bat`. The script checks the machine, prints a plan, waits for you to type `Y`, then installs what is missing (Rust, Node.js, Visual C++ Build Tools, WebView2) and builds the app.
+3. Open `KenyaWashed\KenyaWashed.exe`. Your data lives in `KenyaWashed\data`.
 
-Lần đầu build mất khoảng 10 đến 20 phút. Muốn xem trước máy thiếu gì: `setup.bat -CheckOnly`.
+The first build takes about 10 to 20 minutes. To see what the machine is missing without installing anything: `setup.bat -CheckOnly`.
 
-### Chạy khi đang viết code
+### While developing
 
-Cần Node.js và Rust đã cài.
+You need Node.js and Rust installed.
 
 ```
 npm ci
 npm run tauri dev
 ```
 
-Chỉ xem giao diện trong trình duyệt: `npm run dev`. Bản này lưu dữ liệu trong trình duyệt và không có gọi AI, đọc link, đồng bộ, vì các phần đó cần lõi Rust.
+To view only the interface in a browser: `npm run dev`. That version keeps data in the browser and has no AI calls, link reading or sync, because those need the Rust core.
 
-### Build và kiểm tra
+### Build and checks
 
 ```
 npm run tauri build
@@ -59,64 +59,74 @@ npm test
 cargo test --manifest-path src-tauri/Cargo.toml
 ```
 
-Linux cần cài trước `libwebkit2gtk-4.1-dev libgtk-3-dev libsoup-3.0-dev librsvg2-dev`.
+On Linux, install `libwebkit2gtk-4.1-dev libgtk-3-dev libsoup-3.0-dev librsvg2-dev` first.
 
-## Nối AI
+## Connecting an AI
 
-Vào trang **AI** và chọn một trong các cách:
+Open the **AI** page and pick one:
 
-- **ChatGPT**: đăng nhập trên trình duyệt, dùng gói ChatGPT Plus hoặc Pro.
-- **Claude**: qua Claude Code đã cài và đã đăng nhập trên máy.
-- **Gemini**: qua Antigravity CLI đã cài và đã đăng nhập trên máy.
-- **OpenRouter**: đăng nhập trên trình duyệt, trả tiền theo lượt dùng.
-- **Nâng cao**: dán key API của Claude, hoặc thêm model có API kiểu OpenAI (DeepSeek, Groq, Ollama...).
+- **ChatGPT**: sign in through the browser and use your ChatGPT Plus or Pro plan.
+- **Claude**: through Claude Code, installed and signed in on the machine.
+- **Gemini**: through Antigravity CLI, installed and signed in on the machine.
+- **OpenRouter**: sign in through the browser and pay per use.
+- **Advanced**: paste a Claude API key, or add any model with an OpenAI-style API (DeepSeek, Groq, Ollama and others).
 
-AI đứng đầu "Thứ tự hỏi" trả lời trước. Nó lỗi thì app thử cái tiếp theo.
+The first AI in the ask order answers first. If it fails, the app tries the next one.
 
-## Đồng bộ giữa các máy
+## Sync between machines
 
-Tuỳ chọn, dùng Supabase của chính bạn.
+Optional, and it uses your own Supabase project.
 
-1. Tạo project trên supabase.com, mở SQL Editor, chạy file `supabase/schema.sql`.
-2. Trong app, trang AI mục Đồng bộ: điền Project URL và anon key, rồi tạo tài khoản và đăng nhập.
+1. Create a project on supabase.com, open the SQL Editor and run `supabase/schema.sql`.
+2. In the app, on the AI page under sync: enter the Project URL and the anon key, then create an account and sign in.
 
-App đồng bộ lúc mở, mỗi 5 phút và 20 giây sau mỗi lần sửa.
+The app syncs when it opens, every 5 minutes, and 20 seconds after each edit.
 
-## Cấu trúc thư mục
+## Folder structure
 
 ```
-src/                      giao diện: React, TypeScript, three.js
-  App.tsx                 ghép các trang, chuyển trang, đồng bộ tự động
-  core/                   phần dùng chung: dữ liệu, gọi xuống Rust, top bar, màu, biểu tượng
-  modules/                mỗi trang một thư mục
-    map/                  trang Bản đồ, ô ghi, thanh ghi chú
-    tree/                 trang Cây
-    projects/             trang Dự án
-    progress/             trang Tiến độ
-    news/                 trang News
-    editor/               trang Sửa
-    settings/             trang AI
-    reader/               ngăn đọc và ngăn mục lục
-    welcome/              trang giới thiệu lần đầu
-src-tauri/src/            lõi Rust
-  platform/               SQLite, cài đặt và key, đường dẫn
+src/                      interface: React, TypeScript, three.js
+  App.tsx                 puts the pages together, page switching, automatic sync
+  core/                   shared parts: data store, calls into Rust, top bar, colours, icons
+  modules/                one folder per page
+    map/                  Map page, capture box, notes sidebar
+    tree/                 Tree page
+    projects/             Projects page
+    progress/             Progress page
+    news/                 News page
+    editor/               Edit page
+    settings/             AI page
+    reader/               reading pane and contents pane
+    welcome/              first-run intro page
+src-tauri/src/            Rust core
+  platform/               SQLite, settings and keys, paths
   modules/                ai, items, links, papers, settings, sync
-tests/                    test giao diện và luật chia module
-supabase/schema.sql       bảng đồng bộ và quyền
-docs/images/              ảnh trong file này
-_ai/                      luật và ghi chú cho các AI cùng viết code
-setup.bat, setup.ps1      cài công cụ và build trên Windows
-edition.json              bản dùng riêng hay bản phát hành
+tests/                    interface tests and module-boundary rules
+supabase/schema.sql       sync tables and access rules
+docs/images/              the pictures in this file
+_ai/                      rules and notes for the AIs that write this code together (Vietnamese)
+setup.bat, setup.ps1      install tools and build on Windows
+edition.json              personal build or release build
 ```
 
-Chi tiết từng phần: [_ai/ARCHITECTURE.md](_ai/ARCHITECTURE.md).
+More detail on each part: [_ai/ARCHITECTURE.md](_ai/ARCHITECTURE.md) (Vietnamese).
 
-## Dữ liệu và key
+## Data and keys
 
-- Dữ liệu nằm trên máy bạn, trong SQLite ở thư mục `data`. Đổi chỗ lưu bằng biến môi trường `KENYA_DATA_DIR`.
-- Key API và token đăng nhập nằm dạng chữ thường trong `data\brain.sqlite`. Chúng không đồng bộ đi đâu, nhưng đừng gửi thư mục `data` cho người khác.
-- `.gitignore` đã chặn `data/`, `KenyaWashed/`, file `.exe`, `.sqlite` và `.env`.
+- Your data stays on your machine, in SQLite inside the `data` folder. Set the `KENYA_DATA_DIR` environment variable to store it somewhere else.
+- API keys and sign-in tokens are stored as plain text in `data\brain.sqlite`. They are never synced, but do not send the `data` folder to anyone.
+- `.gitignore` already blocks `data/`, `KenyaWashed/`, and `.exe`, `.sqlite` and `.env` files.
 
-## Viết code cùng nhiều AI
+## Writing code with several AIs
 
-Claude đọc `CLAUDE.md`, Gemini đọc `GEMINI.md`, ChatGPT (Codex) đọc `AGENTS.md`. Cả ba theo chung `_ai/RULES.md`.
+Claude reads `CLAUDE.md`, Gemini reads `GEMINI.md`, ChatGPT (Codex) reads `AGENTS.md`. All three follow `_ai/RULES.md`.
+
+## License
+
+Copyright (C) 2026 KenyaWashed
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License, version 3, as published by the Free Software Foundation.
+
+In short: you may use, study, change and share this code, but anything you distribute, or run as a service for other people over a network, must also be released in full under the same license, with its source code. This program comes with no warranty.
+
+The full text is in [LICENSE](LICENSE).
