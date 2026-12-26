@@ -1,7 +1,7 @@
 // Test phần tính toán của trang Cây: dựng cây, chia hai bên, xếp chỗ, dời nút, cắt chữ.
 
 import { describe, expect, it } from "vitest";
-import { buildSeedItems } from "../src/core/seed";
+import { fixtureItems } from "./fixtures/brain";
 import type { Brain, BrainNode, Branch, Group, NewsItem, Topic } from "../src/core/types";
 import { applyOffsets, buildTree, clip, countLeaves, layout, linkPath, parseOffsets, ROOT, ROOT_RADIUS, ROW, ROW_NARROW, splitSides, type LayoutOptions, type TreeNode } from "../src/modules/tree/layout";
 
@@ -18,7 +18,7 @@ const news = (id: string, topic: Topic, read = false): NewsItem => ({ id, kind: 
 
 /** Bộ não mẫu của app, tách theo loại. */
 function seedBrain(): Brain {
-  const items = buildSeedItems();
+  const items = fixtureItems();
   return {
     branches: items.filter((it) => it.kind === "branch"),
     groups: items.filter((it) => it.kind === "group"),

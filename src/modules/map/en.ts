@@ -17,8 +17,17 @@ addWords({
   "Đóng thanh ghi chú": "Close the notes bar",
   "Mở thanh ghi chú": "Open the notes bar",
   "Ghi chú": "Notes",
-  "Chưa có nhánh nào. Vào trang Sửa để tạo nhánh đầu tiên.": "No branches yet. Go to the Edit page to create the first one.",
+  "Chưa có nhánh nào.": "No branches yet.",
+  "Tạo nhánh đầu tiên": "Create the first branch",
   "Các project trong {0}": "Projects in {0}",
+
+  // SampleNotice
+  "Đây là bộ não mẫu.": "This is a sample brain.",
+  "Xoá mẫu, bắt đầu trống": "Clear it and start empty",
+  "Xoá bộ não mẫu?": "Clear the sample brain?",
+  "Mục bạn đã thêm hoặc đã sửa thì ở lại.": "Anything you added or edited stays.",
+  "Xoá mẫu": "Clear sample",
+  "Đã xoá bộ não mẫu": "Sample brain cleared",
 
   // GroupPanel
   "{0} đang làm": "{0} in progress",
@@ -121,7 +130,7 @@ addWords({
 
   // Cảnh 3D: tên khung, tên nhóm giả, dòng nhỏ khi rê chuột
   "Chưa nối AI": "No AI connected",
-  "Trạm AI": "AI station",
+  "Trạm AI": "AI stations",
   "{0}, {1} phút đọc": "{0}, {1} min read",
   "Mô hình AI": "AI model",
   "{0} task đã xong đang ẩn": "{0} done tasks hidden",

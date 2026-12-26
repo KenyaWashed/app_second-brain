@@ -11,6 +11,8 @@ Thư mục `src/core/`, cùng `src/App.tsx` và `src/main.tsx`. Mọi module đ�
 - `useToday.ts`: ngày hôm nay, tự đổi lúc nửa đêm và khi cửa sổ được mở lại.
 - `connections.ts`: các cách nối AI mà bản này có (đọc `edition.json`), `providerOrder` (thứ tự hỏi), `readyProviders`, `hasAi`, `effortOf` (mức suy nghĩ đang dùng của một AI), `modelOf` (model đang chọn của một cách nối, đã bỏ đuôi mức suy nghĩ do bản cũ lưu).
 - `routing.ts`: `routeByKeywords`, `guessFromLink`, `routeWithAi`, `askAboutBrain`, `errorText`.
+- `brainName.ts`: tên bộ não. Hiện tên thì luôn qua `brainNameOf(settings)`.
+- `seed.ts`: bộ não mẫu cho người mới. `buildSeedItems` dựng một bộ ngẫu nhiên, `shouldSeed` quyết định có tự nạp không, `clearSamples` xoá mẫu mà giữ mục của người dùng.
 - `helpers.ts`: `branchShape`, `leafKind`, `branchPercent`, `branchProgress`, `itemsFromRoute`, `archivedGroupIds` (project đã đóng), `safeUrl`...
 - `nav.ts`: năm tab của top bar (`NAV`: Dashboard, Dự án, Tiến độ, News, Settings) và ba trang trong tab Dự án (`PROJECT_PAGES`: Bảng, Cây, Sửa). `tabOf(view)` cho biết một trang thuộc tab nào. Mã trang không đổi theo tên: Dashboard là `map`, Settings là `ai`.
 - `i18n.ts`: hai ngôn ngữ của giao diện. `t("chữ tiếng Việt", ...giá trị)`, `addWords`, `setLang`, `getLang`, `typeLabel`. `en.ts`: bản tiếng Anh của core.
@@ -64,10 +66,12 @@ Thư mục `src/core/`, cùng `src/App.tsx` và `src/main.tsx`. Mọi module đ�
 - `src/App.tsx` nghe phím Escape: đứng ở trang khác Dashboard thì về Dashboard. Không làm gì khi đang gõ trong ô, khi ngăn đọc, ngăn mục lục, hộp hỏi hay lịch đang mở (chúng dùng Escape để đóng).
 - `src/App.tsx` gắn `PaperClock` của module news một lần, để lịch lấy paper chạy ở mọi trang.
 - Ô chọn ngày nằm trong ngăn đọc phải có `data-keys`: `Drawer` của reader chặn mọi phím trừ Tab, trừ khi phím rơi vào thẻ có thuộc tính đó.
-- `guessFromLink` trả về id nhánh của dữ liệu mẫu (`comp`, `personal`, `research`, `learn`, `notice`). Nhánh đó có thể đã bị xoá, nơi gọi phải kiểm tra. Xem `settleRoute` trong `src/modules/map/Composer.tsx`.
+- `guessFromLink` ghi sẵn id nhánh của bộ não chủ app (`comp`, `personal`, `research`, `learn`, `notice`). Bộ não khác không có chúng, nên gọi qua `routeByKeywords`: hàm này kiểm tra rồi dò từ khoá của các nhánh đang có.
+- Mục mẫu mang `sample: true`. `upsert` trong `store.tsx` là chỗ duy nhất bỏ dấu đó khi người dùng sửa mục. Dấu nằm trong dữ liệu của mục nên đồng bộ mang theo.
+- Mẫu chỉ tự nạp khi kho trống và cả `seeded` lẫn `welcomed` đều chưa bật. Thêm điều kiện khác thì chạy lại `tests/seed.test.ts`: lỗi ở đây là mẫu quay lại sau khi xoá.
 - Màu trong CSS phải lấy từ biến trong `tokens.css`, `tests/architecture.test.ts` kiểm tra. Cần màu trong suốt thì dùng `color-mix(in srgb, var(--bg) 60%, transparent)`.
 - Tailwind chỉ quét `src/` và `index.html`. Màu Tailwind chỉ có các tên khai báo trong `styles/index.css`.
 
 ## Test
 
-`tests/i18n.test.ts`, `tests/nav.test.ts`, `tests/store.test.ts`, `tests/connections.test.ts`, `tests/helpers.test.ts`, `tests/routing.test.ts`, `tests/dates.test.ts`, `tests/architecture.test.ts`.
+`tests/i18n.test.ts`, `tests/nav.test.ts`, `tests/store.test.ts`, `tests/connections.test.ts`, `tests/helpers.test.ts`, `tests/routing.test.ts`, `tests/seed.test.ts`, `tests/brain-name.test.ts`, `tests/dates.test.ts`, `tests/architecture.test.ts`.

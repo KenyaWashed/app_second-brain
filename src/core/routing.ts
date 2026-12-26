@@ -7,7 +7,7 @@ import { aiChat, readLink, type LinkInfo } from "./backend";
 import { providerOrder } from "./connections";
 import { dayKey, dueOf, longDay } from "./dates";
 import { leafKind } from "./helpers";
-import type { Brain, BrainNode, RouteResult, Settings, Topic } from "./types";
+import type { Brain, Branch, BrainNode, RouteResult, Settings, Topic } from "./types";
 import { TOPICS } from "./types";
 
 const URL_RE = /https?:\/\/\S+/i;
@@ -103,6 +103,28 @@ export function guessFromLink(url: string): RouteResult {
   return { ...base, target: "news", topic: "Khác", confidence: 55, title: niceSlug(slug), why: t("Chưa nhận ra trang {0}, tạm đặt vào News › Khác.", host) };
 }
 
+/** Nhánh và project có từ khoá dài nhất khớp với đoạn chữ. Không khớp nhánh nào thì null. */
+function matchKeywords(lower: string, brain: Brain): { branch: Branch; groupName: string | null } | null {
+  const longest = (keywords: string[]) => Math.max(0, ...keywords.filter((kw) => hasKeyword(lower, kw)).map((kw) => kw.length));
+  const best = <T,>(list: T[], keywordsOf: (it: T) => string[]): T | undefined => {
+    const scored = list.map((it) => ({ it, score: longest(keywordsOf(it)) })).filter((s) => s.score > 0);
+    return scored.sort((a, b) => b.score - a.score)[0]?.it;
+  };
+  const branch = best(brain.branches, (b) => b.keywords);
+  if (!branch) return null;
+  return { branch, groupName: best(brain.groups.filter((g) => g.branchId === branch.id), (g) => [g.name.toLowerCase(), ...g.keywords])?.name ?? null };
+}
+
+/** Các chữ đọc được trong một đường link, để dò từ khoá. */
+function wordsOfLink(url: string): string {
+  try {
+    url = decodeURIComponent(url);
+  } catch {
+    // link mã hoá hỏng thì dò trên chữ gốc
+  }
+  return url.replace(/[^\p{L}\p{N}]+/gu, " ").normalize("NFC").toLowerCase();
+}
+
 /** Đoán chỗ bằng từ khoá của từng nhánh và nhóm. Chọn từ khoá dài nhất khớp được. */
 export function routeByKeywords(text: string, brain: Brain, fallbackBranchId: string): RouteResult {
   const link = findLink(text);
@@ -110,7 +132,10 @@ export function routeByKeywords(text: string, brain: Brain, fallbackBranchId: st
     const guess = guessFromLink(link);
     const title = guess.title.slice(0, 90);
     if (guess.target === "news" || brain.branches.some((b) => b.id === guess.branchId)) return { ...guess, title };
-    // Nhánh đoán được đã bị xoá: để vào nhánh đang mở, nếu không việc mới sẽ nằm ở chỗ không ai thấy.
+    // guessFromLink đoán theo một bộ nhánh cố định. Bộ não này không có nhánh đó thì dò từ khoá của các nhánh đang có,
+    // không khớp nữa thì để vào nhánh đang mở, nếu không task mới sẽ nằm ở chỗ không ai thấy.
+    const match = matchKeywords(wordsOfLink(link), brain);
+    if (match) return { ...guess, title, branchId: match.branch.id, groupName: match.groupName, confidence: 60, why: t("Thấy từ khoá khớp nhánh {0}.", match.branch.name) };
     return { ...guess, title, branchId: fallbackBranchId, groupName: null, confidence: 41, why: t("Chưa có nhánh hợp với link này, tạm để vào nhánh đang mở. Bạn chọn lại nếu sai.") };
   }
 
@@ -122,35 +147,16 @@ export function routeByKeywords(text: string, brain: Brain, fallbackBranchId: st
     return { target: "news", topic: "Khác", title: text.slice(0, 90), type, confidence: 62, why: t("Bạn muốn đọc sau nên đặt vào News."), by: "từ khoá" };
   }
 
-  let bestBranch = "";
-  let bestLen = 0;
-  for (const b of brain.branches) {
-    for (const kw of b.keywords) {
-      if (kw.length > bestLen && hasKeyword(lower, kw)) {
-        bestLen = kw.length;
-        bestBranch = b.id;
-      }
-    }
-  }
-  if (!bestBranch) {
+  const match = matchKeywords(lower, brain);
+  if (!match) {
     return { target: "node", branchId: fallbackBranchId, groupName: null, title: text.slice(0, 90), type, confidence: 41, why: t("Chưa chắc nhánh nào, tạm để vào nhánh đang mở. Bạn chọn lại nếu sai."), by: "từ khoá" };
   }
 
-  let bestGroup: string | null = null;
-  let groupLen = 0;
-  for (const g of brain.groups.filter((x) => x.branchId === bestBranch)) {
-    for (const kw of [g.name.toLowerCase(), ...g.keywords]) {
-      if (kw.length > groupLen && hasKeyword(lower, kw)) {
-        groupLen = kw.length;
-        bestGroup = g.name;
-      }
-    }
-  }
-  const branchName = brain.branches.find((b) => b.id === bestBranch)?.name ?? bestBranch;
+  const { branch, groupName } = match;
   return {
-    target: "node", branchId: bestBranch, groupName: bestGroup, title: text.slice(0, 90), type,
-    confidence: bestGroup ? 78 : 64,
-    why: t("Thấy từ khoá khớp nhánh {0}.", branchName + (bestGroup ? " › " + bestGroup : "")),
+    target: "node", branchId: branch.id, groupName, title: text.slice(0, 90), type,
+    confidence: groupName ? 78 : 64,
+    why: t("Thấy từ khoá khớp nhánh {0}.", branch.name + (groupName ? " › " + groupName : "")),
     by: "từ khoá",
   };
 }

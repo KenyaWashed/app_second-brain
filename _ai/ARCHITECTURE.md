@@ -30,7 +30,8 @@ src/core/
   nav.ts                       danh sách trang
   i18n.ts, en.ts               hai ngôn ngữ của giao diện: hàm t() và bản tiếng Anh của core
   dates.ts, useToday.ts        phép tính ngày cho deadline và lịch, ngày hôm nay
-  seed.ts                      dữ liệu mẫu lần đầu mở app
+  seed.ts                      bộ não mẫu cho người mới
+  brainName.ts                 tên bộ não
   layout/                      top bar, ô tìm nhanh, ba nút của cửa sổ
   ui/                          biểu tượng, dấu hình, tên app, thông báo, ô tài khoản, danh sách nối AI, lịch tháng, ô deadline
   styles/                      màu, kiểu gốc, thành phần CSS dùng chung
@@ -60,7 +61,7 @@ setup.bat, setup.ps1           cài công cụ và build trên Windows
 - Trên giao diện, nhóm gọi là project và việc gọi là task. Code và dữ liệu giữ tên cũ: `Group`, loại `"Việc"`.
 - Mọi thứ (nhánh, nhóm, việc, tin) là một `Item` trong `src/core/types.ts`, lưu thành một dòng trong bảng `items`.
 - Lần đầu mở app trên máy: trang giới thiệu hiện trước, xem xong thì vào Bản đồ.
-- Mở app: `StoreProvider` đọc hết item vào bộ nhớ. Chưa có gì thì nạp dữ liệu mẫu.
+- Mở app: `StoreProvider` đọc hết item vào bộ nhớ. Máy mới, chưa có gì, thì nạp bộ não mẫu.
 - Không đọc được dữ liệu thì app dừng ở màn hình "Không mở được dữ liệu", không nạp dữ liệu mẫu đè lên.
 - Trang nào cần dữ liệu thì gọi `useStore()`. Sửa bằng `upsert`, `remove`, `replaceAll`; kèm nhãn thì hiện nút Hoàn tác.
 - Các lần lưu chạy lần lượt theo hàng đợi, nên sửa nhanh liên tiếp không ghi đè lẫn nhau.

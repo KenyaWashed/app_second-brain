@@ -5,7 +5,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { aiChat, DEFAULT_SETTINGS, readLink } from "../src/core/backend";
 import { askAboutBrain, brainAsText, errorText, guessFromLink, routeByKeywords, routeWithAi } from "../src/core/routing";
-import { buildSeedItems } from "../src/core/seed";
+import { fixtureItems } from "./fixtures/brain";
 import type { Brain, Branch, Group, Item, Settings } from "../src/core/types";
 
 // Không gọi mạng: hai hàm cần lõi Rust được thay bằng hàm giả, còn lại giữ nguyên.
@@ -20,7 +20,7 @@ function ofKind<K extends Item["kind"]>(items: Item[], kind: K): Extract<Item, {
   return items.filter((it): it is Extract<Item, { kind: K }> => it.kind === kind);
 }
 
-const seedItems = buildSeedItems();
+const seedItems = fixtureItems();
 const seed: Brain = { branches: ofKind(seedItems, "branch"), groups: ofKind(seedItems, "group"), nodes: ofKind(seedItems, "node"), news: ofKind(seedItems, "news") };
 const empty: Brain = { branches: [], groups: [], nodes: [], news: [] };
 
@@ -146,6 +146,13 @@ describe("dữ liệu trống hoặc rất dài", () => {
 });
 
 describe("link", () => {
+  // Bộ não của người khác không có các nhánh mà guessFromLink ghi sẵn.
+  it("nhánh đoán theo trang web không có thì dò từ khoá của các nhánh đang có", () => {
+    const other: Brain = { ...empty, branches: [branch("home", ["nhà"]), branch("study", ["course", "học"])], groups: [group("study", "Languages", ["english"])] };
+    expect(routeByKeywords("https://www.coursera.org/course/english-basics", other, "home")).toMatchObject({ target: "node", branchId: "study", groupName: "Languages" });
+    expect(routeByKeywords("https://www.kaggle.com/competitions/titanic", other, "home")).toMatchObject({ target: "node", branchId: "home", groupName: null, confidence: 41 });
+  });
+
   it.each([
     ["https://arxiv.org/abs/2401.12345", "Paper", "Paper: arXiv 2401.12345"],
     ["https://openreview.net/small_models-can-reason", "Paper", "Paper: Small models can reason"],

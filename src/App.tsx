@@ -7,6 +7,7 @@ import { ConfirmHost } from "./core/ui/Confirm";
 import Toast from "./core/ui/Toast";
 import { Ridge } from "./core/ui/Marks";
 import { useStore } from "./core/store";
+import { NAME_PLAIN } from "./core/brainName";
 import { isTauri, syncNow } from "./core/backend";
 import { tabOf, type ViewName } from "./core/nav";
 import MapBackdrop from "./modules/map/MapBackdrop";
@@ -103,7 +104,8 @@ export default function App() {
   const leaveWelcome = () => {
     setWelcome(false);
     goTo("map");
-    if (!settings.welcomed) void updateSettings({ ...settings, welcomed: true }).catch((err) => console.warn("[app] không lưu được cài đặt:", err));
+    // Máy mới mà không đặt tên thì ghi tên trống, nếu không sẽ bị coi là máy cũ và hiện tên Kenyawashed.
+    if (!settings.welcomed) void updateSettings({ ...settings, welcomed: true, brainName: settings.brainName ?? "" }).catch((err) => console.warn("[app] không lưu được cài đặt:", err));
   };
 
   // Chuyển sang trang Sửa và chọn sẵn item.
@@ -129,14 +131,14 @@ export default function App() {
     goTo("ai");
   };
 
-  if (welcome) return <WelcomeView picture={<MapBackdrop />} onDone={leaveWelcome} />;
+  if (welcome) return <WelcomeView picture={(name) => <MapBackdrop name={name || NAME_PLAIN} />} onDone={leaveWelcome} onBack={settings.welcomed ? () => setWelcome(false) : undefined} />;
 
   return (
     <div className={"shell relative min-h-screen bg-bg text-ink antialiased" + (view === "map" ? " is-map" : "")}>
       <Topbar view={view} menuOpen={contentsOpen} onView={goTo} onMenu={() => setContentsOpen((v) => !v)} onOpenItem={openItem} />
       <main ref={mainRef}>
         {view !== "map" && <Ridge />}
-        {view === "map" && <MapView selectedBranch={selectedBranch} onSelectBranch={setSelectedBranch} onOpenItem={openItem} onOpenSettings={openAiSettings} paused={!!readerId || contentsOpen} />}
+        {view === "map" && <MapView selectedBranch={selectedBranch} onSelectBranch={setSelectedBranch} onOpenItem={openItem} onOpenSettings={openAiSettings} onEdit={() => goTo("edit")} paused={!!readerId || contentsOpen} />}
         {tabOf(view) === "proj" && (
           <ProjectsShell view={view} branchId={view === "proj" ? selectedBranch : view === "edit" ? editId : null} archive={archive} onView={goTo} onBranch={view === "edit" ? setEditId : openBranchBoard} onArchive={openArchive}>
             {view === "proj" && <ProjectsView branchId={selectedBranch} archive={archive} onOpenItem={openItem} />}

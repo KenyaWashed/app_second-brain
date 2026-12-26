@@ -73,8 +73,13 @@
   text-shadow: 0 0 2px var(--bg), 0 0 4px var(--bg), 0 0 8px var(--bg), 0 0 12px var(--bg);
   white-space: nowrap;
   transform-origin: 0 0;
-  transition: none !important; /* labels.ts đo bề rộng ngay sau khi đổi --leaf; base.css đặt transition 0.01ms khi giảm chuyển động, đủ để số đo ra là số cũ */
   will-change: transform, opacity;
+}
+
+/* labels.ts đo bề rộng ngay sau khi đổi chữ. base.css đặt transition 0.01ms khi giảm chuyển động, đủ để số đo ra là số cũ. */
+.map-label,
+.map-label b {
+  transition: none !important;
 }
 
 .map-label b {
@@ -86,6 +91,13 @@
   font-size: 17px;
   font-weight: 500;
   letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+/* Tên dài phải lọt trong lòng khối sợi. */
+.map-label.is-core.is-long {
+  font-size: 14px;
+  letter-spacing: 0.06em;
 }
 
 .map-label.is-frame {
@@ -931,10 +943,21 @@
   transition: left 1.1s cubic-bezier(0.3, 0.1, 0.1, 1);
 }
 
-.map-empty {
-  max-width: 560px;
+.map-empty,
+.map-sample {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 14px;
   color: var(--mute);
-  text-align: center;
+  font-size: 13px;
+}
+
+.map-empty button,
+.map-sample button {
+  min-height: 32px;
+  background: var(--bg);
 }
 
 .map-error {

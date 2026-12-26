@@ -1,5 +1,4 @@
-// Bố cục bản đồ dựng từ dữ liệu đang có. Trang Bản đồ và hình nền trang giới thiệu dùng chung,
-// để Trạm AI ở cả hai nơi luôn kể đúng những AI đang nối.
+// Bố cục bản đồ dựng từ dữ liệu đang có, kèm Trạm AI kể đúng những AI đang nối.
 
 import { useMemo } from "react";
 import { readyProviders } from "../../core/connections";

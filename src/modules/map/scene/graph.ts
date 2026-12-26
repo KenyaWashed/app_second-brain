@@ -247,7 +247,7 @@ function groupsByBranch(brain: Brain, layers: Layers): Map<string, RawGroup[]> {
 }
 
 /** Dựng bố cục bản đồ từ dữ liệu, lớp đang hiện và tên các model AI. */
-export function buildGraph(brain: Brain, layers: Layers, aiNames: string[]): MapGraph {
+export function buildGraph(brain: Brain, layers: Layers, aiNames: string[], say: (vi: string) => string = t): MapGraph {
   const groups = groupsByBranch(brain, layers);
   const frames: Omit<GraphFrame, "a" | "lift">[] = brain.branches.map((b) => ({
     id: b.id, kind: "branch", itemId: b.id, name: b.name, shape: branchShape(b), percent: branchPercent(brain, b.id),
@@ -256,13 +256,13 @@ export function buildGraph(brain: Brain, layers: Layers, aiNames: string[]): Map
   if (layers.news) {
     const unread = brain.news.filter((n) => !n.read);
     const topics = TOPICS.map((topic): RawGroup => ({
-      id: "@topic:" + topic, itemId: null, name: t(topic), done: 0,
+      id: "@topic:" + topic, itemId: null, name: say(topic), done: 0,
       leaves: unread.filter((n) => (TOPICS.includes(n.topic) ? n.topic : "Khác") === topic).map((n) => ({ id: n.id, itemId: n.id, name: n.title, note: t("{0}, {1} phút đọc", n.source, n.minutes), brief: briefOf(n.summary), kind: "todo" })),
     }));
     frames.push({ id: NEWS_ID, kind: "news", itemId: null, name: "News", shape: NEWS_SHAPE, percent: null, ...placeGroups(NEWS_ID, topics.filter((t) => t.leaves.length)) });
   }
   const models = aiNames.map((name, i): RawGroup => ({ id: `@model:${i}`, itemId: null, name, leaves: [], done: 0 }));
-  frames.push({ id: AI_ID, kind: "ai", itemId: null, name: t("Trạm AI"), shape: AI_SHAPE, percent: null, ...placeGroups(AI_ID, models) });
+  frames.push({ id: AI_ID, kind: "ai", itemId: null, name: say("Trạm AI"), shape: AI_SHAPE, percent: null, ...placeGroups(AI_ID, models) });
 
   // Quá 8 khung thì vừa nới vòng vừa thu khung, để hai khung cạnh nhau không đè lên nhau.
   const crowd = Math.max(1, frames.length / 8);

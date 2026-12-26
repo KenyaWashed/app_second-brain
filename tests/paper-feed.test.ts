@@ -2,7 +2,7 @@
 // đồng hồ cũng là giả để khoảng nghỉ giữa hai câu hỏi arXiv không làm test chậm.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { buildSeedItems } from "../src/core/seed";
+import { fixtureItems } from "./fixtures/brain";
 import type { Brain, ModelConfig, PaperAsk, Settings } from "../src/core/types";
 import type { FeedContext } from "../src/modules/news/feed";
 import { MAX_TRIES } from "../src/modules/news/papers";
@@ -28,7 +28,7 @@ const fetched = (id: string, patch: Record<string, unknown> = {}) => ({
 
 function brain(): Brain {
   const out: Brain = { branches: [], groups: [], nodes: [], news: [] };
-  for (const it of buildSeedItems()) {
+  for (const it of fixtureItems()) {
     if (it.kind === "branch") out.branches.push(it);
     else if (it.kind === "group") out.groups.push(it);
   }

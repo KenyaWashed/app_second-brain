@@ -6,12 +6,14 @@ import GroupPanel from "./GroupPanel";
 import { NOTES_KEY, readNotes } from "./notes";
 import NotesPanel, { rememberSeen, saveNotes } from "./NotesPanel";
 import Ruler, { type Stop } from "./Ruler";
+import SampleNotice from "./SampleNotice";
 import { BrainScene, type SceneStats } from "./scene/BrainScene";
 import { MAP_LAYERS, type Layers } from "./scene/graph";
 import UsageBox from "./UsageBox";
 import { useGraph } from "./useGraph";
 import Icon from "../../core/ui/Icon";
 import { BranchMark, StatusMark } from "../../core/ui/Marks";
+import { brainNameOf } from "../../core/brainName";
 import { readyProviders } from "../../core/connections";
 import { t } from "../../core/i18n";
 import { useStore } from "../../core/store";
@@ -24,6 +26,7 @@ interface Props {
   onSelectBranch: (id: string) => void;
   onOpenItem: (id: string) => void;
   onOpenSettings: () => void;
+  onEdit: () => void;
   paused: boolean; // có ngăn đang mở đè lên bản đồ
 }
 
@@ -53,7 +56,7 @@ const LAYERS: [keyof Layers, string][] = [
 
 const COMPOSER_REST = 64; // chiều cao ô ghi lúc thu gọn, khớp với map.css
 
-export default function MapView({ selectedBranch, onSelectBranch, onOpenItem, onOpenSettings, paused }: Props) {
+export default function MapView({ selectedBranch, onSelectBranch, onOpenItem, onOpenSettings, onEdit, paused }: Props) {
   const { brain, settings, hasKey } = useStore();
   const pageRef = useRef<HTMLElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
@@ -139,6 +142,8 @@ export default function MapView({ selectedBranch, onSelectBranch, onOpenItem, on
   }, []);
 
   useEffect(() => sceneRef.current?.setGraph(graph), [graph]);
+  const name = brainNameOf(settings);
+  useEffect(() => sceneRef.current?.setName(name), [name]);
   useEffect(() => sceneRef.current?.setPaused(paused), [paused]);
 
   // Báo cho cảnh biết phần dưới và bên phải bị che bao nhiêu, để hình luôn nằm giữa phần còn trống.
@@ -244,7 +249,8 @@ export default function MapView({ selectedBranch, onSelectBranch, onOpenItem, on
           </>
         )}
         <div className="map-dock" ref={dockRef}>
-          {brain.branches.length === 0 && <p className="map-empty">{t("Chưa có nhánh nào. Vào trang Sửa để tạo nhánh đầu tiên.")}</p>}
+          <SampleNotice />
+          {brain.branches.length === 0 && <p className="map-empty">{t("Chưa có nhánh nào.")} <button type="button" onClick={onEdit}><Icon name="plus" />{t("Tạo nhánh đầu tiên")}</button></p>}
           <div className="map-composer" ref={composerRef}>
             <Composer fallbackBranchId={selectedBranch} onOpenItem={onOpenItem} onUse={() => setCardFirst(true)} />
           </div>

@@ -30,9 +30,14 @@ export function hasWord(vi: string): boolean {
   return EN.has(vi);
 }
 
+/** Bản tiếng Anh của một chữ, bất kể đang chọn ngôn ngữ nào. */
+export function english(vi: string): string {
+  return EN.get(vi) ?? vi;
+}
+
 /** Chữ theo ngôn ngữ đang chọn. {0}, {1}... được thay bằng các giá trị đi kèm. */
 export function t(vi: string, ...vars: (string | number)[]): string {
-  const text = lang === "en" ? EN.get(vi) ?? vi : vi;
+  const text = lang === "en" ? english(vi) : vi;
   return vars.length ? text.replace(/\{(\d)\}/g, (_, i) => String(vars[Number(i)] ?? "")) : text;
 }
 

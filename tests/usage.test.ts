@@ -1,7 +1,7 @@
 // Sổ đếm token AI và phần AI đọc ghi chú: chỉ là tính toán, không cần mạng hay trình duyệt.
 
 import { describe, expect, it } from "vitest";
-import { buildSeedItems } from "../src/core/seed";
+import { fixtureItems } from "./fixtures/brain";
 import type { Brain } from "../src/core/types";
 import { addUsage, guessTokens, inMillions, readUsage } from "../src/core/usage";
 import { busyDays, dueFromText, planByKeywords, planPrompt, readPlan } from "../src/modules/map/notesAi";
@@ -11,7 +11,7 @@ const TODAY = "2026-12-25";
 
 function brain(): Brain {
   const out: Brain = { branches: [], groups: [], nodes: [], news: [] };
-  for (const it of buildSeedItems()) {
+  for (const it of fixtureItems()) {
     if (it.kind === "branch") out.branches.push(it);
     else if (it.kind === "group") out.groups.push(it);
     else if (it.kind === "node") out.nodes.push(it);

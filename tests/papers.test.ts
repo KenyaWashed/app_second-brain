@@ -2,7 +2,7 @@
 // Chỉ là phần tính toán, không cần mạng hay trình duyệt.
 
 import { describe, expect, it } from "vitest";
-import { buildSeedItems } from "../src/core/seed";
+import { fixtureItems } from "./fixtures/brain";
 import type { Brain, Item, Paper } from "../src/core/types";
 import {
   applyDigest, authorLine, BATCH, cleanPaper, clockText, cut, daysToAsk, DIGEST_STYLE, digestPrompt, EVERY_MS, FILTERS, filtersOf, focusFromBrain, focusOf,
@@ -326,7 +326,7 @@ describe("cài đặt và hướng nghiên cứu", () => {
   });
 
   it("hướng nghiên cứu lấy từ các nhóm của nhánh Research", () => {
-    const brain = brainOf(buildSeedItems());
+    const brain = brainOf(fixtureItems());
     const guess = focusFromBrain(brain);
     expect(guess).toBe("E2D (boolq, hrm, lfm, merge, ghép, seed); Trading RSI (rsi, trading, xauusd, mt5, backtest, aqua); Vnese naive (vnese, naive, tiếng việt)");
     expect(focusOf({ auto: true, ai: true, focus: "" }, brain)).toBe(guess);

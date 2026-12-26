@@ -6,7 +6,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { deleteItems, loadItems, loadSettings, replaceAllItems, saveItems, saveSettings, secretStatus } from "./backend";
 import { CONNECTIONS } from "./connections";
 import { WindowBar } from "./layout/WindowButtons";
-import { buildSeedItems } from "./seed";
+import { dayKey } from "./dates";
+import { buildSeedItems, ownItems, shouldSeed } from "./seed";
 import { setLang, t } from "./i18n";
 import "./en";
 import type { Brain, Item, Settings } from "./types";
@@ -44,7 +45,7 @@ export function newId(prefix: string): string {
 }
 
 /** Tách danh sách item phẳng thành từng loại, sắp nhánh theo thứ tự. */
-function splitItems(items: Item[]): Brain {
+export function splitItems(items: Item[]): Brain {
   const brain: Brain = { branches: [], groups: [], nodes: [], news: [] };
   for (const it of items) {
     if (it.kind === "branch") brain.branches.push(it);
@@ -138,17 +139,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     notify("undo", label);
   }, [show, notify]);
 
-  // Đọc dữ liệu lúc mở app và sau khi đồng bộ kéo về thứ mới. Trống thì nạp dữ liệu mẫu.
+  // Đọc dữ liệu lúc mở app và sau khi đồng bộ kéo về thứ mới. Máy mới thì nạp bộ não mẫu.
   const reload = useCallback(() => inTurn(async () => {
     try {
-      const s = await loadSettings();
-      setSettings(s);
+      let s = await loadSettings();
       let saved = await loadItems();
-      if (!saved) {
-        saved = buildSeedItems();
+      if (shouldSeed(saved, s)) {
+        saved = buildSeedItems(dayKey(new Date()));
         await replaceAllItems(saved, true);
       }
-      show(saved);
+      if (saved && !s.seeded) {
+        s = { ...s, seeded: true };
+        await saveSettings(s).catch((err) => console.warn("[store] không ghi được dấu đã nạp mẫu, lần mở sau thử lại:", err));
+      }
+      setSettings(s);
+      show(saved ?? []);
       undoRef.current = null; // bản cũ chưa có thứ vừa đồng bộ về, hoàn tác lúc này sẽ xoá mất chúng
       setNotice((old) => (old.kind === "undo" ? { kind: "none", text: "", count: old.count + 1 } : old));
       settingsRef.current = s;
@@ -169,8 +174,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     void reload();
   }, [reload]);
 
-  // Thêm mới hoặc sửa item. Item trùng id thì thay, chưa có thì thêm vào cuối.
-  const upsert = useCallback((changed: Item[], label?: string) => inTurn(async () => {
+  // Thêm mới hoặc sửa item. Item trùng id thì thay, chưa có thì thêm vào cuối. Mục mẫu đã sửa là của người dùng.
+  const upsert = useCallback((edited: Item[], label?: string) => inTurn(async () => {
+    const changed = ownItems(edited);
     const byId = new Map(changed.map((it) => [it.id, it]));
     const next = itemsRef.current.map((it) => byId.get(it.id) ?? it);
     for (const it of changed) if (!itemsRef.current.some((x) => x.id === it.id)) next.push(it);

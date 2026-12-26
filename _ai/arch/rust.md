@@ -48,6 +48,7 @@ Phía giao diện, các lệnh này chỉ được gọi trong `src/core/backend
 - Chữ lấy từ nguồn là dữ liệu từ ngoài: cắt độ dài, chỉ nhận mã arXiv kiểu mới (`2612.39604`), link code phải bắt đầu bằng `https://github.com/`.
 - `papers_save` kiểm tra hết các paper rồi mới ghi, tất cả trong một giao dịch. `data` là JSON giao diện gửi xuống, Rust chỉ đòi `id` và `day` đúng dạng, để giao diện thêm trường mới mà không phải sửa Rust.
 - Đăng nhập qua trình duyệt nghe ở `127.0.0.1`, kiểm `state` và PKCE. Token ChatGPT được kiểm chữ ký trước khi lưu.
+- Lần đồng bộ đầu sau khi đăng nhập, `drop_untouched_samples` bỏ các dòng còn dấu `sample` nếu tài khoản đã có dữ liệu. Id của mẫu là ngẫu nhiên nên không tự bị dữ liệu thật đè lên.
 - Dữ liệu mẫu có `updated_at` là 1, để mọi bản đồng bộ đều mới hơn nó. Bỏ điều này thì đăng nhập trên máy mới sẽ ghi đè dữ liệu thật bằng dữ liệu mẫu.
 - Thư mục dữ liệu: `KENYA_DATA_DIR` nếu có, không thì thư mục `data` cạnh file `.exe` đang chạy. Hai file `.exe` ở hai chỗ là hai bộ dữ liệu khác nhau.
 - Không giữ khoá SQLite trong lúc chờ mạng: đọc xong, nhả khoá, rồi mới gọi mạng.

@@ -36,6 +36,31 @@
   font-size: 15px;
 }
 
+.wl-back {
+  margin: 0 0 28px -14px;
+}
+
+.wl-name {
+  display: grid;
+  gap: 8px;
+  color: var(--mute);
+  font-size: 13px;
+}
+
+.wl-name .field {
+  min-height: 52px;
+  color: var(--ink);
+  font-size: 20px;
+}
+
+.wl-count {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  color: var(--mute);
+  font-size: 13px;
+}
+
 .wl-next {
   display: flex;
   flex-wrap: wrap;

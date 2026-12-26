@@ -7,11 +7,12 @@ Thư mục `src/modules/map/`. Class CSS có tiền tố `map-`.
 - `MapView.tsx`: ghép cảnh 3D, chú thích, ô ghi, thanh tên nhánh. Tạo cảnh một lần, dọn khi rời trang.
 - `Composer.tsx`: ô ghi. Ba chế độ: xếp vào bộ não, hỏi AI về bộ não, chat với một model. Có thẻ nháp để sửa trước khi lưu.
 - `GroupPanel.tsx`: bảng của nhóm đang mở. Mỗi việc một dòng, việc đang chọn mở ra tóm tắt, thẻ, link, nút đổi trạng thái và ô deadline (News thì là nút đánh dấu đã đọc). Đổi sang Xong thì việc rời bản đồ và rời bảng, thông báo nói rõ điều đó.
-- `MapBackdrop.tsx`: chỉ cảnh 3D, làm hình cho trang giới thiệu.
+- `MapBackdrop.tsx`: chỉ cảnh 3D, làm hình cho trang giới thiệu. Luôn vẽ một bộ não mẫu mới, không đọc dữ liệu trong máy.
+- `SampleNotice.tsx`: dòng "Đây là bộ não mẫu" và nút xoá mẫu.
 - `NotesPanel.tsx`: ô ghi chú bên phải. Mỗi dòng một ý, ngừng gõ thì AI (hoặc từ khoá) gợi ý chỗ xếp, bấm "Thêm" thì thành mục của bộ não. `notes.ts`: phần tính toán của nó, có test. `notesAi.ts`: dựng một câu hỏi cho cả loạt ghi chú và đọc câu trả lời (chỗ xếp, deadline, dòng bỏ qua).
 - `UsageBox.tsx`: ô nhỏ ở góc dưới phải, số token các AI đã dùng tính theo M (class `map-tokens`, vì `map-usage` đã là link lượt dùng ChatGPT của ô ghi).
 - `en.ts`: bản tiếng Anh cho chữ của Dashboard. `MapView.tsx` và `scene/graph.ts` nạp nó. Chữ trong cảnh 3D (tên khung, tên nhóm giả, dòng trạng thái) được dịch lúc `buildGraph` chạy.
-- `useGraph.ts`: dựng bố cục từ dữ liệu và danh sách AI đang nối. `MapView` và `MapBackdrop` cùng dùng, để Trạm AI ở hai nơi luôn giống nhau.
+- `useGraph.ts`: dựng bố cục từ dữ liệu và danh sách AI đang nối. Chỉ `MapView` dùng.
 - `Ruler.tsx`: thanh tên nhánh ở đáy. Không đủ chỗ thì còn một tên với nút trước và nút sau.
 - `map.css`: toàn bộ CSS của trang.
 - `scene/`: cảnh 3D, không biết gì về React.

@@ -10,7 +10,7 @@ import DueField from "../../core/ui/Due";
 import { BranchMark, StatusMark, StrandFigure } from "../../core/ui/Marks";
 import { useStore, newId } from "../../core/store";
 import { branchShape, itemPath, itemTitle, leafKind } from "../../core/helpers";
-import { dueNotice, readDay } from "../../core/dates";
+import { dayKey, dueNotice, readDay } from "../../core/dates";
 import { t, typeLabel } from "../../core/i18n";
 import { errorText } from "../../core/routing";
 import { buildSeedItems } from "../../core/seed";
@@ -538,7 +538,7 @@ export default function EditView({ selectedId, onSelect }: Props) {
         <div className="ed-tools">
           <button type="button" onClick={() => void copyJson()}><Icon name="copy" />{t("Chép JSON")}</button>
           <button type="button" onClick={() => void importJson()}><Icon name="arrowUp" />{t("Nhập JSON này")}</button>
-          <button type="button" className="ghost" onClick={() => void ask({ title: t("Thay toàn bộ bằng dữ liệu mẫu?"), detail: t("{0} item đang có sẽ được thay bằng dữ liệu mẫu.", items.length), ok: t("Về dữ liệu mẫu") }).then((yes) => { if (yes) { setJsonDraft(null); track(replaceAll(buildSeedItems(), t("Đã về dữ liệu mẫu"))); } })}><Icon name="reset" />{t("Về dữ liệu mẫu")}</button>
+          <button type="button" className="ghost" onClick={() => void ask({ title: t("Thay toàn bộ bằng dữ liệu mẫu?"), detail: t("{0} item đang có sẽ được thay bằng dữ liệu mẫu.", items.length), ok: t("Về dữ liệu mẫu") }).then((yes) => { if (yes) { setJsonDraft(null); track(replaceAll(buildSeedItems(dayKey(new Date())), t("Đã về dữ liệu mẫu"))); } })}><Icon name="reset" />{t("Về dữ liệu mẫu")}</button>
         </div>
         <div role="status">
           {jsonMsg && <p className={"msg" + (jsonMsg.error ? " is-error" : "")}><Icon name={jsonMsg.error ? "alert" : "check"} /><span>{jsonMsg.text}</span></p>}

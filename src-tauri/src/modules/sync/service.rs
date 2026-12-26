@@ -151,7 +151,10 @@ pub async fn run(state: &AppState) -> Result<SyncReport, String> {
     let (remote_rows, newest) = pull(&state.http, &settings, &session, &since).await?;
     let pulled = {
         let conn = state.db.lock().map_err(to_text)?;
-        let changed = apply_pulled(&conn, &remote_rows).map_err(to_text)?;
+        let mut changed = apply_pulled(&conn, &remote_rows).map_err(to_text)?;
+        if since.is_empty() {
+            changed += drop_untouched_samples(&conn, &remote_rows).map_err(to_text)?;
+        }
         set_setting(&conn, "sync_since", &newest).map_err(to_text)?;
         changed
     };
@@ -336,6 +339,26 @@ fn apply_pulled(conn: &Connection, rows: &[SyncRow]) -> rusqlite::Result<usize> 
     Ok(changed)
 }
 
+/// Lần đồng bộ đầu sau khi đăng nhập: tài khoản đã có dữ liệu thì bỏ bộ não mẫu của máy này, để nó không trộn vào
+/// dữ liệu thật. Nhánh và nhóm mẫu đang chứa mục của người dùng thì giữ lại và bỏ dấu mẫu. Trả về số dòng đã đổi.
+fn drop_untouched_samples(conn: &Connection, remote: &[SyncRow]) -> rusqlite::Result<usize> {
+    if remote.iter().all(|row| row.deleted) {
+        return Ok(0);
+    }
+    let mut changed = 0;
+    // Nhóm trước, nhánh sau: nhóm được giữ thì nhánh của nó cũng phải còn.
+    for parent in ["$.groupId", "$.branchId"] {
+        changed += conn.execute(
+            "UPDATE items SET data = json_remove(data, '$.sample'), updated_at = ?2
+             WHERE deleted = 0 AND json_extract(data, '$.sample') = 1 AND id IN (
+                 SELECT json_extract(data, ?1) FROM items WHERE deleted = 0 AND json_extract(data, '$.sample') IS NULL)",
+            params![parent, now_ms()],
+        )?;
+    }
+    changed += conn.execute("DELETE FROM items WHERE dirty = 1 AND json_extract(data, '$.sample') = 1", [])?;
+    Ok(changed)
+}
+
 /// Lấy các dòng có thay đổi chưa đẩy lên (kể cả dòng đã xoá).
 fn dirty_rows(conn: &Connection) -> rusqlite::Result<Vec<SyncRow>> {
     let mut stmt = conn.prepare("SELECT id, kind, data, updated_at, deleted FROM items WHERE dirty = 1")?;
@@ -434,6 +457,61 @@ mod tests {
         assert_eq!(dirty_ids(&conn), vec!["a"]);
         let deleted: i64 = conn.query_row("SELECT deleted FROM items WHERE id = 'b'", [], |r| r.get(0)).unwrap();
         assert_eq!(deleted, 1);
+    }
+
+    /// Bộ não mẫu của máy mới: nhánh b1 (nhóm g1, task n1, n2) và nhánh b2 (task n3).
+    fn fill_samples(conn: &Connection) {
+        let rows = [
+            ("b1", "branch", json!({ "sample": true })),
+            ("g1", "group", json!({ "branchId": "b1", "sample": true })),
+            ("n1", "node", json!({ "branchId": "b1", "groupId": "g1", "sample": true })),
+            ("n2", "node", json!({ "branchId": "b1", "groupId": "g1", "sample": true })),
+            ("b2", "branch", json!({ "sample": true })),
+            ("n3", "node", json!({ "branchId": "b2", "groupId": null, "sample": true })),
+        ];
+        for (id, kind, data) in rows {
+            conn.execute("INSERT INTO items (id, kind, data, updated_at) VALUES (?1, ?2, ?3, 1)", params![id, kind, data.to_string()]).unwrap();
+        }
+    }
+
+    fn all_ids(conn: &Connection) -> Vec<String> {
+        let mut stmt = conn.prepare("SELECT id FROM items ORDER BY id").unwrap();
+        let ids = stmt.query_map([], |r| r.get(0)).unwrap().collect::<rusqlite::Result<_>>().unwrap();
+        ids
+    }
+
+    #[test]
+    fn first_sync_drops_samples_when_the_account_has_data() {
+        let conn = open_in_memory();
+        fill_samples(&conn);
+        let remote = [row("thật", "ghi chú", 200)];
+        apply_pulled(&conn, &remote).unwrap();
+        assert_eq!(drop_untouched_samples(&conn, &remote).unwrap(), 6);
+        assert_eq!(all_ids(&conn), vec!["thật"]);
+    }
+
+    #[test]
+    fn first_sync_keeps_samples_that_hold_real_items() {
+        let conn = open_in_memory();
+        fill_samples(&conn);
+        // Người dùng đã sửa n1, nên n1, nhóm g1 và nhánh b1 là của họ.
+        conn.execute("UPDATE items SET data = json_remove(data, '$.sample'), updated_at = 100 WHERE id = 'n1'", []).unwrap();
+        drop_untouched_samples(&conn, &[row("thật", "ghi chú", 200)]).unwrap();
+        assert_eq!(all_ids(&conn), vec!["b1", "g1", "n1"]);
+        let marked: i64 = conn.query_row("SELECT COUNT(*) FROM items WHERE json_extract(data, '$.sample') = 1", [], |r| r.get(0)).unwrap();
+        assert_eq!(marked, 0);
+        assert_eq!(dirty_ids(&conn).len(), 3);
+    }
+
+    #[test]
+    fn first_sync_to_an_empty_account_keeps_samples() {
+        let conn = open_in_memory();
+        fill_samples(&conn);
+        let mut removed = row("cũ", "đã xoá", 200);
+        removed.deleted = true;
+        assert_eq!(drop_untouched_samples(&conn, &[]).unwrap(), 0);
+        assert_eq!(drop_untouched_samples(&conn, &[removed]).unwrap(), 0);
+        assert_eq!(all_ids(&conn).len(), 6);
     }
 
     #[test]

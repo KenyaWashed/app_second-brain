@@ -17,7 +17,7 @@ Task xong thì chuyển thư mục vào `_ai/archive/` và xoá dòng ở đây.
 | TASK-project-task-luu-tru-ngon-ngu | Nhóm thành Project, Việc thành Task, tự lưu trữ project đã xong, trang AI thành Cài đặt, thêm tiếng Anh | Claude | chờ đánh giá |
 | TASK-hop-hoi-theo-kieu-app | Hộp hỏi lại (xoá, đăng xuất) theo kiểu của app thay cho hộp trắng của hệ thống | Claude | chờ đánh giá |
 | TASK-khung-moi | Khung mới: năm tab, cột bên, Settings theo mục | Claude | chờ đánh giá |
-| TASK-ten-va-bo-nao-mau | Tên bộ não và bộ não mẫu cho người mới | Claude | đang làm |
-| TASK-tro-ly | Trợ lý bên trái Dashboard | Claude | chờ làm |
+| TASK-ten-va-bo-nao-mau | Tên bộ não và bộ não mẫu cho người mới | Claude | chờ đánh giá |
+| TASK-tro-ly | Trợ lý bên trái Dashboard | Claude | đang làm |
 | TASK-hoi-bo-nao | Thanh hỏi bộ não, thanh ghi chú nhận việc của ô ghi cũ | Claude | chờ làm |
 | TASK-thong-bao-windows | Thông báo Windows mỗi sáng | Claude | chờ làm |

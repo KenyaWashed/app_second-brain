@@ -3,9 +3,15 @@
 
 export type ItemKind = "branch" | "group" | "node" | "news";
 
-/** Nhánh lớn quanh Kenyawashed, ví dụ Job, Learn, Research. */
-export interface Branch {
+/** Phần chung của mọi item. */
+interface ItemBase {
   id: string;
+  /** Mục của bộ não mẫu, chưa ai sửa. Xem seed.ts. */
+  sample?: true;
+}
+
+/** Nhánh lớn quanh tên bộ não, ví dụ Work, Study, Health. */
+export interface Branch extends ItemBase {
   kind: "branch";
   name: string;
   meaning: string;
@@ -14,9 +20,8 @@ export interface Branch {
   order: number;
 }
 
-/** Nhóm con bên trong một nhánh, ví dụ Research › E2D. */
-export interface Group {
-  id: string;
+/** Nhóm con bên trong một nhánh, ví dụ Study › Reading. */
+export interface Group extends ItemBase {
   kind: "group";
   branchId: string;
   name: string;
@@ -29,8 +34,7 @@ export interface Group {
 export type NodeStatus = 0 | 1 | 2;
 
 /** Một việc hoặc ý tưởng, là lá của cây. */
-export interface BrainNode {
-  id: string;
+export interface BrainNode extends ItemBase {
   kind: "node";
   branchId: string;
   groupId: string | null;
@@ -46,8 +50,7 @@ export interface BrainNode {
 export type Topic = "Paper" | "Tin tức" | "Khác";
 
 /** Một bài cần đọc trong News. */
-export interface NewsItem {
-  id: string;
+export interface NewsItem extends ItemBase {
   kind: "news";
   title: string;
   topic: Topic;
@@ -151,6 +154,10 @@ export interface Settings {
   lang?: "vi" | "en";
   /** Đã xem trang giới thiệu. */
   welcomed: boolean;
+  /** Tên bộ não. Trống là tên chung, thiếu là máy chưa từng đặt. Đọc qua brainNameOf trong brainName.ts. */
+  brainName?: string;
+  /** Máy này đã nạp bộ não mẫu hoặc đã từng có dữ liệu, nên không tự nạp mẫu nữa. */
+  seeded?: boolean;
   /** Bảng tin paper. Bản cài đặt cũ không có, đọc qua paperPrefs trong src/modules/news/papers.ts. */
   papers?: Partial<PaperPrefs>;
 }

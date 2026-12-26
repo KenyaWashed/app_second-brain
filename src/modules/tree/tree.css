@@ -112,6 +112,11 @@
   font-size: 16px;
 }
 
+/* Tên dài phải lọt trong lòng khối sợi. */
+.tree-root text.is-long {
+  font-size: 12px;
+}
+
 .narrow .tree-root text {
   font-size: 22px;
   font-weight: 300;

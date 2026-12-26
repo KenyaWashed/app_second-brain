@@ -155,6 +155,10 @@ export class BrainScene {
   // ---------------------------------------------------------------- dữ liệu
 
   /** Đổi sang dữ liệu mới. Máy quay, đồng hồ và những thứ đang có giữ nguyên. */
+  setName(name: string): void {
+    this.labels.setName(name);
+  }
+
   setGraph(graph: MapGraph): void {
     const { world, now } = this;
     const early = now - this.startedAt < 1.2; // dữ liệu có thể tới sau lúc dựng cảnh một chút

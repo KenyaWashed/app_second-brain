@@ -34,5 +34,4 @@ Quy định của các hãng ghi ở đây đọc từ trang chính thức ngày
 
 - `KenyaWashed_0.1.2_x64-setup.exe` là bản cũ. Làm lại bằng `setup.bat -Installer`.
 - Bản cài để dữ liệu trong thư mục `data` cạnh file `.exe`. Cài vào `Program Files` thì không ghi được vào đó, nên giữ `installMode` là `currentUser`.
-- Dữ liệu mẫu lần đầu mở app đang là nhánh của chủ app (`src/core/seed.ts`). Đổi thành ví dụ chung.
 - Trang giới thiệu, chữ trong app mới chỉ có tiếng Việt.

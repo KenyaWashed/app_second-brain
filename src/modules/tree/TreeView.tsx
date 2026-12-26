@@ -1,11 +1,12 @@
 // Trang Cây: cả bộ não vẽ thành sơ đồ tư duy bằng SVG.
-// Kenyawashed ở giữa, nhánh toả sang hai bên; khung hẹp thì xếp thành một cột đọc từ trên xuống.
+// Tên bộ não ở giữa, nhánh toả sang hai bên; khung hẹp thì xếp thành một cột đọc từ trên xuống.
 // Bấm tên để đọc, bấm ô cộng trừ để gập nhánh, kéo nút để dời cả nhánh con,
 // kéo nền để di chuyển, cuộn chuột để phóng to. Bàn phím: mũi tên, Enter, phím cách, + - 0.
 
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 import Icon from "../../core/ui/Icon";
 import { BranchMark, StatusMark, StrandFigure } from "../../core/ui/Marks";
+import { brainNameOf } from "../../core/brainName";
 import { getLang, t } from "../../core/i18n";
 import { useStore } from "../../core/store";
 import { CORE_SHAPE, type LeafKind } from "../../core/types";
@@ -80,7 +81,8 @@ function useMeasure(): Measure {
 const clampZoom = (k: number, min: number) => Math.min(MAX_ZOOM, Math.max(min, k));
 
 export default function TreeView({ onOpenItem }: Props) {
-  const { brain } = useStore();
+  const { brain, settings } = useStore();
+  const name = brainNameOf(settings);
   const measure = useMeasure();
   const [folded, setFolded] = useState<ReadonlySet<string>>(NONE);
   const [offsets, setOffsets] = useState(() => parseOffsets(localStorage.getItem(OFFSETS_KEY)));
@@ -300,7 +302,7 @@ export default function TreeView({ onOpenItem }: Props) {
               <g className="tree-root" data-key={ROOT} transform={`translate(${root.x} ${root.y})`} aria-hidden="true">
                 <circle r={figure / 2.6} />
                 <svg x={-figure / 2} y={-figure / 2} width={figure} height={figure}><StrandFigure shape={CORE_SHAPE} strands={narrow ? 9 : 16} /></svg>
-                <text x={narrow ? 50 : 0} y={narrow ? 6 : 5} textAnchor={narrow ? "start" : "middle"}>Kenyawashed</text>
+                <text x={narrow ? 50 : 0} y={narrow ? 6 : 5} textAnchor={narrow ? "start" : "middle"} className={name.length > 12 ? "is-long" : undefined}>{name}</text>
               </g>
               {shape.placed.map((p) => {
                 const pos = positions.get(p.node.key)!;

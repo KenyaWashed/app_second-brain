@@ -111,8 +111,17 @@ export class Labels {
     let percent: HTMLElement | null = null;
     if (node?.level === 1 && node.data.percent !== null) el.append((percent = document.createElement("i")));
     this.layer.append(el);
-    if (!node) name.textContent = "KENYAWASHED";
     return { id, node, el, name, percent, text: "", shownPercent: "", w: 0, h: 0, x: 0, y: 0, scale: 1, opacity: 0, visible: false, depth: 0, rank: 0, lift: 0, dim: 1 };
+  }
+
+  /** Tên bộ não, đứng giữa hình lõi. */
+  setName(name: string): void {
+    const core = this.labels.find((l) => l.id === "@core")!; // danh sách được xếp lại theo xa gần, lõi không luôn đứng đầu
+    if (core.name.textContent === name) return;
+    core.name.textContent = name;
+    core.el.classList.toggle("is-long", name.length > 12);
+    this.stale = true;
+    this.changed();
   }
 
   sync(world: World): void {

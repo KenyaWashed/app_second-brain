@@ -1,6 +1,6 @@
 // Phần tính toán của trang Cây, không đụng tới màn hình nên test được:
 // dựng cây từ bộ não, chia hai bên, xếp chỗ từng nút và vẽ đường nối.
-// Khung rộng: Kenyawashed ở giữa, nhánh toả hai bên. Khung hẹp: một cột thụt vào dần, đọc từ trên xuống.
+// Khung rộng: tên bộ não ở giữa, nhánh toả hai bên. Khung hẹp: một cột thụt vào dần, đọc từ trên xuống.
 
 import { branchShape, leafKind } from "../../core/helpers";
 import { t } from "../../core/i18n";
@@ -197,7 +197,7 @@ function layoutWide(roots: TreeNode[], folded: ReadonlySet<string>, { width, mea
       if (i > 0) cursor += BRANCH_GAP;
       place(branch, 1, ROOT);
     });
-    // Cả bên nằm cân quanh Kenyawashed. Làm tròn để nét ngang luôn sắc.
+    // Cả bên nằm cân quanh tên bộ não. Làm tròn để nét ngang luôn sắc.
     const middle = cursor / 2;
     for (const p of mine) p.y = Math.round(p.y - middle);
     placed.push(...mine);
@@ -248,11 +248,11 @@ export function applyOffsets({ placed, root, narrow }: Layout, offsets: Offsets)
   return result;
 }
 
-/** Đường nối vuông góc từ nút cha (undefined là Kenyawashed) tới nút con. */
+/** Đường nối vuông góc từ nút cha (undefined là tên bộ não) tới nút con. */
 export function linkPath(from: Point, parent: Placed | undefined, to: Point, side: 1 | -1, narrow: boolean): string {
   if (narrow) return `M${from.x + (parent ? 7 : 0)} ${from.y + (parent ? 12 : 34)}V${to.y}H${to.x - 4}`;
   const exit = from.x + side * (parent ? parent.toggleAt + TOGGLE / 2 : ROOT_RADIUS);
-  // Nét từ Kenyawashed bắt đầu lùi vào một chút để chạm khối sợi, vì khối không tròn đều.
+  // Nét từ tên bộ não bắt đầu lùi vào một chút để chạm khối sợi, vì khối không tròn đều.
   return `M${parent ? exit : exit - side * 10} ${from.y}H${exit + side * STUB}V${to.y}H${to.x}`;
 }
 
