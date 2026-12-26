@@ -12,7 +12,7 @@ Quy định của các hãng ghi ở đây đọc từ trang chính thức ngày
 ## Quy định của từng hãng AI
 
 - Claude: Anthropic không cho app của bên khác dùng gói Claude Pro hoặc Max của người dùng. Bản phát hành phải bỏ `claude_code`, người dùng dán key API.
-- ChatGPT: "Sign in with ChatGPT" dành cho app mã nguồn mở và app chạy tại máy. App thu tiền hoặc chạy trên máy chủ phải điền đơn xin trước. App phải giữ: nút ghi đúng chữ "Continue with ChatGPT", lời xác nhận sau lần đăng nhập đầu, dòng "Đang dùng gói ChatGPT" gần ô ghi, link xem lượt dùng.
+- ChatGPT: "Sign in with ChatGPT" dành cho app mã nguồn mở và app chạy tại máy. App thu tiền hoặc chạy trên máy chủ phải điền đơn xin trước. App phải giữ: nút ghi đúng chữ "Continue with ChatGPT", lời xác nhận sau lần đăng nhập đầu, dòng "Đang dùng gói ChatGPT" gần thanh hỏi, link xem lượt dùng.
 - Gemini: Google cấm app khác lấy phiên đăng nhập của Gemini CLI. App đang làm cách khác là chạy nguyên chương trình `agy` người dùng tự cài. Không biến nó thành máy chủ cho nhiều người dùng chung.
 - OpenRouter: mỗi người đăng nhập tài khoản của mình, app nhận một key riêng. Dùng được cho bản phát hành.
 
@@ -34,4 +34,8 @@ Quy định của các hãng ghi ở đây đọc từ trang chính thức ngày
 
 - `KenyaWashed_0.1.2_x64-setup.exe` là bản cũ. Làm lại bằng `setup.bat -Installer`.
 - Bản cài để dữ liệu trong thư mục `data` cạnh file `.exe`. Cài vào `Program Files` thì không ghi được vào đó, nên giữ `installMode` là `currentUser`.
-- Trang giới thiệu, chữ trong app mới chỉ có tiếng Việt.
+- Thông báo Windows chỉ hiện ở máy đã cài app bằng file cài (có trong Start Menu). Chỉ chép file `.exe` thì Windows bỏ thông báo mà không báo lỗi.
+
+## Trang News
+
+- News còn vài thứ theo chủ app: nút lọc SLM và Model merging, hướng nghiên cứu lấy từ nhánh Research. Cho người dùng tự đặt chủ đề, hoặc lấy theo nhánh của họ.

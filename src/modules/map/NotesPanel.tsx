@@ -5,7 +5,7 @@
 
 import { forwardRef, useEffect, useRef, useSyncExternalStore, type KeyboardEvent, type PointerEvent } from "react";
 import NoteHint from "./NoteHint";
-import { dropLine, fitSize, hintsToKeep, linesToKeep, linesToScan, MOST_TEXT, noteLines, NOTES_KEY, placeOf, SCAN_AFTER, SCAN_LAST_AFTER, SIZE, summaryOf, type NotesState } from "./notes";
+import { dropLine, fitSize, hintsToKeep, linesToKeep, linesToScan, MOST_TEXT, noteLines, NOTES_KEY, placeOf, readNotes, SCAN_AFTER, SCAN_LAST_AFTER, SIZE, summaryOf, type NotesState } from "./notes";
 import { planByKeywords, planLink, planNotes } from "./notesAi";
 import { isTauri } from "../../core/backend";
 import { hasAi } from "../../core/connections";
@@ -44,6 +44,15 @@ const watch = (w: () => void) => {
   watchers.add(w);
   return () => watchers.delete(w);
 };
+
+/** Ghi chú đã lưu trên máy này. Trình duyệt chặn localStorage thì là ô trống, vẫn ghi được, chỉ không nhớ. */
+export function loadNotes(): NotesState {
+  try {
+    return readNotes(localStorage.getItem(NOTES_KEY));
+  } catch {
+    return readNotes(null);
+  }
+}
 
 /** MapView gọi một lần lúc mở trang, với những gì đã lưu từ lần mở app trước. */
 export function restoreNotes(saved: NotesState): void {

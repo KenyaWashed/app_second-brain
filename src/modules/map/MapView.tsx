@@ -4,8 +4,8 @@
 import { useEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent, type ReactNode } from "react";
 import AskBar from "./AskBar";
 import GroupPanel from "./GroupPanel";
-import { lineRange, noteLines, NOTES_KEY, readNotes } from "./notes";
-import NotesPanel, { restoreNotes, saveNotes } from "./NotesPanel";
+import { lineRange, noteLines } from "./notes";
+import NotesPanel, { loadNotes, restoreNotes, saveNotes } from "./NotesPanel";
 import Ruler, { type Stop } from "./Ruler";
 import SampleNotice from "./SampleNotice";
 import { BrainScene, type SceneStats } from "./scene/BrainScene";
@@ -80,12 +80,7 @@ export default function MapView({ selectedBranch, onSelectBranch, onOpenItem, on
   const [webglError, setWebglError] = useState("");
   // Ô ghi chú bên phải: chữ đang ghi và trạng thái mở, thu gọn nằm ở localStorage của máy này.
   const [notes, setNotes] = useState(() => {
-    let saved = readNotes(null);
-    try {
-      saved = readNotes(localStorage.getItem(NOTES_KEY));
-    } catch {
-      // trình duyệt chặn localStorage thì ô ghi chú vẫn dùng được, chỉ không nhớ
-    }
+    const saved = loadNotes();
     restoreNotes(saved);
     return { text: saved.text, open: saved.open };
   });

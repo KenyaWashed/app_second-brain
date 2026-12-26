@@ -15,6 +15,7 @@ addWords({
   "Đánh dấu xong {0}": "Mark {0} done",
   "Đã xong {0}": "Done {0}",
   "Đặt vé đi {0}": "Book a ticket to {0}",
+  "Cần đặt vé: {0}.": "Tickets to book: {0}.",
   "Mở trang đặt vé": "Find tickets",
   "Đã đặt": "Booked",
   "Để sau": "Later",

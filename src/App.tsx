@@ -12,8 +12,11 @@ import { isTauri, syncNow } from "./core/backend";
 import { tabOf, type ViewName } from "./core/nav";
 import AssistantPanel from "./modules/assistant/AssistantPanel";
 import { useMemory } from "./modules/assistant/memory";
+import MorningNotice from "./modules/assistant/MorningNotice";
 import MapBackdrop from "./modules/map/MapBackdrop";
 import MapView from "./modules/map/MapView";
+import { noteLines } from "./modules/map/notes";
+import { loadNotes } from "./modules/map/NotesPanel";
 import TreeView from "./modules/tree/TreeView";
 import ProjectsShell from "./modules/projects/ProjectsShell";
 import ProjectsView from "./modules/projects/ProjectsView";
@@ -171,6 +174,7 @@ export default function App() {
       <Toast onMap={view === "map" && !readerId && !contentsOpen} />
       <ConfirmHost />
       <PaperClock />
+      <MorningNotice noteLines={() => noteLines(loadNotes().text)} memory={assistant} onMemory={setAssistant} />
     </div>
   );
 }

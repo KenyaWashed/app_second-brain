@@ -107,7 +107,7 @@ export function archivedGroupIds(brain: Brain): Set<string> {
 
 /** Công tắc của trợ lý. Bản cài đặt cũ không có thì mọi thứ đang bật. */
 export function assistantPrefs(settings: Pick<Settings, "assistant">): AssistantPrefs {
-  return { days: true, late: true, trips: true, ...settings.assistant };
+  return { days: true, late: true, trips: true, toast: false, ...settings.assistant };
 }
 
 /** Chỉ giữ link http/https để tránh link lạ như javascript:. */

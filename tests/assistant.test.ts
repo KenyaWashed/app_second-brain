@@ -5,10 +5,11 @@ import { assistantPrefs } from "../src/core/helpers";
 import type { BrainNode } from "../src/core/types";
 import { buildAgenda } from "../src/modules/assistant/agenda";
 import { isHidden, readMemory } from "../src/modules/assistant/memory";
+import { isMorningDue, morningText } from "../src/modules/assistant/morning";
 import { findTrips, tripSearchUrl } from "../src/modules/assistant/trips";
 
 const TODAY = "2026-12-26";
-const ALL = { days: true, late: true, trips: true };
+const ALL = { days: true, late: true, trips: true, toast: false };
 
 const task = (text: string, due?: string, more: Partial<BrainNode> = {}): BrainNode => ({ id: text, kind: "node", branchId: "b", groupId: null, text, type: "Việc", status: 0, due, ...more });
 const names = (nodes: BrainNode[]) => nodes.map((n) => n.text);
@@ -99,23 +100,41 @@ describe("findTrips", () => {
 
 describe("readMemory", () => {
   it("chưa có hoặc hỏng thì trợ lý mở và chưa ẩn gì", () => {
-    const fresh = { open: true, booked: {}, later: {} };
+    const fresh = { open: true, booked: {}, later: {}, noticed: "" };
     for (const raw of [null, "", "{", "[]", "3", '{"booked":5,"later":{"a":1}}']) expect(readMemory(raw, TODAY)).toEqual(fresh);
   });
 
   it("bỏ thứ đã qua ngày", () => {
-    const saved = { open: false, booked: { cu: "2026-12-25", nay: TODAY }, later: { het: TODAY, con: "2026-12-27" } };
-    expect(readMemory(JSON.stringify(saved), TODAY)).toEqual({ open: false, booked: { nay: TODAY }, later: { con: "2026-12-27" } });
+    const saved = { open: false, booked: { cu: "2026-12-25", nay: TODAY }, later: { het: TODAY, con: "2026-12-27" }, noticed: "2026-12-25" };
+    expect(readMemory(JSON.stringify(saved), TODAY)).toEqual({ open: false, booked: { nay: TODAY }, later: { con: "2026-12-27" }, noticed: "2026-12-25" });
   });
 
   it("Để sau chỉ ẩn tới hôm sau, Đã đặt ẩn luôn", () => {
-    const memory = { open: true, booked: { a: "2027-01-10" }, later: { b: "2026-12-27" } };
+    const memory = { open: true, booked: { a: "2027-01-10" }, later: { b: "2026-12-27" }, noticed: "" };
     expect([isHidden(memory, "a", TODAY), isHidden(memory, "b", TODAY), isHidden(memory, "c", TODAY)]).toEqual([true, true, false]);
     expect([isHidden(memory, "a", "2026-12-27"), isHidden(memory, "b", "2026-12-27")]).toEqual([true, false]);
   });
 });
 
-it("assistantPrefs: thiếu công tắc nào thì công tắc đó đang bật", () => {
+describe("thông báo mỗi sáng", () => {
+  const at = (hour: number, minute = 0) => new Date(2026, 11, 26, hour, minute);
+
+  it("từ 8 giờ, mỗi ngày một lần", () => {
+    expect(isMorningDue(at(7, 59), "")).toBe(false);
+    expect(isMorningDue(at(8), "2026-12-25")).toBe(true);
+    expect(isMorningDue(at(21), "")).toBe(true);
+    expect(isMorningDue(at(21), "2026-12-26")).toBe(false);
+  });
+
+  it("chỉ nói thứ đang có, không có gì thì trống", () => {
+    const one = [task("Báo cáo", TODAY)];
+    expect(morningText({ late: one, today: one }, ["Đà Nẵng"])).toBe("1 task đang trễ. Hôm nay có 1 task đến hạn. Cần đặt vé: Đà Nẵng.");
+    expect(morningText({ late: [], today: one }, [])).toBe("Hôm nay có 1 task đến hạn.");
+    expect(morningText({ late: [], today: [] }, [])).toBe("");
+  });
+});
+
+it("assistantPrefs: thiếu công tắc nhắc nào thì công tắc đó đang bật, riêng thông báo Windows thì tắt", () => {
   expect(assistantPrefs({})).toEqual(ALL);
   expect(assistantPrefs({ assistant: { late: false } })).toEqual({ ...ALL, late: false });
 });

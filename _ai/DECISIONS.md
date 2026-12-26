@@ -2,6 +2,13 @@
 
 Mới nhất ở trên cùng. Mỗi mục ghi ngắn: chọn gì, vì sao, ngày nào. Quyết định bị thay thì sửa mục cũ thành "đã thay bằng ..." chứ không xoá.
 
+## Thông báo Windows
+
+- Chọn: thêm thư viện Rust chính thức `tauri-plugin-notification`. Giao diện gọi thẳng lệnh `plugin:notification|notify` của nó, không thêm gói npm và không thêm lệnh Tauri riêng.
+- Trường mới, không bắt buộc: `Settings.assistant.toast` (thiếu là tắt), `noticed` trong khoá `kw-assistant-v1` (ngày đã xét báo gần nhất).
+- Đã đo ngày 2026-12-26 trên máy chủ app: Windows chỉ hiện thông báo của app có trong Start Menu, tên lạ thì bị bỏ im lặng và không báo lỗi. Máy này hiện được vì bản cài đã đặt app vào Start Menu. Máy chỉ chép tay file `.exe` thì không hiện, nên Settings ghi rõ điều này. App thật với dữ liệu tạm: bật công tắc thì thông báo hiện sau 2 giây, mở lại app không báo lần hai.
+- Ngày: 2026-12-26
+
 ## Dashboard, cột bên, trợ lý, hỏi bộ não và bộ não mẫu
 
 - Chọn: top bar còn năm tab (Dashboard, Dự án, Tiến độ, News, Settings). Cây và Sửa nằm trong cột bên của Dự án. Mã trang trong `ViewName` không đổi. Bản thiết kế: `docs/superpowers/specs/2026-12-26-dashboard-design.md`, chủ app duyệt ngày 2026-12-26.

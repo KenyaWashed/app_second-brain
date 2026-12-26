@@ -140,6 +140,7 @@ export interface AssistantPrefs {
   days: boolean; // task hôm nay, ngày mai và trong 7 ngày tới
   late: boolean; // task quá hạn
   trips: boolean; // nhắc đặt vé
+  toast: boolean; // thông báo của Windows mỗi sáng
 }
 
 /** Cài đặt app. Key API không nằm ở đây, chúng nằm riêng trong bảng secrets ở máy. */

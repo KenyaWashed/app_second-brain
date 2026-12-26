@@ -18,6 +18,7 @@ use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_notification::init())
         .setup(|app| {
             let data_dir = paths::resolve_data_dir(app.handle());
             println!("[app] thư mục dữ liệu: {}", data_dir.display());

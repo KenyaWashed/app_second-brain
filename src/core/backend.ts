@@ -273,6 +273,11 @@ export async function openExternal(url: string): Promise<void> {
   else window.open(url, "_blank", "noopener");
 }
 
+/** Hiện một thông báo của hệ điều hành. Windows bỏ im lặng thông báo của app không có trong Start Menu, không có lỗi nào trả về. */
+export async function showNotice(title: string, body: string): Promise<void> {
+  if (isTauri()) await invoke("plugin:notification|notify", { options: { title, body } });
+}
+
 /** Báo lỗi dễ hiểu khi tính năng cần lõi Rust mà đang chạy trong trình duyệt. */
 function requireTauri(what: string): void {
   if (!isTauri()) throw new Error(t("{0} chỉ chạy trong app cài trên máy, bản trình duyệt chưa có.", t(what)));

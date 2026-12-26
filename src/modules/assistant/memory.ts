@@ -1,4 +1,4 @@
-// Điều trợ lý nhớ trên máy này: đang mở hay đóng, chuyến nào đã đặt, lời nhắc nào để sau.
+// Điều trợ lý nhớ trên máy này: đang mở hay đóng, chuyến nào đã đặt, lời nhắc nào để sau, hôm nay đã báo chưa.
 
 import { useCallback, useState } from "react";
 import { dayKey } from "../../core/dates";
@@ -9,6 +9,7 @@ export interface Memory {
   open: boolean;
   booked: Record<string, string>; // khoá của chuyến: ngày đi, qua ngày đó thì quên
   later: Record<string, string>; // khoá của lời nhắc: ngày được nhắc lại
+  noticed: string; // ngày gần nhất đã xét thông báo buổi sáng, trống là chưa lần nào
 }
 
 /** Chỉ giữ mục có ngày còn dùng được. */
@@ -25,7 +26,12 @@ export function readMemory(raw: string | null, today: string): Memory {
   } catch {
     // chữ lưu hỏng thì coi như chưa có
   }
-  return { open: saved.open !== false, booked: daysAfter(saved.booked, (day) => day >= today), later: daysAfter(saved.later, (day) => day > today) };
+  return {
+    open: saved.open !== false,
+    booked: daysAfter(saved.booked, (day) => day >= today),
+    later: daysAfter(saved.later, (day) => day > today),
+    noticed: typeof saved.noticed === "string" ? saved.noticed : "",
+  };
 }
 
 export function isHidden(memory: Memory, key: string, today: string): boolean {
