@@ -2,6 +2,7 @@
 // Không đụng React hay trình duyệt, nên có test: tests/map-notes.test.ts.
 
 import { t } from "../../core/i18n";
+import { findLink } from "../../core/routing";
 import type { Brain, RouteResult } from "../../core/types";
 
 export const NOTES_KEY = "kw-map-notes-v1"; // khoá localStorage: chữ đang ghi và ô đang mở hay thu gọn
@@ -18,6 +19,7 @@ export interface NotesState {
   open: boolean;
   seen: string[]; // các dòng đã được đọc hoặc đã bị bỏ: không tự đọc lại, kể cả sau khi mở lại app
   hints: Record<string, RouteResult>; // gợi ý đã có cho từng dòng: mở lại app vẫn còn, không tốn token hỏi lại
+  skipped: string[]; // các dòng AI coi là tiêu đề hay câu chào: vẫn hiện để người dùng thêm được nếu AI hiểu sai
   size: number; // chiều cao ô chữ, người dùng kéo thanh ngăn để chia chỗ với danh sách gợi ý
 }
 
@@ -30,15 +32,19 @@ export function readNotes(raw: string | null): NotesState {
   try {
     const saved: unknown = raw ? JSON.parse(raw) : null;
     if (saved && typeof saved === "object") {
-      const { text, open, seen, hints, size } = saved as Record<string, unknown>;
-      const lines = Array.isArray(seen) ? seen.filter((s): s is string => typeof s === "string").slice(-MOST_SEEN) : [];
-      return { text: typeof text === "string" ? Array.from(text).slice(0, MOST_TEXT).join("") : "", open: open !== false, seen: lines, hints: readHints(hints), size: fitSize(size) };
+      const { text, open, seen, hints, skipped, size } = saved as Record<string, unknown>;
+      return {
+        text: typeof text === "string" ? Array.from(text).slice(0, MOST_TEXT).join("") : "", open: open !== false,
+        seen: readLines(seen), hints: readHints(hints), skipped: readLines(skipped), size: fitSize(size),
+      };
     }
   } catch {
     // chữ lưu hỏng thì coi như chưa có
   }
-  return { text: "", open: true, seen: [], hints: {}, size: SIZE.usual };
+  return { text: "", open: true, seen: [], hints: {}, skipped: [], size: SIZE.usual };
 }
+
+const readLines = (raw: unknown): string[] => (Array.isArray(raw) ? raw.filter((s): s is string => typeof s === "string").slice(-MOST_SEEN) : []);
 
 /** Gợi ý đã lưu. Chỉ nhận thứ đúng dạng, để một bản lưu hỏng không làm vỡ thanh ghi chú. */
 function readHints(raw: unknown): Record<string, RouteResult> {
@@ -59,10 +65,10 @@ export function hintsToKeep(text: string, hints: Iterable<[string, RouteResult]>
   return Object.fromEntries([...hints].filter(([line]) => here.has(line)).slice(-MOST_SEEN));
 }
 
-/** Danh sách dòng đã đọc để lưu lại: chỉ giữ dòng còn nằm trong ghi chú, mới nhất ở cuối. */
-export const seenToKeep = (text: string, seen: Iterable<string>): string[] => {
+/** Danh sách dòng để lưu lại (đã đọc, bị AI bỏ qua): chỉ giữ dòng còn nằm trong ghi chú, mới nhất ở cuối. */
+export const linesToKeep = (text: string, lines: Iterable<string>): string[] => {
   const here = new Set(noteLines(text));
-  return [...new Set(seen)].filter((line) => here.has(line)).slice(-MOST_SEEN);
+  return [...new Set(lines)].filter((line) => here.has(line)).slice(-MOST_SEEN);
 };
 
 /** Bỏ dấu đầu dòng ("-", "*", "•", "1.") và khoảng trắng thừa. Cắt theo ký tự trọn vẹn, không để lại nửa emoji. */
@@ -90,6 +96,19 @@ export function linesToScan(text: string, known: ReadonlySet<string>, typing: bo
 /** Xoá khỏi ghi chú dòng đã xếp vào bộ não. Các dòng khác giữ nguyên từng chữ. */
 export function dropLine(text: string, line: string): string {
   return text.split(/\r?\n/).filter((raw) => clean(raw) !== line).join("\n").replace(/^\n+/, "");
+}
+
+/** Dòng này nằm từ chữ thứ mấy tới chữ thứ mấy trong ô ghi chú, để đưa con trỏ về đó. */
+export function lineRange(text: string, line: string): [number, number] | null {
+  for (const m of text.matchAll(/[^\r\n]+/g)) if (clean(m[0]) === line) return [m.index, m.index + m[0].length];
+  return null;
+}
+
+/** Tóm tắt của mục được thêm từ một dòng. Tên mục có thể khác dòng đã ghi, nên chữ người dùng viết được giữ ở đây. */
+export function summaryOf(line: string, route: RouteResult): string | undefined {
+  const words = line.replace(findLink(line) ?? "", "").trim(); // link đã nằm ở ô link của mục
+  if (!words || words === route.title) return route.summary;
+  return [words, route.summary].filter(Boolean).join("\n");
 }
 
 /** Chỗ một gợi ý sẽ nằm, viết cho người đọc: "Research › E2D" hoặc "News › Paper". */

@@ -53,7 +53,7 @@ export function daysBetween(from: string, to: string): number {
 
 /** Ngày viết dạng "25/12" trong một dòng. Ngày đã qua trong năm nay thì là của năm sau. */
 export function dateFromText(line: string, today: string): string | undefined {
-  const date = line.match(/\b(\d{1,2})\/(\d{1,2})\b/);
+  const date = line.replace(/https?:\/\/\S+/gi, "").match(/\b(\d{1,2})\/(\d{1,2})\b/); // "2026/05/06" trong link không phải deadline
   if (!date) return undefined;
   const year = Number(today.slice(0, 4)), rest = `-${date[2].padStart(2, "0")}-${date[1].padStart(2, "0")}`;
   const day = readDay(year + rest);

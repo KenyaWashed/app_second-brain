@@ -3,7 +3,9 @@
 // Không gọi mạng, không đụng React, nên có test riêng: tests/papers.test.ts.
 
 import { addDays, dayKey } from "../../core/dates";
+import { cut } from "../../core/helpers";
 import { t } from "../../core/i18n";
+import { arxivUrl, cleanPaper, LABELS, text, texts } from "../../core/paper";
 import type { Brain, NewsItem, Paper, PaperLabel, PaperPrefs, PaperSource, Settings } from "../../core/types";
 import "./en";
 
@@ -26,62 +28,15 @@ export const MAX_TRIES = 3; // gửi một paper cho AI chừng này lần mà v
 export const TOKENS_PER_PAPER = 350; // ước lượng cả gửi lẫn nhận, để nói cho người dùng biết. Gồm cả phần Claude Code tự gửi kèm mỗi câu hỏi
 export const PAPER_CHARS = 600; // chừng này chữ của mỗi paper được gửi cho AI
 
-const SOURCES: PaperSource[] = ["daily", "slm", "merge"];
-const LABELS: PaperLabel[] = ["slm", "merge", "mine"];
-const ID_RE = /^\d{4}\.\d{4,5}$/;
-const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
-
 /** Cài đặt bảng tin, điền mặc định cho trường còn thiếu (bản cài đặt cũ chưa có phần này). */
 export function paperPrefs(settings: Pick<Settings, "papers">): PaperPrefs {
   const saved = settings.papers ?? {};
   return { auto: saved.auto !== false, ai: saved.ai !== false, focus: typeof saved.focus === "string" ? saved.focus : "" };
 }
 
-/* ---------- Đọc paper từ nơi lưu và từ nguồn ---------- */
-
-/**
- * Cắt chuỗi mà không để lại nửa ký tự. Emoji và ký hiệu toán chiếm hai đơn vị trong chuỗi của JavaScript: cắt trúng giữa,
- * hoặc AI trả về một nửa, thì lõi Rust từ chối cả lệnh có chứa chuỗi đó (lưu paper hỏng, hỏi AI hỏng).
- */
-export const cut = (value: string, max: number): string => value.slice(0, max).replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "");
-
-const text = (value: unknown, max: number): string => (typeof value === "string" ? cut(value, max) : "");
-const texts = (value: unknown, max: number, each: number): string[] => (Array.isArray(value) ? value.filter((v): v is string => typeof v === "string" && !!v.trim()).slice(0, max).map((v) => cut(v, each)) : []);
-const count = (value: unknown): number => (typeof value === "number" && Number.isFinite(value) && value > 0 ? Math.floor(value) : 0);
 const isLabel = (value: unknown): value is PaperLabel => LABELS.includes(value as PaperLabel);
 
-/**
- * Kiểm một paper lấy từ nơi lưu hoặc từ nguồn: thiếu mã, ngày hay tên thì bỏ, trường lạ thì về mặc định.
- * Dữ liệu đã lưu có thể do bản app khác ghi, nên không tin kiểu của nó.
- */
-export function cleanPaper(raw: unknown): Paper | null {
-  if (!raw || typeof raw !== "object") return null;
-  const r = raw as Record<string, unknown>;
-  const id = text(r.id, 12), day = text(r.day, 10), title = text(r.title, 300).trim();
-  if (!ID_RE.test(id) || !DAY_RE.test(day) || !title) return null;
-  const authors = texts(r.authors, 8, 80), published = text(r.published, 10), github = text(r.github, 200), seen = text(r.seen, 10);
-  const paper: Paper = {
-    id, title, day, authors,
-    authorCount: Math.max(count(r.authorCount), authors.length),
-    published: DAY_RE.test(published) ? published : day,
-    summary: text(r.summary, 600), abstract: text(r.abstract, 900), keywords: texts(r.keywords, 10, 40),
-    org: text(r.org, 80), upvotes: count(r.upvotes),
-    github: /^https:\/\/github\.com\/\S+$/.test(github) ? github : "",
-    note: text(r.note, 240),
-    sources: SOURCES.filter((s) => Array.isArray(r.sources) && r.sources.includes(s)),
-    hot: count(r.hot), noted: r.noted === true,
-    seen: DAY_RE.test(seen) ? seen : day,
-  };
-  if (count(r.tries)) paper.tries = count(r.tries);
-  const vi = text(r.vi, 700).trim();
-  if (vi) {
-    paper.vi = vi;
-    paper.labels = Array.isArray(r.labels) ? LABELS.filter((l) => (r.labels as unknown[]).includes(l)) : [];
-    paper.why = text(r.why, 160);
-    paper.by = text(r.by, 40);
-  }
-  return paper;
-}
+/* ---------- Gộp paper vừa lấy về ---------- */
 
 export interface Merged {
   all: Paper[];
@@ -383,8 +338,6 @@ export function tagsOf(p: Paper): string[] {
 export function summaryOf(p: Paper): { text: string; vi: boolean } {
   return p.vi ? { text: p.vi, vi: true } : { text: p.summary || p.abstract, vi: false };
 }
-
-export const arxivUrl = (id: string): string => `https://arxiv.org/abs/${id}`;
 
 /** Biến một paper thành bài cần đọc của bộ não, để nó lên bản đồ và đồng bộ như mọi bài khác. */
 export function newsFromPaper(p: Paper, id: string): NewsItem {

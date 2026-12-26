@@ -33,7 +33,7 @@ export class CameraRig {
   private started = false;
   private point = { x: 0, z: 0 };
   private top = 60;
-  private rest = 150; // chỗ cho thanh dưới và ô ghi lúc thu gọn
+  private rest = 150; // chỗ cho thanh dưới và thanh hỏi lúc không có thẻ trả lời
   private bottom = 150; // chỗ chúng đang chiếm
   private right = 0; // cột bên phải: ghi chú hoặc bảng của nhóm
   private left = 0; // cột bên trái: trợ lý
@@ -61,7 +61,7 @@ export class CameraRig {
     this.land = Math.max(1, (world.ring * world.stretchZ + this.focusDistance(world.scale) + 20) / VALLEY);
   }
 
-  /** Lùi vừa đủ để cả khung, tên và vạch phần trăm nằm giữa top bar và ô ghi. */
+  /** Lùi vừa đủ để cả khung, tên và vạch phần trăm nằm giữa top bar và thanh hỏi. */
   private focusDistance(scale: number): number {
     const unit = this.height / (2 * HALF);
     const room = Math.max(180, this.height - this.top - this.rest - 96);
@@ -121,7 +121,7 @@ export class CameraRig {
     g[AZ] = lerp(this.overviewAz - 1.08, this.overviewAz + 0.16 * Math.sin(t * 0.045) * this.wide, e);
     g[EL] = lerp(0.05, el + 0.02 * Math.sin(t * 0.2), e);
     g[D] = lerp(this.distance * 0.42, this.distance, e);
-    // Đáy của khung gần nhất đứng ngay trên ô ghi; dư chỗ thì đặt cả vòng vào giữa phần trống.
+    // Đáy của khung gần nhất đứng ngay trên thanh hỏi; dư chỗ thì đặt cả vòng vào giữa phần trống.
     g[SHIFT] = low - this.height / 2 + this.rest + 14 + Math.max(0, free - 14) / 2 + (this.bottom - this.rest) * 0.6;
     // Người dùng phóng vào thì tiến về phía lõi, không phải về mặt đất trống ở dưới nó.
     const close = clamp((1 - this.user.zoom) / 0.6, 0, 1);

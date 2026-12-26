@@ -46,7 +46,7 @@
     radial-gradient(ellipse at 50% 46%, transparent 52%, color-mix(in srgb, var(--bg) 62%, transparent) 100%);
 }
 
-/* Đang có thẻ để đọc hoặc duyệt thì cảnh lùi lại phía sau. */
+/* Đang có thẻ để đọc thì cảnh lùi lại phía sau. Có nguồn được khoanh trên đồ thị thì không, vì người dùng cần nhìn chúng. */
 .map-shade::after {
   content: "";
   position: absolute;
@@ -56,7 +56,7 @@
   transition: opacity 0.3s ease;
 }
 
-.map-page:has(.map-card) .map-shade::after {
+.map-page:has(.map-card):not(:has(.map-source)) .map-shade::after {
   opacity: 0.5;
 }
 
@@ -254,7 +254,7 @@
   }
 }
 
-/* ---- Lớp giao diện: chú thích dưới top bar, hai cột bên, ô ghi và thanh tên nhánh ở đáy. ---- */
+/* ---- Lớp giao diện: chú thích dưới top bar, hai cột bên, thanh hỏi và thanh tên nhánh ở đáy. ---- */
 
 .map-hud {
   position: absolute;
@@ -268,10 +268,6 @@
 }
 
 .map-hud button,
-.map-hud select,
-.map-hud textarea,
-.map-write,
-.map-card,
 .map-side {
   pointer-events: auto;
 }
@@ -329,265 +325,12 @@
 
 .map-dock {
   display: grid;
-  grid-template-columns: minmax(0, 1fr); /* không có dòng này thì một link dài đẩy cả ô ghi ra ngoài cửa sổ */
+  grid-template-columns: minmax(0, 1fr); /* không có dòng này thì một link dài đẩy cả thanh hỏi ra ngoài cửa sổ */
   justify-items: center;
   gap: 14px;
 }
 
-/* Thẻ và ô ghi chia nhau phần giữa top bar và thanh tên nhánh: ô ghi cao lên thì thẻ thấp lại. */
-.map-composer,
-.map-live {
-  display: flex;
-  flex-direction: column;
-}
-
-.map-composer {
-  width: 100%;
-  max-width: 680px;
-  max-height: calc(max(100dvh, 440px) - var(--hh) - 150px);
-}
-
-.map-live {
-  min-height: 0;
-}
-
-/* ---- Ô ghi ---- */
-
-.map-write {
-  flex: none;
-  border: 1px solid var(--line-strong);
-  background: var(--bg);
-  transition: border-color 0.15s ease;
-}
-
-.map-write:hover {
-  border-color: var(--mute);
-}
-
-.map-write.is-open:focus-within {
-  border-color: var(--gold);
-}
-
-.map-line {
-  position: relative;
-  display: flex;
-  align-items: center;
-  color: var(--mute);
-}
-
-.map-line svg {
-  position: absolute;
-  right: 18px;
-  pointer-events: none;
-}
-
-.map-line textarea {
-  display: block;
-  width: 100%;
-  height: 62px;
-  max-height: 150px;
-  padding: 20px 18px;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  font-size: 15px;
-  line-height: 22px;
-  resize: none;
-}
-
-.map-write:not(.is-open) textarea {
-  height: 62px;
-  overflow: hidden;
-  cursor: pointer;
-}
-
-.map-line textarea:focus-visible {
-  outline: none; /* viền vàng của cả ô ghi đã báo focus */
-}
-
-.map-send {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 6px 6px 6px 16px;
-  border-top: 1px solid var(--line);
-}
-
-.map-send select {
-  flex: none;
-  max-width: 46%;
-  height: 36px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.map-hint {
-  flex: 1;
-  overflow: hidden;
-  color: var(--mute);
-  font-size: 13px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.map-hint b {
-  color: var(--ink);
-  font-weight: 500;
-}
-
-.map-usage {
-  flex: none;
-  min-height: 0;
-  padding: 4px 0;
-  border: 0;
-  color: var(--mute);
-  text-decoration: underline;
-  text-decoration-color: var(--line-strong);
-  text-underline-offset: 4px;
-}
-
-.map-usage:hover {
-  color: var(--ink);
-}
-
-.map-send .pri {
-  flex: none;
-}
-
-/* ---- Thẻ phía trên ô ghi: đang nghĩ, trả lời, lỗi, bản nháp ---- */
-
-.map-card {
-  flex: 0 1 auto;
-  min-height: 0;
-  max-height: min(56vh, 520px);
-  margin-bottom: 10px;
-  padding: 18px 20px;
-  overflow: auto;
-  border: 1px solid var(--line-strong);
-  background: var(--surface);
-  animation: fadeIn 0.2s ease both;
-}
-
-.map-thinking {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--mute);
-}
-
-.map-thinking i {
-  width: 28px;
-  height: 2px;
-  background: linear-gradient(90deg, var(--gold-fill) 40%, var(--line) 40%) 0 0 / 250% 100%;
-  animation: mapThinking 1.1s linear infinite;
-}
-
-.map-thinking button {
-  margin-left: auto;
-}
-
-@keyframes mapThinking {
-  from { background-position: 100% 0; }
-  to { background-position: -70% 0; }
-}
-
-.map-fail {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-}
-
-.map-fail p {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  overflow-wrap: anywhere;
-}
-
-.map-fail svg {
-  margin-top: 3px;
-}
-
-.map-fail button {
-  flex: none;
-}
-
-.map-asked {
-  margin-bottom: 10px;
-  color: var(--mute);
-  font-size: 13px;
-  overflow-wrap: anywhere;
-}
-
-.map-answer {
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}
-
-.map-why {
-  margin-bottom: 16px;
-  color: var(--mute);
-  font-size: 13px;
-  overflow-wrap: anywhere;
-}
-
-.map-fields {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 14px 12px;
-}
-
-.map-fields label {
-  display: grid;
-  grid-column: span 2;
-  gap: 6px;
-  color: var(--mute);
-  font-size: 13px;
-}
-
-.map-fields .is-wide {
-  grid-column: 1 / -1;
-}
-
-/* Không dùng thẻ label: bấm vào chữ sẽ bấm nhầm luôn nút bên trong. */
-.map-due {
-  display: grid;
-  justify-items: start;
-  gap: 6px;
-  color: var(--mute);
-  font-size: 13px;
-}
-
-.map-fields textarea {
-  resize: vertical;
-}
-
-.map-url {
-  margin-top: 10px;
-  overflow: hidden;
-  color: var(--mute);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.map-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 18px;
-}
-
-.map-actions .tag {
-  flex: 1;
-}
-
-/* ---- Bảng của nhóm đang mở. Từ 1100px nó thay chỗ ghi chú ở cột phải, hẹp hơn thì đứng trên bản đồ, dừng trên ô ghi ---- */
+/* ---- Bảng của nhóm đang mở. Từ 1100px nó thay chỗ ghi chú ở cột phải, hẹp hơn thì đứng trên bản đồ, dừng trên thanh hỏi ---- */
 
 .map-side {
   --page: max(100dvh, 440px);
@@ -827,7 +570,7 @@
   margin-left: -12px;
 }
 
-/* Thẻ của ô ghi và bảng của nhóm không đứng cạnh nhau được thì chỉ hiện thứ vừa dùng sau cùng. Thứ kia vẫn còn đó. */
+/* Thẻ trả lời và bảng của nhóm không đứng cạnh nhau được thì chỉ hiện thứ vừa dùng sau cùng. Thứ kia vẫn còn đó. */
 @media (max-width: 1099px) {
   .map-hud.is-card-first:has(.map-card) .map-side,
   .map-hud:not(.is-card-first):has(.map-side) .map-card {
@@ -1006,7 +749,7 @@
   }
 }
 
-/* Hẹp mà cao, như điện thoại: bảng của nhóm nằm ngay trên ô ghi. */
+/* Hẹp mà cao, như điện thoại: bảng của nhóm nằm ngay trên thanh hỏi. */
 @media (max-width: 900px) {
   .map-side {
     right: 16px;
@@ -1022,7 +765,7 @@
   }
 }
 
-/* Cửa sổ thấp mà đang có thẻ: ô ghi chỉ giữ hai dòng để còn chỗ đọc thẻ. Bảng việc thì cuộn cả đầu bảng để còn chỗ cho việc. */
+/* Cửa sổ thấp: bảng việc cuộn cả đầu bảng để còn chỗ cho việc. */
 @media (max-height: 620px) {
   .map-side {
     overflow: auto;
@@ -1036,10 +779,6 @@
   .map-side-head h2 {
     font-size: 19px;
   }
-
-  .map-composer:has(.map-card) .map-line textarea {
-    max-height: 68px;
-  }
 }
 
 @media (max-width: 640px) {
@@ -1052,27 +791,13 @@
     font-size: 11px;
   }
 
-  .map-line textarea {
+  .map-notes .field {
     font-size: 16px; /* nhỏ hơn thì iPhone tự phóng to trang khi bấm vào ô */
-  }
-
-  .map-hud select,
-  .map-send .pri,
-  .map-actions button {
-    min-height: 44px;
   }
 
   .map-ticks::before {
     right: 0;
     left: 0;
-  }
-
-  .map-fields label {
-    grid-column: span 3;
-  }
-
-  .map-card {
-    padding: 16px;
   }
 }
 
@@ -1308,6 +1033,39 @@
   color: var(--mute);
   font-size: 12.5px;
   overflow-wrap: anywhere;
+}
+
+/* Dòng AI bỏ qua: mờ hơn gợi ý, vì thường không cần thêm. */
+.map-notes-item.is-skip b {
+  color: var(--mute);
+  font-weight: 400;
+}
+
+.map-notes-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.map-notes-fields p,
+.map-notes-fields .is-wide {
+  grid-column: 1 / -1;
+}
+
+.map-notes-fields p,
+.map-notes-fields label {
+  color: var(--mute);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+.map-notes-fields label {
+  display: grid;
+  gap: 4px;
+}
+
+.map-notes-fields textarea {
+  resize: vertical;
 }
 
 .map-notes-acts {

@@ -15,6 +15,7 @@ import { Landscape } from "./landscape";
 import { Halos, MARK, markPixels, Marks } from "./marks";
 import { clamp, damp, lerp, seeded, smoothstep, TAU } from "./math";
 import { pick, pickOpen, project, type Screen } from "./pick";
+import { SourceMarks, type Source } from "./sources";
 import { BACKGROUND, FLOOR, GOLD, makeUniforms, MatrixTable, TINT, WHITE } from "./shaders";
 import { Lights } from "./spot";
 import { circlePoints, StrokeBatch } from "./strokes";
@@ -77,6 +78,7 @@ export class BrainScene {
   private world = new World();
   private rig = new CameraRig();
   private labels: Labels;
+  private sources: SourceMarks;
   private input: Input;
   private canvas = document.createElement("canvas");
   private tip = document.createElement("div");
@@ -128,6 +130,7 @@ export class BrainScene {
     this.renderer.info.autoReset = true;
     this.scene.add(this.landscape.group, this.halos.mesh, this.figures.mesh, this.strokes.mesh, this.links.mesh, this.marks.group);
     this.labels = new Labels(host, () => this.invalidate());
+    this.sources = new SourceMarks(host);
     this.tip.className = "map-tip";
     this.tip.hidden = true;
     this.tip.append(document.createElement("b"), document.createElement("span"), document.createElement("p"));
@@ -176,6 +179,7 @@ export class BrainScene {
     this.buildFigures();
     this.buildMarks(graph.scale);
     this.labels.sync(world);
+    this.sources.sync(world);
     if (this.hover && !this.exists(this.hover)) this.hover = null;
     this.fillTip(this.hover); // tên hay trạng thái có thể vừa đổi
     if (opened && !world.opened) this.closed(); // nhóm giả tự mất khi việc cuối cùng của nó đi chỗ khác
@@ -301,6 +305,14 @@ export class BrainScene {
     this.invalidate();
   }
 
+  /** Khung vàng quanh các nguồn của câu trả lời. Chung một khung nhánh thì bay tới đó, khác nhau thì lùi về toàn cảnh. */
+  markSources(list: Source[]): void {
+    this.sources.show(list, this.world);
+    const frames = [...this.sources.frames(this.world)];
+    if (frames.length) this.goTo(frames.length === 1 ? frames[0].id : null);
+    this.invalidate();
+  }
+
   /** Chọn một việc trong nhóm đang mở, hoặc bỏ chọn. */
   select(leafId: string | null): void {
     if (!this.world.opened || leafId === this.picked) return;
@@ -362,7 +374,7 @@ export class BrainScene {
     this.invalidate();
   }
 
-  /** Phần cửa sổ bị top bar, ô ghi và hai cột bên che. `rest` là phần dưới lúc ô ghi thu gọn. */
+  /** Phần cửa sổ bị top bar, thanh hỏi và hai cột bên che. `rest` là phần dưới lúc không có thẻ trả lời. */
   setInsets(top: number, bottom: number, rest: number, right = 0, left = 0): void {
     const old = this.insets;
     if (top === old.top && bottom === old.bottom && rest === old.rest && right === old.right && left === old.left) return;
@@ -539,6 +551,7 @@ export class BrainScene {
     };
     this.labels.place(words);
     this.labels.placeLeaves(words);
+    this.sources.place(world, screen, this.now);
     this.renderer.render(this.scene, camera);
     this.drawn++;
     this.cpu = damp(this.cpu, performance.now() - begun, 3, 0.05);
@@ -613,6 +626,7 @@ export class BrainScene {
     this.observer.disconnect();
     this.input.dispose();
     this.labels.dispose();
+    this.sources.clear();
     for (const part of [this.landscape, this.marks, this.halos, this.strokes, this.links, this.figures, this.table]) part.dispose();
     this.renderer.dispose();
     this.renderer.forceContextLoss();

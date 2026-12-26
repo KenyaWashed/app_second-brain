@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { Brain, RouteResult } from "../src/core/types";
-import { dropLine, fitSize, linesToScan, MOST_TEXT, noteLines, placeOf, readNotes, SCAN_MOST, seenToKeep, SIZE } from "../src/modules/map/notes";
+import { dropLine, fitSize, lineRange, linesToKeep, linesToScan, MOST_TEXT, noteLines, placeOf, readNotes, SCAN_MOST, SIZE, summaryOf } from "../src/modules/map/notes";
 
 describe("tách ghi chú thành từng ý", () => {
   it("mỗi dòng một ý, bỏ dấu đầu dòng, dòng trống, dòng quá ngắn và dòng trùng", () => {
@@ -36,6 +36,27 @@ describe("chọn dòng để đọc", () => {
   });
 });
 
+describe("thêm một dòng vào bộ não", () => {
+  const route = (patch: Partial<RouteResult>): RouteResult => ({ target: "node", title: "Gộp model", type: "Việc", confidence: 70, why: "", by: "AI", ...patch });
+
+  it("AI rút gọn tên thì chữ đã viết nằm ở tóm tắt, tên giống hệt thì không chép lại", () => {
+    expect(summaryOf("thử gộp hai model nhỏ", route({}))).toBe("thử gộp hai model nhỏ");
+    expect(summaryOf("Gộp model", route({}))).toBeUndefined();
+  });
+
+  it("dòng có link: chữ viết kèm đứng trước tóm tắt của trang, link thì không chép vì đã có ô riêng", () => {
+    const page = route({ summary: "Trang nói về gộp model." });
+    expect(summaryOf("https://a.com/x", page)).toBe("Trang nói về gộp model.");
+    expect(summaryOf("đọc trước thứ Sáu https://a.com/x", page)).toBe("đọc trước thứ Sáu\nTrang nói về gộp model.");
+  });
+
+  it("tìm lại chỗ của một dòng trong ô, kể cả khi dòng có dấu đầu dòng", () => {
+    const text = "một hai\r\n\n- ba bốn năm\nsáu bảy";
+    expect(text.slice(...lineRange(text, "ba bốn năm")!)).toBe("- ba bốn năm");
+    expect(lineRange(text, "không có")).toBeNull();
+  });
+});
+
 describe("xếp xong thì dòng rời ô ghi chú", () => {
   it("chỉ xoá đúng dòng đó, các dòng khác giữ nguyên từng chữ", () => {
     const text = "- Thử gộp hai model nhỏ\n  * đọc paper về task vector  \nNộp báo cáo tuần";
@@ -51,6 +72,8 @@ describe("chữ đã lưu và chỗ của gợi ý", () => {
   it("đọc thứ đã lưu, hỏng thì coi như ô trống đang mở", () => {
     expect(readNotes(JSON.stringify({ text: "abc", open: false, seen: ["abc", 5] }))).toMatchObject({ text: "abc", open: false, seen: ["abc"] });
     expect(readNotes(JSON.stringify({ text: "abc", open: false }))).toMatchObject({ text: "abc", open: false, seen: [] }); // bản lưu cũ chưa có seen
+    expect(readNotes(JSON.stringify({ text: "abc", skipped: ["abc", 5] })).skipped).toEqual(["abc"]);
+    expect(readNotes(JSON.stringify({ text: "abc" })).skipped).toEqual([]); // bản lưu cũ chưa có
     expect(readNotes(null)).toMatchObject({ text: "", open: true, seen: [] });
     expect(readNotes("{hỏng")).toMatchObject({ text: "", open: true, seen: [] });
     expect(readNotes(JSON.stringify({ text: 5 }))).toMatchObject({ text: "", open: true, seen: [] });
@@ -61,8 +84,8 @@ describe("chữ đã lưu và chỗ của gợi ý", () => {
 
   it("chỉ nhớ các dòng đã đọc còn nằm trong ghi chú, để mở lại app không hỏi AI lại", () => {
     const text = "Dòng còn đó\n- Dòng thứ hai\nDòng chưa đọc";
-    expect(seenToKeep(text, ["Dòng đã xoá", "Dòng thứ hai", "Dòng còn đó", "Dòng thứ hai"])).toEqual(["Dòng thứ hai", "Dòng còn đó"]);
-    expect(linesToScan(text, new Set(seenToKeep(text, ["Dòng thứ hai", "Dòng còn đó"])), false)).toEqual(["Dòng chưa đọc"]);
+    expect(linesToKeep(text, ["Dòng đã xoá", "Dòng thứ hai", "Dòng còn đó", "Dòng thứ hai"])).toEqual(["Dòng thứ hai", "Dòng còn đó"]);
+    expect(linesToScan(text, new Set(linesToKeep(text, ["Dòng thứ hai", "Dòng còn đó"])), false)).toEqual(["Dòng chưa đọc"]);
   });
 
   it("chiều cao ô chữ người dùng đã kéo được nhớ, số lạ thì về trong khoảng", () => {

@@ -6,7 +6,7 @@
 import { aiChat } from "../../core/backend";
 import { providerOrder } from "../../core/connections";
 import { daysBetween, dueFromText, dueOf, readDay } from "../../core/dates";
-import { describeTree, errorText, routeByKeywords } from "../../core/routing";
+import { describeTree, errorText, routeByKeywords, routeWithAi } from "../../core/routing";
 import type { Brain, RouteResult, Settings } from "../../core/types";
 
 const DAYS_AHEAD = 14; // AI chỉ gợi ý deadline trong chừng này ngày tới
@@ -93,10 +93,16 @@ export function readPlan(reply: string, lines: string[], brain: Brain, by: strin
 
 /** Đoán bằng từ khoá, không tốn token. Deadline chỉ có khi dòng ghi chú tự nói ngày. */
 export function planByKeywords(lines: string[], brain: Brain, fallbackBranchId: string, today: string): Map<string, RouteResult> {
-  return new Map(lines.map((line) => {
-    const route = routeByKeywords(line, brain, fallbackBranchId);
-    return [line, route.target === "node" && route.type === "Việc" ? { ...route, due: dueFromText(line, today) } : route];
-  }));
+  return new Map(lines.map((line) => [line, withStatedDue(routeByKeywords(line, brain, fallbackBranchId), line, today)]));
+}
+
+/** Task thì nhận deadline mà dòng ghi chú tự nói. */
+const withStatedDue = (route: RouteResult, line: string, today: string): RouteResult =>
+  route.target === "node" && route.type === "Việc" ? { ...route, due: dueFromText(line, today) } : route;
+
+/** Dòng có link: AI đọc trang rồi mới đặt tên, tóm tắt và xếp chỗ, nên mỗi dòng là một câu hỏi. Không ném lỗi, xem routeWithAi. */
+export async function planLink(line: string, brain: Brain, settings: Settings, hasKey: Record<string, boolean>, fallbackBranchId: string, today: string, stopped: () => boolean): Promise<RouteResult> {
+  return withStatedDue(await routeWithAi(line, brain, settings, hasKey, fallbackBranchId, stopped), line, today);
 }
 
 /** Hỏi AI một câu cho cả loạt. AI đầu không trả lời được thì hỏi AI kế. Không AI nào được thì ném lỗi. */

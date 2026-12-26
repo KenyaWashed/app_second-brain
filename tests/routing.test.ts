@@ -4,7 +4,8 @@
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { aiChat, DEFAULT_SETTINGS, readLink } from "../src/core/backend";
-import { askAboutBrain, brainAsText, errorText, guessFromLink, routeByKeywords, routeWithAi } from "../src/core/routing";
+import { brainAsText } from "../src/core/askBrain";
+import { errorText, guessFromLink, routeByKeywords, routeWithAi } from "../src/core/routing";
 import { fixtureItems } from "./fixtures/brain";
 import type { Brain, Branch, Group, Item, Settings } from "../src/core/types";
 
@@ -314,30 +315,6 @@ describe("xếp bằng AI", () => {
     });
     await routeWithAi("học docker", seed, settings, { claude: true }, "job", () => stopped);
     expect(aiChat).toHaveBeenCalledTimes(1);
-  });
-
-  it("câu hỏi dài về bộ não vẫn được gửi nguyên vẹn", async () => {
-    vi.mocked(aiChat).mockResolvedValue(answer("ok"));
-    const question = "chữ dán vào ".repeat(200) + "việc nào đã xong?";
-    await askAboutBrain(question, seed, settings, { claude: true });
-    expect(vi.mocked(aiChat).mock.calls[0][0].prompt.endsWith("Question: " + question)).toBe(true);
-  });
-
-  it("có deadline thì gửi kèm ngày hôm nay, không có thì không tốn thêm token", async () => {
-    vi.mocked(aiChat).mockResolvedValue(answer("ok"));
-    await askAboutBrain("việc nào gấp", seed, settings, { claude: true });
-    const nodes = seed.nodes.map((n, i) => (i ? n : { ...n, due: "2026-12-30" }));
-    await askAboutBrain("việc nào gấp", { ...seed, nodes }, settings, { claude: true });
-    const [plain, dated] = vi.mocked(aiChat).mock.calls.map((c) => c[0].prompt);
-    expect(plain).not.toContain("Today:");
-    expect(dated).toMatch(/\nToday: \d{4}-\d\d-\d\d, (Thứ \S+|Chủ nhật)\nQuestion: việc nào gấp$/);
-    expect(dated).toContain(`${nodes[0].text} @2026-12-30`);
-    // Chỉ việc đã xong có deadline: dữ liệu gửi đi không có dấu @ nào, nên cũng không kèm ngày.
-    const finished = seed.nodes.map((n, i) => (i ? n : { ...n, due: "2026-12-30", status: 2 as const }));
-    await askAboutBrain("việc nào gấp", { ...seed, nodes: finished }, settings, { claude: true });
-    const last = vi.mocked(aiChat).mock.calls[2][0].prompt;
-    expect(last).not.toContain("Today:");
-    expect(last).not.toContain("@2026-12-30");
   });
 
   // "Number(v.conf) || 70" coi số 0 như thiếu số.

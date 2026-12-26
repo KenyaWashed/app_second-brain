@@ -114,3 +114,9 @@ export function assistantPrefs(settings: Pick<Settings, "assistant">): Assistant
 export function safeUrl(url: string | undefined): string | null {
   return url && /^https?:\/\//i.test(url) ? url : null;
 }
+
+/**
+ * Cắt chuỗi mà không để lại nửa ký tự. Emoji và ký hiệu toán chiếm hai đơn vị trong chuỗi của JavaScript: cắt trúng giữa,
+ * hoặc AI trả về một nửa, thì lõi Rust từ chối cả lệnh có chứa chuỗi đó (lưu paper hỏng, hỏi AI hỏng).
+ */
+export const cut = (value: string, max: number): string => value.slice(0, max).replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "");

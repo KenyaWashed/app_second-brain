@@ -4,18 +4,17 @@
 // Chữ đang ghi nằm ở localStorage của máy này, không đồng bộ.
 
 import { forwardRef, useEffect, useRef, useSyncExternalStore, type KeyboardEvent, type PointerEvent } from "react";
-import { settleRoute } from "./Composer";
-import { dropLine, fitSize, hintsToKeep, linesToScan, MOST_TEXT, noteLines, NOTES_KEY, placeOf, SCAN_AFTER, SCAN_LAST_AFTER, seenToKeep, SIZE } from "./notes";
-import { planByKeywords, planNotes } from "./notesAi";
+import NoteHint from "./NoteHint";
+import { dropLine, fitSize, hintsToKeep, linesToKeep, linesToScan, MOST_TEXT, noteLines, NOTES_KEY, placeOf, SCAN_AFTER, SCAN_LAST_AFTER, SIZE, summaryOf, type NotesState } from "./notes";
+import { planByKeywords, planLink, planNotes } from "./notesAi";
 import { isTauri } from "../../core/backend";
 import { hasAi } from "../../core/connections";
 import { dayKey } from "../../core/dates";
 import { itemsFromRoute } from "../../core/helpers";
-import { t, typeLabel } from "../../core/i18n";
-import { errorText } from "../../core/routing";
+import { t } from "../../core/i18n";
+import { errorText, findLink, settleRoute } from "../../core/routing";
 import { useStore } from "../../core/store";
 import type { Brain, Item, RouteResult, Settings } from "../../core/types";
-import DueField from "../../core/ui/Due";
 
 interface Props {
   text: string;
@@ -24,7 +23,7 @@ interface Props {
   fallbackBranchId: string;
 }
 
-type Hint = { kind: "wait" } | { kind: "done"; route: RouteResult } | { kind: "error"; text: string };
+type Hint = { kind: "wait" } | { kind: "done"; route: RouteResult } | { kind: "error"; text: string } | { kind: "skip" }; // skip: AI coi dòng này là tiêu đề hay câu chào
 interface Live { text: string; brain: Brain; settings: Settings; hasKey: Record<string, boolean>; fallbackBranchId: string }
 
 // Gợi ý và việc đọc sống ngoài component: mở một nhóm (ô ghi chú nhường chỗ) hay sang trang khác rồi quay lại thì gợi ý vẫn còn,
@@ -46,11 +45,12 @@ const watch = (w: () => void) => {
   return () => watchers.delete(w);
 };
 
-/** MapView gọi một lần lúc mở trang, với các dòng đã đọc và các gợi ý còn lại từ lần mở app trước. */
-export function rememberSeen(lines: string[], saved: Record<string, RouteResult> = {}, height: number = SIZE.usual): void {
-  size = fitSize(height);
-  for (const line of lines) seen.add(line);
-  for (const [line, route] of Object.entries(saved)) if (!hints.has(line)) hints.set(line, { kind: "done", route });
+/** MapView gọi một lần lúc mở trang, với những gì đã lưu từ lần mở app trước. */
+export function restoreNotes(saved: NotesState): void {
+  size = saved.size;
+  for (const line of saved.seen) seen.add(line);
+  for (const [line, route] of Object.entries(saved.hints)) if (!hints.has(line)) hints.set(line, { kind: "done", route });
+  for (const line of saved.skipped) if (!hints.has(line)) hints.set(line, { kind: "skip" });
 }
 
 let isOpen = true; // MapView báo qua saveNotes, để lượt đọc xong sau khi đóng cột không ghi nhầm là đang mở
@@ -60,14 +60,46 @@ export function saveNotes(text: string, open = isOpen): void {
   isOpen = open;
   try {
     const done = [...hints].flatMap(([line, hint]): [string, RouteResult][] => (hint.kind === "done" ? [[line, hint.route]] : []));
-    localStorage.setItem(NOTES_KEY, JSON.stringify({ text, open, seen: seenToKeep(text, seen), hints: hintsToKeep(text, done), size }));
+    const skipped = [...hints].flatMap(([line, hint]) => (hint.kind === "skip" ? [line] : []));
+    const state: NotesState = { text, open, seen: linesToKeep(text, seen), hints: hintsToKeep(text, done), skipped: linesToKeep(text, skipped), size };
+    localStorage.setItem(NOTES_KEY, JSON.stringify(state));
   } catch (err) {
     console.warn("[notes] không lưu được ghi chú:", err);
   }
 }
 
+/** Đọc một loạt dòng và ghi gợi ý vào `hints`. Dòng nào hỏng thì chỉ dòng đó báo lỗi. */
+async function read(lines: string[], { brain, settings, hasKey, fallbackBranchId }: Live, stopped: () => boolean): Promise<void> {
+  const today = dayKey(new Date());
+  if (!isTauri() || !hasAi(settings, hasKey)) {
+    for (const [line, route] of planByKeywords(lines, brain, fallbackBranchId, today)) hints.set(line, { kind: "done", route });
+    return;
+  }
+  // Dòng thường đi chung một câu hỏi: lời dặn và cây nhánh chỉ tốn token một lần, thay vì mỗi dòng một lần.
+  const plain = lines.filter((line) => !findLink(line));
+  if (plain.length) {
+    try {
+      const plan = await planNotes(plain, brain, settings, hasKey, fallbackBranchId, today, stopped);
+      if (stopped()) return;
+      for (const line of plain) hints.set(line, { kind: "error", text: "AI chưa xếp được dòng này" });
+      for (const [line, route] of plan.hints) hints.set(line, { kind: "done", route });
+      for (const line of plan.skipped) hints.set(line, { kind: "skip" });
+    } catch (err) {
+      if (stopped()) return;
+      for (const line of plain) hints.set(line, { kind: "error", text: errorText(err) });
+    }
+    changed();
+  }
+  for (const line of lines.filter(findLink)) {
+    const route = await planLink(line, brain, settings, hasKey, fallbackBranchId, today, stopped);
+    if (stopped()) return;
+    hints.set(line, { kind: "done", route });
+    changed();
+  }
+}
+
 /**
- * Đọc các dòng chưa có gợi ý, lần lượt từng dòng để máy nhẹ. Mỗi lúc chỉ một lượt: đang đọc mà có dòng mới thì lượt đang chạy
+ * Đọc các dòng chưa có gợi ý, từng loạt một để máy nhẹ. Mỗi lúc chỉ một lượt: đang đọc mà có dòng mới thì lượt đang chạy
  * tự đọc tiếp khi xong. `all`: đọc cả dòng cuối chưa xuống dòng. `again`: đọc cả dòng đã đọc ở lần mở app trước (người dùng bấm nút).
  */
 async function scan(all: boolean, again: boolean): Promise<void> {
@@ -80,26 +112,11 @@ async function scan(all: boolean, again: boolean): Promise<void> {
   while (todo.length && !stopped()) {
     for (const line of todo) hints.set(line, { kind: "wait" });
     changed();
-    // Cả loạt đi trong một câu hỏi: lời dặn và cây nhánh chỉ tốn token một lần, thay vì mỗi dòng một lần.
-    const { brain, settings, hasKey, fallbackBranchId } = live, today = dayKey(new Date());
-    try {
-      if (isTauri() && hasAi(settings, hasKey)) {
-        const plan = await planNotes(todo, brain, settings, hasKey, fallbackBranchId, today, stopped);
-        if (stopped()) break;
-        for (const [line, route] of plan.hints) hints.set(line, { kind: "done", route });
-        for (const line of plan.skipped) hints.delete(line); // tiêu đề hay câu chào: không gợi ý, và không hỏi lại
-        for (const line of todo) if (hints.get(line)?.kind === "wait") hints.set(line, { kind: "error", text: "AI chưa xếp được dòng này" });
-      } else {
-        for (const [line, route] of planByKeywords(todo, brain, fallbackBranchId, today)) hints.set(line, { kind: "done", route });
-      }
-    } catch (err) {
-      if (stopped()) break;
-      for (const line of todo) hints.set(line, { kind: "error", text: errorText(err) });
-    }
+    await read(todo, live, stopped);
+    if (stopped()) break;
     for (const line of todo) seen.add(line);
     changed();
-    for (const line of todo) if (hints.get(line)?.kind === "wait") hints.delete(line);
-    todo = stopped() ? [] : next(); // dòng viết thêm trong lúc đang đọc
+    todo = next(); // dòng viết thêm trong lúc đang đọc
   }
   reading = false;
   if (live) saveNotes(live.text);
@@ -119,15 +136,13 @@ const NotesPanel = forwardRef<HTMLElement, Props>(function NotesPanel({ text, on
     const hint = hints.get(line);
     return hint ? [{ line, hint }] : [];
   });
-  const ready = shown.flatMap((s) => (s.hint.kind === "done" ? [{ line: s.line, route: s.hint.route }] : []));
+  const ready = shown.flatMap((s) => (s.hint.kind === "done" && s.hint.route.title.trim() ? [{ line: s.line, route: s.hint.route }] : []));
   const unread = lines.some((l) => !hints.has(l));
 
   // Ngừng gõ vài giây thì tự đọc các dòng đã viết xong, ngừng lâu hơn thì đọc cả dòng cuối. Gõ tiếp thì hẹn lại.
-  // Cửa sổ hẹp thì CSS ẩn ô này: lúc đó không đọc, khỏi tốn token cho thứ không ai thấy.
   useEffect(() => {
-    const visible = () => area.current?.offsetParent != null;
-    const first = setTimeout(() => { if (visible()) void scan(false, false); }, SCAN_AFTER);
-    const last = setTimeout(() => { if (visible()) void scan(true, false); }, SCAN_LAST_AFTER);
+    const first = setTimeout(() => void scan(false, false), SCAN_AFTER);
+    const last = setTimeout(() => void scan(true, false), SCAN_LAST_AFTER);
     return () => {
       clearTimeout(first);
       clearTimeout(last);
@@ -170,16 +185,16 @@ const NotesPanel = forwardRef<HTMLElement, Props>(function NotesPanel({ text, on
     changed();
   };
 
-  const skip = (line: string) => {
+  const drop = (line: string) => {
     hints.delete(line);
     seen.add(line);
     saveNotes(text);
     changed();
   };
 
-  /** Người dùng sửa deadline (DL) AI gợi ý cho dòng này: đổi ngày, bỏ hẳn, hoặc tự đặt khi AI chưa gợi ý. */
-  const setDue = (line: string, route: RouteResult, due: string | undefined) => {
-    hints.set(line, { kind: "done", route: { ...route, due } });
+  /** Người dùng sửa gợi ý của dòng này. */
+  const edit = (line: string, route: RouteResult) => {
+    hints.set(line, { kind: "done", route });
     saveNotes(text);
     changed();
   };
@@ -193,9 +208,8 @@ const NotesPanel = forwardRef<HTMLElement, Props>(function NotesPanel({ text, on
       let seenBrain = brain;
       const items: Item[] = [], places: string[] = [];
       for (const { line, route } of picked) {
-        const settled = settleRoute(route, seenBrain, fallbackBranchId);
-        // Tên mục có thể ngắn hơn dòng đã ghi. Phần còn lại không được mất, nên cả dòng vào phần tóm tắt của mục.
-        const made = itemsFromRoute(settled.summary || settled.title === line ? settled : { ...settled, summary: line }, seenBrain);
+        const settled = settleRoute({ ...route, title: route.title.trim() }, seenBrain, fallbackBranchId);
+        const made = itemsFromRoute({ ...settled, summary: summaryOf(line, settled) }, seenBrain);
         items.push(...made);
         places.push(placeOf(settled, seenBrain));
         seenBrain = { ...seenBrain, groups: [...seenBrain.groups, ...made.flatMap((it) => (it.kind === "group" ? [it] : []))] };
@@ -215,6 +229,9 @@ const NotesPanel = forwardRef<HTMLElement, Props>(function NotesPanel({ text, on
       changed();
     }
   };
+
+  /** Dòng AI bỏ qua mà người dùng vẫn muốn thêm: chỗ xếp đoán bằng từ khoá. */
+  const addAnyway = (line: string) => add([...planByKeywords([line], brain, fallbackBranchId, dayKey(new Date()))].map(([, route]) => ({ line, route })));
 
   const status = reading ? (canUseAi ? t("AI đang đọc ghi chú…") : t("Đang đoán bằng từ khoá…"))
     : !lines.length ? t("Mỗi dòng một ý. Ngừng gõ vài giây là có gợi ý.")
@@ -247,35 +264,28 @@ const NotesPanel = forwardRef<HTMLElement, Props>(function NotesPanel({ text, on
       {shown.length > 0 && (
         <ul className="map-notes-list">
           {shown.map(({ line, hint }) => (
-            <li key={line} className="map-notes-item">
+            <li key={line} className={"map-notes-item" + (hint.kind === "skip" ? " is-skip" : "")}>
               {hint.kind === "done" ? (
-                <>
-                  <b>{hint.route.title}</b>
-                  <span>{t("Vào {0} · {1} · {2} gợi ý", placeOf(settleRoute(hint.route, brain, fallbackBranchId), brain), hint.route.target === "news" ? t("Bài đọc") : typeLabel(hint.route.type), t(hint.route.by))}</span>
-                  {hint.route.target === "node" && hint.route.type === "Việc" && (
-                    <div className="map-notes-due">
-                      {hint.route.due && <span>{t("DL gợi ý")}</span>}
-                      <DueField due={hint.route.due} name={hint.route.title} onSave={(due) => setDue(line, hint.route, due)} />
-                    </div>
-                  )}
-                  <div className="map-notes-acts">
-                    <button type="button" className="pri" onClick={() => void add([{ line, route: hint.route }])}>{t("Thêm")}</button>
-                    <button type="button" onClick={() => skip(line)}>{t("Bỏ")}</button>
-                  </div>
-                </>
-              ) : hint.kind === "wait" ? (
-                <>
-                  <b>{line}</b>
-                  <span className="is-busy">{t("Đang chờ gợi ý…")}</span>
-                </>
+                <NoteHint route={settleRoute(hint.route, brain, fallbackBranchId)} onChange={(route) => edit(line, route)} onAdd={() => void add([{ line, route: hint.route }])} onSkip={() => drop(line)} />
               ) : (
                 <>
                   <b>{line}</b>
-                  <span>{t("Chưa gợi ý được: {0}", t(hint.text))}</span>
-                  <div className="map-notes-acts">
-                    <button type="button" onClick={() => { hints.delete(line); seen.delete(line); void scan(true, false); }}>{t("Thử lại")}</button>
-                    <button type="button" onClick={() => skip(line)}>{t("Bỏ")}</button>
-                  </div>
+                  {hint.kind === "wait" && <span className="is-busy">{t("Đang chờ gợi ý…")}</span>}
+                  {hint.kind === "skip" && (
+                    <>
+                      <span>{t("AI bỏ qua dòng này")}</span>
+                      <div className="map-notes-acts"><button type="button" onClick={() => void addAnyway(line)}>{t("Vẫn thêm")}</button></div>
+                    </>
+                  )}
+                  {hint.kind === "error" && (
+                    <>
+                      <span>{t("Chưa gợi ý được: {0}", t(hint.text))}</span>
+                      <div className="map-notes-acts">
+                        <button type="button" onClick={() => { hints.delete(line); seen.delete(line); void scan(true, false); }}>{t("Thử lại")}</button>
+                        <button type="button" onClick={() => drop(line)}>{t("Bỏ")}</button>
+                      </div>
+                    </>
+                  )}
                 </>
               )}
             </li>

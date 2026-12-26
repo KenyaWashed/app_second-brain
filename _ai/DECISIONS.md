@@ -7,6 +7,7 @@ Mới nhất ở trên cùng. Mỗi mục ghi ngắn: chọn gì, vì sao, ngày
 - Chọn: top bar còn năm tab (Dashboard, Dự án, Tiến độ, News, Settings). Cây và Sửa nằm trong cột bên của Dự án. Mã trang trong `ViewName` không đổi. Bản thiết kế: `docs/superpowers/specs/2026-12-26-dashboard-design.md`, chủ app duyệt ngày 2026-12-26.
 - Trường mới, đều không bắt buộc, bản app cũ bỏ qua được: `Settings.brainName` (tên bộ não), `Settings.seeded` (đã nạp mẫu hoặc đã từng có dữ liệu), `Settings.assistant` (công tắc của trợ lý), `Item.sample` (mục mẫu chưa ai sửa).
 - Khoá localStorage mới: `kw-side-v1` (cột bên mở hay thu gọn), `kw-assistant-v1` (trợ lý mở hay đóng, chuyến đã đặt, lời nhắc để sau).
+- Khoá `kw-map-notes-v1` thêm trường `skipped` (các dòng AI bỏ qua), để mở lại app vẫn thêm được chúng. Bản lưu cũ không có trường này thì coi như trống.
 - Tìm trong bộ não bằng chữ, trên máy, không dùng embedding. AI chỉ nhận các mục tìm được. Vì sao: vài trăm mục thì tìm theo chữ đã đủ, không tốn token, chưa nối AI vẫn chạy.
 - Trợ lý tính bằng luật viết sẵn, không gọi AI. Vì sao: không tốn token mỗi ngày và không bịa.
 - Khung vàng quanh mục được dùng làm nguồn trả lời tính là "thứ đang chọn", nên được dùng màu vàng.

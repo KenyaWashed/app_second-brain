@@ -413,7 +413,7 @@ describe("module TypeScript", () => {
       `import * as THREE from "three";`,
       `import { useStore } from "../../core/store";`,
       `import { BrainScene } from "./scene/BrainScene";`,
-      `import x from "../map/Composer";`,
+      `import x from "../map/AskBar";`,
       `const text = "../tree/TreeView";`,
       `export default () => <a href="../tree/">it's a link</a>;`,
     ].join("\n");

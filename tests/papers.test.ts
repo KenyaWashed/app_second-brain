@@ -3,9 +3,11 @@
 
 import { describe, expect, it } from "vitest";
 import { fixtureItems } from "./fixtures/brain";
+import { cut } from "../src/core/helpers";
+import { cleanPaper } from "../src/core/paper";
 import type { Brain, Item, Paper } from "../src/core/types";
 import {
-  applyDigest, authorLine, BATCH, cleanPaper, clockText, cut, daysToAsk, DIGEST_STYLE, digestPrompt, EVERY_MS, FILTERS, filtersOf, focusFromBrain, focusOf,
+  applyDigest, authorLine, BATCH, clockText, daysToAsk, DIGEST_STYLE, digestPrompt, EVERY_MS, FILTERS, filtersOf, focusFromBrain, focusOf,
   groupByDay, groupsByDay, KEEP_DAYS, markNoted, MAX_DAYS_BACK, MAX_PAPERS, MAX_TRIES, mergeFetched, missedDigest, needDigest, needNotes, needsKeys, newsFromPaper,
   nextRun, nextRunShown, PAPER_CHARS, paperPrefs, prunePapers, readDigest, RETRY_MS, shortDate, sortPapers, summaryOf, tagsOf, utcDay, venueOf, waitLine,
 } from "../src/modules/news/papers";

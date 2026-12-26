@@ -5,8 +5,9 @@ import { memo } from "react";
 import Icon from "../../core/ui/Icon";
 import { openExternal } from "../../core/backend";
 import { t } from "../../core/i18n";
+import { arxivUrl } from "../../core/paper";
 import type { Paper } from "../../core/types";
-import { arxivUrl, authorLine, shortDate, summaryOf, tagsOf, venueOf } from "./papers";
+import { authorLine, shortDate, summaryOf, tagsOf, venueOf } from "./papers";
 
 interface Props {
   paper: Paper;

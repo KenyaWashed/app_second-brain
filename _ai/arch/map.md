@@ -4,18 +4,18 @@ Thư mục `src/modules/map/`. Class CSS có tiền tố `map-`.
 
 ## File
 
-- `MapView.tsx`: ghép cảnh 3D, chú thích, hai cột bên, ô ghi, thanh tên nhánh. Tạo cảnh một lần, dọn khi rời trang. Trợ lý là module khác nên tới qua prop `assistant`.
+- `MapView.tsx`: ghép cảnh 3D, chú thích, hai cột bên, thanh hỏi, thanh tên nhánh. Tạo cảnh một lần, dọn khi rời trang. Trợ lý là module khác nên tới qua prop `assistant`.
 - `useSides.ts`: hai cột bên mở hay đóng theo bề rộng cửa sổ.
-- `Composer.tsx`: ô ghi. Ba chế độ: xếp vào bộ não, hỏi AI về bộ não, chat với một model. Có thẻ nháp để sửa trước khi lưu.
+- `AskBar.tsx`: thanh hỏi ở đáy và thẻ trả lời trên nó. Tìm bằng `searchBrain`, hỏi bằng `askBrain` (cả hai ở `src/core/`), báo nguồn cho cảnh 3D qua `onSources`.
 - `GroupPanel.tsx`: bảng của nhóm đang mở. Mỗi việc một dòng, việc đang chọn mở ra tóm tắt, thẻ, link, nút đổi trạng thái và ô deadline (News thì là nút đánh dấu đã đọc). Đổi sang Xong thì việc rời bản đồ và rời bảng, thông báo nói rõ điều đó.
 - `MapBackdrop.tsx`: chỉ cảnh 3D, làm hình cho trang giới thiệu. Luôn vẽ một bộ não mẫu mới, không đọc dữ liệu trong máy.
 - `SampleNotice.tsx`: dòng "Đây là bộ não mẫu" và nút xoá mẫu.
-- `NotesPanel.tsx`: ô ghi chú bên phải. Mỗi dòng một ý, ngừng gõ thì AI (hoặc từ khoá) gợi ý chỗ xếp, bấm "Thêm" thì thành mục của bộ não. `notes.ts`: phần tính toán của nó, có test. `notesAi.ts`: dựng một câu hỏi cho cả loạt ghi chú và đọc câu trả lời (chỗ xếp, deadline, dòng bỏ qua).
-- `UsageBox.tsx`: ô nhỏ ở góc dưới phải, số token các AI đã dùng tính theo M (class `map-tokens`, vì `map-usage` đã là link lượt dùng ChatGPT của ô ghi).
+- `NotesPanel.tsx`: thanh ghi chú bên phải, chỗ thêm mới duy nhất ở Dashboard. Mỗi dòng một ý, ngừng gõ thì AI (hoặc từ khoá) gợi ý chỗ xếp. `NoteHint.tsx`: một gợi ý, bấm "Sửa" thì đổi được tên, nhánh, project, loại, chủ đề, tóm tắt trước khi thêm. `notes.ts`: phần tính toán, có test. `notesAi.ts`: `planNotes` hỏi một câu cho cả loạt dòng thường, `planLink` đọc trang rồi hỏi riêng cho dòng có link.
+- `UsageBox.tsx`: ô nhỏ ở góc dưới phải, số token các AI đã dùng tính theo M (class `map-tokens`).
 - `en.ts`: bản tiếng Anh cho chữ của Dashboard. `MapView.tsx` và `scene/graph.ts` nạp nó. Chữ trong cảnh 3D (tên khung, tên nhóm giả, dòng trạng thái) được dịch lúc `buildGraph` chạy.
 - `useGraph.ts`: dựng bố cục từ dữ liệu và danh sách AI đang nối. Chỉ `MapView` dùng.
 - `Ruler.tsx`: thanh tên nhánh ở đáy. Không đủ chỗ thì còn một tên với nút trước và nút sau.
-- `map.css`: toàn bộ CSS của trang.
+- `map.css`: CSS của trang. `ask.css`: CSS của thanh hỏi, thẻ trả lời và khung nguồn.
 - `scene/`: cảnh 3D, không biết gì về React.
 
 Trong `scene/`:
@@ -23,7 +23,7 @@ Trong `scene/`:
 - `BrainScene.ts`: lớp chính, vòng lặp vẽ, tự hạ độ phân giải khi máy chậm.
 - `graph.ts`: biến dữ liệu thành bố cục khung, nhóm, việc. `openSpots` và `openOrder` xếp việc của nhóm đang mở. Chỉ tính toán nên có test.
 - `world.ts`: chỗ đứng hiện tại của từng thứ, trượt dần tới chỗ mới khi dữ liệu đổi.
-- `camera.ts`: máy quay. `input.ts`: chuột, ngón tay, bàn phím. `pick.ts`: tìm thứ dưới con trỏ. `labels.ts`: chữ (thẻ HTML nằm trên canvas).
+- `camera.ts`: máy quay. `input.ts`: chuột, ngón tay, bàn phím. `pick.ts`: tìm thứ dưới con trỏ. `labels.ts`: chữ (thẻ HTML nằm trên canvas). `sources.ts`: khung vàng kèm số quanh nguồn của câu trả lời.
 - `strokes.ts`, `figures.ts`, `marks.ts`, `landscape.ts`: nét, khối nhiều sợi, dấu trạng thái, mặt đất. `batch.ts`: gộp nhiều hình vào một lệnh vẽ. `shaders.ts`: màu và phần chung của shader (chương trình chạy trên card đồ hoạ). `math.ts`: phép tính nhỏ.
 - `spot.ts`: khung đang xem nổi lên, khung đang rê chuột vào sáng lên. Giữ các mức mờ và độ sáng của từng khung (`Lights`), mỗi khung tự trượt dần tới đích. Chỉ tính toán nên có test.
 
@@ -39,11 +39,11 @@ Trong `scene/`:
 
 ## Cần nhớ
 
-- Khi ChatGPT là AI trả lời, ô ghi hiện "Đang dùng gói ChatGPT" và link xem lượt dùng. OpenAI yêu cầu, đừng bỏ.
+- Khi ChatGPT là AI trả lời, thanh hỏi hiện "Đang dùng gói ChatGPT" và link xem lượt dùng. OpenAI yêu cầu, đừng bỏ.
 - Cả bản đồ vẽ trong 8 lệnh vẽ (số đo lúc làm). Thêm hình mới thì thêm vào lô có sẵn, đừng tạo vật thể riêng cho từng việc.
 - Thứ tự nét trong `buildLines` phải khớp với `moveLinks`. Đổi một bên thì đổi cả bên kia.
 - `GroupPanel` và `world.ts` phải cùng xếp việc bằng `openOrder`, nếu không thứ tự ở bảng lệch với vòng việc trên bản đồ.
-- Thẻ trả lời và bảng nhóm không đủ chỗ đứng cạnh nhau (cửa sổ hẹp hơn 1100px) thì chỉ hiện cái vừa dùng sau cùng: `cardFirst` trong `MapView.tsx`, class `is-card-first`. Vào ô ghi là thẻ hiện lại, nên Escape ở ô ghi không bao giờ bỏ một thẻ đang ẩn.
+- Thẻ trả lời và bảng nhóm không đủ chỗ đứng cạnh nhau (cửa sổ hẹp hơn 1100px) thì chỉ hiện cái vừa dùng sau cùng: `cardFirst` trong `MapView.tsx`, class `is-card-first`. Vào thanh hỏi là thẻ hiện lại, nên Escape ở đó không bao giờ bỏ một thẻ đang ẩn.
 - `MapView` đặt `--side` và `--side-left` lên thẻ `html`, để thông báo ở `core` nằm giữa hai cột. Rời trang thì phải bỏ đi.
 - `<nav class="map-groups">` là danh sách nhóm chỉ hiện khi bấm Tab tới, để mở nhóm được bằng bàn phím. Nút bàn phím đang đứng bị gỡ khỏi bảng thì `standing` trong `MapView.tsx` đưa nó tới chỗ gần nhất.
 - Cú bấm thứ hai của một lần bấm đúp bị bỏ qua trong `input.ts`, kể cả khi nó rơi vào bảng hoặc ngăn đọc vừa hiện ra dưới con trỏ. Bỏ điều này thì bấm đúp sẽ mở nhóm rồi đóng ngay.
@@ -52,9 +52,10 @@ Trong `scene/`:
 - Nhóm giả "Chưa vào project" chỉ có khi còn việc lẻ đang hiện. Việc lẻ đã xong không tự dựng ra một nhóm trống.
 - Hai cột bên: trợ lý ở trái, ghi chú ở phải, đóng mở bằng tay nắm `.map-tab`. Từ 1360px cùng mở được, từ 1100px mỗi lúc một bên, hẹp hơn thì là ngăn đè lên bản đồ và vào trang luôn đóng. Các mốc nằm ở cả `useSides.ts` lẫn `map.css`, đổi thì đổi cả hai. Bề rộng cột là `--left-w`, `--right-w`, phần chúng chiếm của bản đồ là `--at-left`, `--at-right`.
 - Từ 1100px, mở một project thì bảng của nó thay chỗ ghi chú trong `.map-right`, ô token luôn ở đáy cột đó. Hẹp hơn thì `.map-right` là `display: contents`, bảng tự đứng trên bản đồ.
-- Ô ghi rộng tối đa 680px, cao 64px lúc thu gọn (`COMPOSER_REST` trong `MapView.tsx` phải khớp với CSS), đứng giữa hai cột nhờ `padding` của `.map-hud`.
-- Gợi ý và việc đọc của ô ghi chú nằm ngoài component (`hints`, `seen`, `scan` trong `NotesPanel.tsx`), nên mở nhóm hay sang trang khác rồi quay lại không hỏi AI lại, và mỗi lúc chỉ có một lượt đọc. Chữ đang ghi và các dòng đã đọc nằm ở localStorage, khoá `kw-map-notes-v1`. Thanh ghi chú hỏi AI bằng `planNotes` (một câu cho tối đa 6 dòng), chưa nối AI thì `planByKeywords`. Gợi ý xong được lưu vào localStorage cùng ghi chú.
-- Thẻ nháp của ô ghi có ô deadline (`.map-due`). Lịch mở ra nằm trong thẻ, thẻ tự cuộn khi không đủ chỗ.
+- Thanh hỏi rộng tối đa 700px, đứng giữa hai cột nhờ `padding` của `.map-hud`. Máy quay chừa chỗ theo chiều cao của thanh hỏi lúc không có thẻ (`rest` trong `MapView.tsx`).
+- Gợi ý và việc đọc của ô ghi chú nằm ngoài component (`hints`, `seen`, `scan` trong `NotesPanel.tsx`), nên mở nhóm hay sang trang khác rồi quay lại không hỏi AI lại, và mỗi lúc chỉ có một lượt đọc. Chữ đang ghi và các dòng đã đọc nằm ở localStorage, khoá `kw-map-notes-v1`. Mỗi lượt đọc tối đa 6 dòng, chưa nối AI thì `planByKeywords`. Gợi ý xong được lưu vào localStorage cùng ghi chú.
+- Dòng AI bỏ qua (tiêu đề, câu chào) nằm trong trường `skipped` của `kw-map-notes-v1`, hiện mờ với nút "Vẫn thêm". Khi thêm một dòng, chữ người dùng viết không được mất: `summaryOf` trong `notes.ts` giữ nó ở tóm tắt.
+- Khung vàng quanh nguồn là thẻ HTML (`scene/sources.ts`), không phải hình 3D. Chỉ mục AI nhắc tới bằng số mới có khung. Các nguồn chung một khung nhánh thì máy quay bay tới đó, khác nhau thì về toàn cảnh.
 - Khi một nhóm mở, mọi thứ khác mờ đi trong shader: mỗi hình mang số thứ tự nhóm của nó (`own`), hàm `calm` trong `shaders.ts` so với `uOpen`. Thêm loại hình mới thì phải ghi `own`.
 - Đứng ở một khung thì thứ của khung khác, hình ở giữa, vòng đất, bụi và núi mờ đi một phần, để khung đó nổi lên. Hàm `aside` trong `shaders.ts` so số khung (`cell`) của mỗi hình với `uFocus`, các mức mờ nằm ở `spot.ts`. `quiet(own, cell)` lấy mức mờ hơn giữa `calm` và `aside`, nên lúc mở nhóm vẫn như cũ. Thêm loại hình mới thì ghi cả `cell` lẫn `own` rồi nhân với `quiet`.
 - Lúc đó tên của khung khác cũng mờ đi (`ASIDE_NAME`), tên nhóm của khung khác ẩn, tên nào đè lên khung đang xem thì ẩn (`frameBox` trong `pick.ts`, `overlaps` trong `spot.ts`). Rê chuột vào khung nào thì khung đó hiện lại như thường.
@@ -67,15 +68,14 @@ Trong `scene/`:
 - `.map-label` phải giữ `transition: none !important`. Khi giảm chuyển động, `base.css` đặt thời gian chuyển là 0,01 ms cho mọi thẻ, và `offsetWidth` đọc ngay sau khi đổi `--leaf` vẫn là số cũ.
 - Bấm là xử lý ở sự kiện `click`, không phải `pointerup`. Dùng `pointerup` thì trên màn hình cảm ứng, ngăn đọc vừa mở đã bị đóng.
 - Có ngăn đang mở, hoặc cửa sổ app không phải cửa sổ đang dùng, thì cảnh chỉ vẽ khoảng 20 hình mỗi giây để nhường máy.
-- Chữ đang gõ, chế độ và thẻ của ô ghi nằm ngoài component (`kept` trong `Composer.tsx`), nên sang trang khác rồi quay lại vẫn còn. Tắt app thì mất.
-- Nhánh trong thẻ nháp luôn được đối chiếu lại bằng `settleRoute`, vì máy khác có thể vừa xoá nhánh đó.
-- Thẻ và ô ghi chia nhau chiều cao còn trống (`.map-composer` trong `map.css`). Đừng đặt chiều cao cố định cho thẻ.
+- Chữ đang gõ, phạm vi và thẻ của thanh hỏi nằm ngoài component (`kept` trong `AskBar.tsx`), nên sang trang khác rồi quay lại vẫn còn. Tắt app thì mất.
+- Nhánh trong gợi ý luôn được đối chiếu lại bằng `settleRoute`, vì máy khác có thể vừa xoá nhánh đó.
+- Thẻ và thanh hỏi chia nhau chiều cao còn trống (`.map-ask` trong `ask.css`). Đừng đặt chiều cao cố định cho thẻ.
 - Khi giảm chuyển động, dữ liệu đổi thì phải gọi `world.settle()` trước khi đặt máy quay, nếu không khung nằm lệch.
-- Thẻ nháp nhớ chữ đã gửi (`from`). Gửi lại đúng chữ đó thì bị chặn, để không mất phần vừa sửa trong thẻ.
 - Đoạn mở đầu chạy một lần mỗi lần mở app. Máy đặt giảm chuyển động thì không có đoạn mở đầu và cảnh chỉ vẽ lại khi có gì đổi.
 - `dispose()` phải trả lại WebGL, vì trình duyệt chỉ cho mở một số ít cảnh cùng lúc.
 - Khi chạy dev, hoặc khi đặt `window.__KW_TEST__` trước lúc mở trang, có `window.__kwMap` với `focus`, `open(nhóm, việc)`, `overview`, `skipIntro`, `locate`, `stats` để điều khiển cảnh từ kịch bản chụp ảnh.
 
 ## Test
 
-`tests/map-graph.test.ts` cho `graph.ts`, `tests/map-spot.test.ts` cho `spot.ts`, `tests/map-notes.test.ts` cho `notes.ts`. Phần vẽ thì xem bằng ảnh, theo `_ai/skills/chup-man-hinh/SKILL.md`.
+`tests/map-graph.test.ts` cho `graph.ts`, `tests/map-spot.test.ts` cho `spot.ts`, `tests/map-notes.test.ts` cho `notes.ts`, `tests/brain-search.test.ts` cho phần tìm và hỏi ở `core`. Phần vẽ thì xem bằng ảnh, theo `_ai/skills/chup-man-hinh/SKILL.md`.

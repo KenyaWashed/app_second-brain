@@ -7,13 +7,14 @@ import { StrandFigure } from "../../core/ui/Marks";
 import { isTauri } from "../../core/backend";
 import { longDay } from "../../core/dates";
 import { getLang, t } from "../../core/i18n";
+import { arxivUrl } from "../../core/paper";
 import { errorText } from "../../core/routing";
 import { newId, useStore } from "../../core/store";
 import type { Paper, PaperPrefs } from "../../core/types";
 import { NEWS_SHAPE } from "../../core/types";
 import { digestFeed, digestProviders, digestReady, loadFeed, refreshFeed, stopFeed, useFeed, type FeedContext } from "./feed";
 import {
-  arxivUrl, clockText, EVERY_MS, FILTERS, filtersOf, focusFromBrain, focusOf, groupByDay, groupsByDay, KEEP_DAYS, needDigest, newsFromPaper, nextRunShown,
+  clockText, EVERY_MS, FILTERS, filtersOf, focusFromBrain, focusOf, groupByDay, groupsByDay, KEEP_DAYS, needDigest, newsFromPaper, nextRunShown,
   paperPrefs, shortDate, SORTS, sortPapers, TOKENS_PER_PAPER, waitLine, type PaperFilter, type PaperSort,
 } from "./papers";
 import PaperRow from "./PaperRow";

@@ -1,15 +1,16 @@
 // Trang Dashboard: cảnh 3D phủ cả cửa sổ. Đè lên trên là trợ lý ở cột trái, ghi chú hoặc bảng của project ở cột phải,
-// chú thích kiêm công tắc lớp dưới top bar, ô ghi và thanh tên nhánh ở đáy.
+// chú thích kiêm công tắc lớp dưới top bar, thanh hỏi và thanh tên nhánh ở đáy.
 
 import { useEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent, type ReactNode } from "react";
-import Composer from "./Composer";
+import AskBar from "./AskBar";
 import GroupPanel from "./GroupPanel";
-import { noteLines, NOTES_KEY, readNotes } from "./notes";
-import NotesPanel, { rememberSeen, saveNotes } from "./NotesPanel";
+import { lineRange, noteLines, NOTES_KEY, readNotes } from "./notes";
+import NotesPanel, { restoreNotes, saveNotes } from "./NotesPanel";
 import Ruler, { type Stop } from "./Ruler";
 import SampleNotice from "./SampleNotice";
 import { BrainScene, type SceneStats } from "./scene/BrainScene";
 import { MAP_LAYERS, type Layers } from "./scene/graph";
+import type { Source } from "./scene/sources";
 import UsageBox from "./UsageBox";
 import { useGraph } from "./useGraph";
 import { useSides } from "./useSides";
@@ -59,8 +60,6 @@ const LAYERS: [keyof Layers, string][] = [
   ["news", "News"],
 ];
 
-const COMPOSER_REST = 64; // chiều cao ô ghi lúc thu gọn, khớp với map.css
-
 export default function MapView({ selectedBranch, onSelectBranch, onOpenItem, onOpenSettings, onEdit, assistant, assistantOpen, onAssistantOpen, paused }: Props) {
   const { brain, settings, hasKey } = useStore();
   const pageRef = useRef<HTMLElement>(null);
@@ -68,7 +67,7 @@ export default function MapView({ selectedBranch, onSelectBranch, onOpenItem, on
   const legendRef = useRef<HTMLDivElement>(null);
   const assistantRef = useRef<HTMLElement>(null);
   const dockRef = useRef<HTMLDivElement>(null);
-  const composerRef = useRef<HTMLDivElement>(null);
+  const askRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLElement>(null);
   const notesRef = useRef<HTMLElement>(null);
   const sceneRef = useRef<BrainScene | null>(null);
@@ -76,7 +75,8 @@ export default function MapView({ selectedBranch, onSelectBranch, onOpenItem, on
   const [layers, setLayers] = useState<Layers>(MAP_LAYERS);
   const [focus, setFocus] = useState<string | null>(null);
   const [opened, setOpened] = useState<{ group: string; leaf: string | null } | null>(null); // nhóm đang mở trên bản đồ
-  const [cardFirst, setCardFirst] = useState(false); // thẻ của ô ghi hay bảng của nhóm được hiện khi không đủ chỗ cho cả hai: thứ vừa dùng sau cùng
+  const [cardFirst, setCardFirst] = useState(false); // thẻ trả lời hay bảng của nhóm được hiện khi không đủ chỗ cho cả hai: thứ vừa dùng sau cùng
+  const [sources, setSources] = useState<Source[]>([]); // các nguồn của câu trả lời, để đánh dấu trên đồ thị
   const [webglError, setWebglError] = useState("");
   // Ô ghi chú bên phải: chữ đang ghi và trạng thái mở, thu gọn nằm ở localStorage của máy này.
   const [notes, setNotes] = useState(() => {
@@ -86,7 +86,7 @@ export default function MapView({ selectedBranch, onSelectBranch, onOpenItem, on
     } catch {
       // trình duyệt chặn localStorage thì ô ghi chú vẫn dùng được, chỉ không nhớ
     }
-    rememberSeen(saved.seen, saved.hints, saved.size);
+    restoreNotes(saved);
     return { text: saved.text, open: saved.open };
   });
   useEffect(() => saveNotes(notes.text, notes.open), [notes]);
@@ -104,6 +104,17 @@ export default function MapView({ selectedBranch, onSelectBranch, onOpenItem, on
     e.stopPropagation();
     sides.toggle(side, false);
     pageRef.current?.querySelector<HTMLElement>(`[aria-controls="map-${side}"]`)?.focus();
+  };
+
+  // Nguồn của câu trả lời là một dòng ghi chú: mở cột ghi chú rồi bôi chọn dòng đó.
+  const showNote = (line: string) => {
+    if (openFrame) sceneRef.current?.goTo(openFrame.id);
+    if (!sides.shown.notes) sides.toggle("notes", true);
+    requestAnimationFrame(() => {
+      const area = pageRef.current?.querySelector<HTMLTextAreaElement>(".map-notes-text"), range = area && lineRange(area.value, line);
+      if (range) area.setSelectionRange(...range);
+      area?.focus();
+    });
   };
 
   const graph = useGraph(layers);
@@ -134,7 +145,7 @@ export default function MapView({ selectedBranch, onSelectBranch, onOpenItem, on
       });
     } catch (err) {
       console.error("[map] không tạo được WebGL:", err);
-      setWebglError(t("Máy này không vẽ được 3D (WebGL). Bạn vẫn ghi thêm được ở ô bên dưới, và xem mọi task ở trang Cây."));
+      setWebglError(t("Máy này không vẽ được 3D (WebGL). Bạn vẫn thêm được ở thanh ghi chú, hỏi được ở thanh bên dưới, và xem mọi task ở trang Cây."));
       return;
     }
     sceneRef.current = scene;
@@ -158,6 +169,7 @@ export default function MapView({ selectedBranch, onSelectBranch, onOpenItem, on
   }, []);
 
   useEffect(() => sceneRef.current?.setGraph(graph), [graph]);
+  useEffect(() => sceneRef.current?.markSources(sources), [sources]);
   const name = brainNameOf(settings);
   useEffect(() => sceneRef.current?.setName(name), [name]);
   useEffect(() => sceneRef.current?.setPaused(paused), [paused]);
@@ -165,25 +177,25 @@ export default function MapView({ selectedBranch, onSelectBranch, onOpenItem, on
   // Báo cho cảnh biết bốn phía bị che bao nhiêu, để hình luôn nằm giữa phần còn trống.
   useEffect(() => {
     // Bảng của nhóm và ô ghi chú không bao giờ hiện cùng lúc. Ngăn đè của cửa sổ hẹp thì bản đồ không né.
-    const page = pageRef.current, dock = dockRef.current, composer = composerRef.current;
+    const page = pageRef.current, dock = dockRef.current, ask = askRef.current;
     const side = panelRef.current ?? (sides.over ? null : notesRef.current), helper = sides.over ? null : assistantRef.current;
-    if (!page || !dock || !composer) return;
+    if (!page || !dock || !ask) return;
     const measure = () => {
       const area = page.getBoundingClientRect(), dockTop = dock.getBoundingClientRect().top;
-      // Điện thoại: bảng của nhóm nằm trên ô ghi thay vì đứng bên phải.
+      // Điện thoại: bảng của nhóm nằm trên thanh hỏi thay vì đứng bên phải.
       const beside = side !== null && getComputedStyle(side).position !== "static";
       const covered = area.bottom - (side && !beside ? side.getBoundingClientRect().top : dockTop);
-      const rest = covered - composer.offsetHeight + COMPOSER_REST;
+      const rest = covered - ask.offsetHeight + ask.querySelector("form")!.offsetHeight; // như lúc không có thẻ trả lời
       const top = (legendRef.current?.getBoundingClientRect().bottom ?? area.top + 60) - area.top;
       const right = beside && side.offsetWidth ? area.right - side.getBoundingClientRect().left : 0, left = helper?.offsetWidth ?? 0;
-      page.style.setProperty("--map-rest", covered + "px"); // cửa sổ hẹp: bảng của nhóm dừng lại trên ô ghi
+      page.style.setProperty("--map-rest", covered + "px"); // cửa sổ hẹp: bảng của nhóm dừng lại trên thanh hỏi
       // Thông báo nằm giữa phần còn trống, xem toast.css.
       document.documentElement.style.setProperty("--side", right + "px");
       document.documentElement.style.setProperty("--side-left", left + "px");
       sceneRef.current?.setInsets(top, covered, rest, right, left);
     };
     const observer = new ResizeObserver(measure);
-    for (const el of [page, dock, composer, side, helper]) if (el) observer.observe(el);
+    for (const el of [page, dock, ask, side, helper]) if (el) observer.observe(el);
     measure();
     return () => {
       observer.disconnect();
@@ -276,8 +288,8 @@ export default function MapView({ selectedBranch, onSelectBranch, onOpenItem, on
         <div className="map-dock" ref={dockRef}>
           <SampleNotice />
           {brain.branches.length === 0 && <p className="map-empty">{t("Chưa có nhánh nào.")} <button type="button" onClick={onEdit}><Icon name="plus" />{t("Tạo nhánh đầu tiên")}</button></p>}
-          <div className="map-composer" ref={composerRef}>
-            <Composer fallbackBranchId={selectedBranch} onOpenItem={onOpenItem} onUse={() => setCardFirst(true)} />
+          <div className="map-ask" ref={askRef}>
+            <AskBar noteLines={lines} onOpenItem={onOpenItem} onOpenNote={showNote} onOpenSettings={onOpenSettings} onSources={setSources} onUse={() => setCardFirst(true)} />
           </div>
           {!webglError && <Ruler stops={stops} current={focus} onGo={goTo} />}
         </div>

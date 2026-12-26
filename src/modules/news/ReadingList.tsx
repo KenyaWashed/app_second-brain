@@ -7,11 +7,10 @@ import { StrandFigure } from "../../core/ui/Marks";
 import { useStore, newId } from "../../core/store";
 import { findLink, guessFromLink } from "../../core/routing";
 import { openExternal, readLink, isTauri } from "../../core/backend";
-import { safeUrl } from "../../core/helpers";
+import { cut, safeUrl } from "../../core/helpers";
 import { t } from "../../core/i18n";
 import type { NewsItem, Topic } from "../../core/types";
 import { NEWS_SHAPE, TOPICS } from "../../core/types";
-import { cut } from "./papers";
 
 interface Props {
   read: boolean; // đang xem bài đã đọc hay bài cần đọc

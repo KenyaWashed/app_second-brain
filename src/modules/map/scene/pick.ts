@@ -95,8 +95,8 @@ export function pick(world: World, x: number, y: number, slack: number, focus: F
     const rank = Math.max(away, -5) - n.level * 8 + (top && frame !== top ? 12 : 0);
     if (rank < bestRank) { bestRank = rank; best = n; }
   };
-  for (const g of world.groups) consider(g, g.frame, (g.data.figure * s.unit * g.frame.size) / g.depth);
-  for (const l of world.leaves) consider(l, l.frame, markRadius(l.data.kind === "doing" ? MARK.todo.size : MARK[l.data.kind].size, l.group.data.size * l.frame.size, l.depth, s));
+  for (const g of world.groups) consider(g, g.frame, nodeRadius(g, s));
+  for (const l of world.leaves) consider(l, l.frame, nodeRadius(l, s));
   return best;
 }
 
@@ -110,6 +110,13 @@ export function pickOpen(world: World, group: GroupNode, x: number, y: number, s
   for (const l of world.leaves) if (l.group === group) consider(l, markRadius(MARK.todo.size, l.frame.size * (l.spot?.size ?? 1), l.depth, s));
   consider(group, (group.data.figure * 1.2 * s.unit * group.frame.size) / group.depth);
   return best;
+}
+
+/** Nửa bề rộng của một nhóm hay một việc trên màn hình. */
+export function nodeRadius(n: GroupNode | LeafNode, s: Screen): number {
+  if (n.level === 2) return (n.data.figure * s.unit * n.frame.size) / n.depth;
+  const grown = n.spot && n.group.open > 0.5 ? n.spot.size : n.group.data.size; // nhóm đang mở thì việc của nó to lên
+  return markRadius(n.data.kind === "doing" ? MARK.todo.size : MARK[n.data.kind].size, grown * n.frame.size, n.depth, s);
 }
 
 const markRadius = (size: number, scale: number, depth: number, s: Screen) => markPixels(size * scale, depth, s) * 0.3;

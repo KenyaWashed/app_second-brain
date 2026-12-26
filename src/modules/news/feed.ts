@@ -6,10 +6,11 @@ import { useSyncExternalStore } from "react";
 import { aiChat, aiStop, fetchPapers, loadPapers, savePapers } from "../../core/backend";
 import { providerOrder, readyProviders, type Provider } from "../../core/connections";
 import { t } from "../../core/i18n";
+import { cleanPaper } from "../../core/paper";
 import { errorText } from "../../core/routing";
 import type { Brain, Paper, Settings } from "../../core/types";
 import {
-  applyDigest, BATCH, cleanPaper, daysToAsk, DIGEST_PER_RUN, DIGEST_STYLE, DIGEST_TOKENS, digestPrompt, EVERY_MS, FIRST_DAYS, focusOf,
+  applyDigest, BATCH, daysToAsk, DIGEST_PER_RUN, DIGEST_STYLE, DIGEST_TOKENS, digestPrompt, EVERY_MS, FIRST_DAYS, focusOf,
   markNoted, mergeFetched, missedDigest, needDigest, needNotes, nextRun, NOTE_CHUNK, NOTE_ROUNDS, paperPrefs, prunePapers, readDigest, shortDate, utcDay, type Digest, type Merged,
 } from "./papers";
 import "./en";
@@ -386,7 +387,7 @@ async function digest(ctx: FeedContext, limit: number, manual: boolean): Promise
   }
 
   // Cả lượt không được gì mà mấy lô liền hỏng thì là AI đang hỏng: không tính lô nào là hỏng, và lượt tự động thì nghỉ.
-  // Một lô hỏng lẻ loi (paper làm AI từ chối, hoặc chương trình AI vừa bị tắt vì người dùng bấm "Thôi chờ" ở ô ghi) thì không nghỉ:
+  // Một lô hỏng lẻ loi (paper làm AI từ chối, hoặc chương trình AI vừa bị tắt vì người dùng bấm "Thôi chờ" ở thanh hỏi) thì không nghỉ:
   // nghỉ lúc đó là paper mới về sau không còn được tự tóm tắt. Lô đó được tính một lần hỏng và chờ COOL_MS mới gửi lại.
   const ended = Date.now(), dead = gaveUp && got === 0;
   const again = new Set<string>(); // paper từng bị AI bỏ qua, nay lại nằm trong lô AI trả lời mà không có tóm tắt nào

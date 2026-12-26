@@ -1,4 +1,4 @@
-// Bản đồ 3D làm hình cho trang giới thiệu: xoay ngắm được, không có ô ghi hay chú thích.
+// Bản đồ 3D làm hình cho trang giới thiệu: xoay ngắm được, không có thanh hỏi hay chú thích.
 // Hình luôn là một bộ não mẫu dựng mới, chữ tiếng Anh, không bao giờ là dữ liệu trong máy.
 // App.tsx đưa nó vào trang giới thiệu, vì hai module không được dùng thẳng của nhau.
 

@@ -99,6 +99,8 @@ addWords({
   "Chưa có nhánh hợp với link này, tạm để vào nhánh đang mở. Bạn chọn lại nếu sai.": "No branch fits this link, placed in the open branch for now. Change it if wrong.",
   "Bạn muốn đọc sau nên đặt vào News.": "You want to read it later, so it goes to News.",
   "Chưa chắc nhánh nào, tạm để vào nhánh đang mở. Bạn chọn lại nếu sai.": "Not sure which branch, placed in the open branch for now. Change it if wrong.",
+  "Chưa có nhánh nào nên tạm đặt vào News. Bạn tạo nhánh ở trang Sửa.": "No branches yet, so this goes to News for now. Create a branch on the Edit page.",
+  "Nhánh hợp với mục này không có trong bộ não, tạm đặt vào {0}. Bạn chọn lại nếu sai.": "The branch that fits this item is not in the brain, so it goes to {0} for now. Pick another if that is wrong.",
   "Thấy từ khoá khớp nhánh {0}.": "A keyword matches branch {0}.",
   "chưa nối AI nào": "no AI connected",
   "đã thôi chờ": "stopped waiting",
@@ -108,6 +110,9 @@ addWords({
   "{0} trả lời không đúng dạng, đoán bằng từ khoá.": "{0} answered in the wrong format, guessed by keywords.",
   "{0} xếp mục này vào đây.": "{0} placed this item here.",
   "lỗi không rõ": "unknown error",
+  // search.ts
+  "Nhánh": "Branch",
+  "Ghi chú": "Notes",
   // layout
   "Kenyawashed, về Dashboard": "Kenyawashed, back to the Dashboard",
   "Các trang": "Pages",

@@ -26,6 +26,8 @@ src/core/
   backend.ts                   gọi xuống Rust hoặc localStorage
   connections.ts               các AI trả lời được và thứ tự hỏi
   routing.ts                   đoán chỗ cho một mục, bằng từ khoá hoặc AI
+  search.ts, askBrain.ts       tìm trong bộ não, và hỏi AI trên các mục tìm được
+  paper.ts                     đọc một paper đã lưu
   helpers.ts                   hàm nhỏ: phần trăm, hình, đường dẫn, link an toàn
   nav.ts                       danh sách trang
   i18n.ts, en.ts               hai ngôn ngữ của giao diện: hàm t() và bản tiếng Anh của core
@@ -36,7 +38,7 @@ src/core/
   ui/                          biểu tượng, dấu hình, tên app, thông báo, ô tài khoản, danh sách nối AI, lịch tháng, ô deadline
   styles/                      màu, kiểu gốc, thành phần CSS dùng chung
 src/modules/
-  map/                         trang Dashboard (bản đồ 3D), ô ghi, thanh tên nhánh
+  map/                         trang Dashboard: bản đồ 3D, thanh hỏi bộ não, thanh ghi chú, thanh tên nhánh
   assistant/                   trợ lý ở cột trái Dashboard: task đến hạn, nhắc đặt vé
   tree/                        trang Cây
   projects/                    tab Dự án: cột bên và trang Bảng

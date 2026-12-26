@@ -6,7 +6,7 @@ import Icon from "./Icon";
 import { useStore } from "../store";
 import "./toast.css";
 
-/** `onMap`: trên bản đồ, đáy màn hình đã có ô ghi và thanh tên nhánh nên thông báo nằm dưới top bar. */
+/** `onMap`: trên bản đồ, đáy màn hình đã có thanh hỏi và thanh tên nhánh nên thông báo nằm dưới top bar. */
 export default function Toast({ onMap }: { onMap: boolean }) {
   const { notice, undo, dismissNotice } = useStore();
   const [visible, setVisible] = useState(false);

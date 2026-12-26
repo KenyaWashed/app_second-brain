@@ -93,6 +93,7 @@ describe("AI đọc ghi chú và gợi ý deadline", () => {
     expect(dueFromText("Gửi bài 3/1", TODAY)).toBe("2027-01-03"); // ngày đã qua trong năm nay là của năm sau
     expect(dueFromText("Gửi bài 31/2", TODAY)).toBeUndefined();
     expect(dueFromText("Làm thumbnail", TODAY)).toBeUndefined();
+    expect(dueFromText("https://bao.vn/2026/05/06/bai", TODAY)).toBeUndefined();
     const plan = planByKeywords(["Báo cáo tuần cho sếp ngày mai"], brain(), "job", TODAY);
     expect(plan.get("Báo cáo tuần cho sếp ngày mai")).toMatchObject({ due: "2026-12-26", by: "từ khoá" });
   });

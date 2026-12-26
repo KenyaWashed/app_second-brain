@@ -10,10 +10,13 @@ Thư mục `src/core/`, cùng `src/App.tsx` và `src/main.tsx`. Mọi module đ�
 - `dates.ts`: mọi phép tính ngày của deadline và lịch: `dayKey`, `dueOf`, `addDays`, `monthWeeks` (tuần bắt đầu từ thứ Hai), `groupByDue`, `byDue`, `longDay`, `dayText`, `dueNotice`, `dueFromText` (ngày viết trong một dòng ghi chú). Ngày là chuỗi `2026-12-30` theo lịch của máy.
 - `useToday.ts`: ngày hôm nay, tự đổi lúc nửa đêm và khi cửa sổ được mở lại.
 - `connections.ts`: các cách nối AI mà bản này có (đọc `edition.json`), `providerOrder` (thứ tự hỏi), `readyProviders`, `hasAi`, `effortOf` (mức suy nghĩ đang dùng của một AI), `modelOf` (model đang chọn của một cách nối, đã bỏ đuôi mức suy nghĩ do bản cũ lưu).
-- `routing.ts`: `routeByKeywords`, `guessFromLink`, `routeWithAi`, `askAboutBrain`, `errorText`.
+- `routing.ts`: `routeByKeywords`, `guessFromLink`, `routeWithAi`, `settleRoute` (nhánh không còn thì đổi sang chỗ có thật), `askFirstWorking` (hỏi lần lượt từng AI), `errorText`.
+- `search.ts`: `searchBrain` tìm theo chữ trong task, project, nhánh, News, ghi chú nháp và paper. `fitHits` chọn mục gửi cho AI (tối đa 12 mục, 3000 ký tự).
+- `askBrain.ts`: dựng câu hỏi từ các mục tìm được, hỏi AI, đọc số nguồn `[1]` trong câu trả lời. `brainAsText`: tóm tắt cả bộ não, dùng khi không tìm được mục nào khớp rõ.
+- `paper.ts`: đọc một paper đã lưu (`cleanPaper`) và link arXiv của nó. Module `news` và thanh hỏi cùng dùng.
 - `brainName.ts`: tên bộ não. Hiện tên thì luôn qua `brainNameOf(settings)`.
 - `seed.ts`: bộ não mẫu cho người mới. `buildSeedItems` dựng một bộ ngẫu nhiên, `shouldSeed` quyết định có tự nạp không, `clearSamples` xoá mẫu mà giữ mục của người dùng.
-- `helpers.ts`: `branchShape`, `leafKind`, `branchPercent`, `branchProgress`, `itemsFromRoute`, `archivedGroupIds` (project đã đóng), `safeUrl`, `assistantPrefs`...
+- `helpers.ts`: `branchShape`, `leafKind`, `branchPercent`, `branchProgress`, `itemsFromRoute`, `archivedGroupIds` (project đã đóng), `safeUrl`, `assistantPrefs`, `cut` (cắt chữ không để lại nửa ký tự)...
 - `nav.ts`: năm tab của top bar (`NAV`: Dashboard, Dự án, Tiến độ, News, Settings) và ba trang trong tab Dự án (`PROJECT_PAGES`: Bảng, Cây, Sửa). `tabOf(view)` cho biết một trang thuộc tab nào. Mã trang không đổi theo tên: Dashboard là `map`, Settings là `ai`.
 - `i18n.ts`: hai ngôn ngữ của giao diện. `t("chữ tiếng Việt", ...giá trị)`, `addWords`, `setLang`, `getLang`, `typeLabel`. `en.ts`: bản tiếng Anh của core.
 - `layout/SideNav.tsx`: cột bên của Dự án và Settings (tiền tố `sn-`). Cửa sổ hẹp thì cột thành các hàng tab ngang.
@@ -51,7 +54,7 @@ Thư mục `src/core/`, cùng `src/App.tsx` và `src/main.tsx`. Mọi module đ�
 - Cửa sổ trên Windows và Linux không có thanh tiêu đề của hệ điều hành. Rust đặt `window.__KENYA_FRAME__`, rồi `WindowButtons.tsx` đặt `data-frame` trên thẻ `html`. Lúc đó `<main>` là chỗ cuộn, không phải cả cửa sổ, và ngăn bên phải bắt đầu dưới top bar (`--frame-top`).
 - Màn hình nào phủ cả cửa sổ thì phải có `WindowBar`. Vùng kéo cửa sổ là `data-tauri-drag-region="deep"`, nút và ô nhập bên trong vẫn bấm được.
 - Thứ tự hỏi AI chỉ tính ở `providerOrder`: gói trả tháng, key Claude, OpenRouter, rồi model dự phòng. `settings.aiFirst` đưa một AI lên đầu.
-- Lời dặn AI ở `routing.ts` (`ROUTE_STYLE`, `ASK_STYLE`, `CHAT_STYLE`) viết tiếng Anh và rất ngắn để ít token. Thêm chữ vào đó là thêm tiền cho mọi câu hỏi. Tên trường viết tắt trong câu trả lời (`pid`, `sum`, `dep`...) phải khớp chỗ đọc ở cùng file.
+- Lời dặn AI ở `routing.ts` (`ROUTE_STYLE`) và `askBrain.ts` (`STYLE`, `WHOLE_STYLE`) viết tiếng Anh và rất ngắn để ít token. Thêm chữ vào đó là thêm tiền cho mọi câu hỏi. Tên trường viết tắt trong câu trả lời (`pid`, `sum`, `dep`...) phải khớp chỗ đọc ở cùng file.
 - `routeWithAi` và `askAboutBrain` nhận thêm hàm `stopped`: người dùng thôi chờ rồi thì không hỏi AI kế tiếp nữa.
 - `brainAsText` bỏ bớt việc đã xong khi danh sách quá dài, và phải ghi rõ đã bỏ bao nhiêu, nếu không AI trả lời như thể các việc đó không có.
 - Thông báo ở cuối trang đọc biến `--side` trên thẻ `html`: bề rộng của bảng đang đứng bên phải. Trang nào có bảng như vậy thì tự đặt và tự bỏ.
@@ -74,4 +77,4 @@ Thư mục `src/core/`, cùng `src/App.tsx` và `src/main.tsx`. Mọi module đ�
 
 ## Test
 
-`tests/i18n.test.ts`, `tests/nav.test.ts`, `tests/store.test.ts`, `tests/connections.test.ts`, `tests/helpers.test.ts`, `tests/routing.test.ts`, `tests/seed.test.ts`, `tests/brain-name.test.ts`, `tests/dates.test.ts`, `tests/architecture.test.ts`.
+`tests/i18n.test.ts`, `tests/nav.test.ts`, `tests/store.test.ts`, `tests/connections.test.ts`, `tests/helpers.test.ts`, `tests/routing.test.ts`, `tests/brain-search.test.ts`, `tests/seed.test.ts`, `tests/brain-name.test.ts`, `tests/dates.test.ts`, `tests/architecture.test.ts`.
