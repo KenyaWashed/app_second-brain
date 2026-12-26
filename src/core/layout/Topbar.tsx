@@ -2,6 +2,7 @@
 // Trên trang Bản đồ, top bar trong suốt và nằm đè lên khung 3D.
 // Đây cũng là thanh tiêu đề của cửa sổ: kéo chỗ trống để dời cửa sổ, bấm đúp để phóng to.
 
+import { t } from "../i18n";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import Brand from "../ui/Brand";
 import Icon from "../ui/Icon";
@@ -31,14 +32,14 @@ export default function Topbar({ view, menuOpen, onView, onMenu, onOpenItem }: P
 
   return (
     <header className={"topbar" + (view === "map" ? " over-map always-dark" : "")} data-tauri-drag-region="deep">
-      <button type="button" className="tb-brand" onClick={() => onView("map")} aria-label="Kenyawashed, về bản đồ">
+      <button type="button" className="tb-brand" onClick={() => onView("map")} aria-label={t("Kenyawashed, về bản đồ")}>
         <Brand />
       </button>
 
-      <nav className="tb-nav" aria-label="Các trang">
+      <nav className="tb-nav" aria-label={t("Các trang")}>
         {NAV.map((item) => (
-          <button key={item.id} type="button" aria-label={`${item.label}: ${item.title}` + (item.id === "news" && unread ? `, ${unread} bài chưa đọc` : "")} title={item.title} aria-current={view === item.id ? "page" : undefined} onClick={() => onView(item.id)}>
-            {item.label}
+          <button key={item.id} type="button" aria-label={`${t(item.label)}: ${t(item.title)}` + (item.id === "news" && unread ? t(", {0} bài chưa đọc", unread) : "")} title={t(item.title)} aria-current={view === item.id ? "page" : undefined} onClick={() => onView(item.id)}>
+            {t(item.label)}
             {item.id === "news" && unread > 0 && <i className="tb-dot" aria-hidden="true" />}
           </button>
         ))}
@@ -46,10 +47,10 @@ export default function Topbar({ view, menuOpen, onView, onMenu, onOpenItem }: P
 
       <div className="tb-tools">
         <QuickSearch onOpenItem={onOpenItem} />
-        <button type="button" className="icon-btn" onClick={() => updateSettings({ ...settings, theme: dark ? "light" : "dark" })} aria-label={dark ? "Đổi sang nền sáng" : "Đổi sang nền tối"} title={dark ? "Đổi sang nền sáng" : "Đổi sang nền tối"}>
+        <button type="button" className="icon-btn" onClick={() => updateSettings({ ...settings, theme: dark ? "light" : "dark" })} aria-label={dark ? t("Đổi sang nền sáng") : t("Đổi sang nền tối")} title={dark ? t("Đổi sang nền sáng") : t("Đổi sang nền tối")}>
           <Icon name={dark ? "sun" : "moon"} className="h-[18px] w-[18px]" />
         </button>
-        <button type="button" className="icon-btn" onClick={onMenu} aria-label="Mục lục" aria-expanded={menuOpen} aria-controls="contents" title="Mục lục">
+        <button type="button" className="icon-btn" onClick={onMenu} aria-label={t("Mục lục")} aria-expanded={menuOpen} aria-controls="contents" title={t("Mục lục")}>
           <Icon name="menu" className="h-[18px] w-[18px]" />
         </button>
       </div>
@@ -115,9 +116,9 @@ function QuickSearch({ onOpenItem }: { onOpenItem: (id: string) => void }) {
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
         onKeyDown={onKeyDown}
-        placeholder="Tìm"
+        placeholder={t("Tìm")}
         role="combobox"
-        aria-label="Tìm trong bộ não"
+        aria-label={t("Tìm trong bộ não")}
         aria-expanded={showList}
         aria-controls="tb-results"
         aria-activedescendant={showList && results[active] ? "tb-r-" + active : undefined}
@@ -125,8 +126,8 @@ function QuickSearch({ onOpenItem }: { onOpenItem: (id: string) => void }) {
       />
       <kbd aria-hidden="true">/</kbd>
       {showList && (
-        <div className="tb-results" id="tb-results" role="listbox" aria-label="Kết quả" data-tauri-drag-region="false">
-          {results.length === 0 && <p>Không có mục nào tên như vậy.</p>}
+        <div className="tb-results" id="tb-results" role="listbox" aria-label={t("Kết quả")} data-tauri-drag-region="false">
+          {results.length === 0 && <p>{t("Không có mục nào tên như vậy.")}</p>}
           {results.map((it, i) => (
             // Dùng mousedown để kịp chạy trước khi ô nhập mất focus và đóng danh sách.
             <button key={it.id} id={"tb-r-" + i} type="button" role="option" tabIndex={-1} aria-selected={i === active} onMouseEnter={() => setActive(i)} onMouseDown={(e) => { e.preventDefault(); pick(it.id); }}>

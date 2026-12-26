@@ -282,3 +282,9 @@
     grid-column: 1 / -1;
   }
 }
+
+/* Ô chọn ngôn ngữ và nền: dùng lại hàng tab, chỉ rộng bằng các nút. */
+.set-pick {
+  width: fit-content;
+  max-width: 100%;
+}

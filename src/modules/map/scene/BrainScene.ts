@@ -5,6 +5,7 @@
 // Máy đặt giảm chuyển động thì cả hai đứng yên và cảnh chỉ vẽ lại khi có gì đó đổi.
 
 import * as THREE from "three";
+import { t } from "../../../core/i18n";
 import { CameraRig, INTRO_END } from "./camera";
 import { FigureBatch, type Figure } from "./figures";
 import { FRAME_H, FRAME_W, openGap, openRows, RING, type GraphGroup, type MapGraph } from "./graph";
@@ -54,11 +55,11 @@ let introPlayed = false;
 
 /** Dòng nhỏ dưới tên nhóm khi rê chuột. */
 function groupNote(group: GraphGroup, kind: "branch" | "news" | "ai"): string {
-  if (kind === "ai") return "Mô hình AI";
+  if (kind === "ai") return t("Mô hình AI");
   const count = group.leaves.length;
-  if (!count) return group.done ? `${group.done} việc đã xong đang ẩn` : "Chưa có việc nào đang hiện"; // cùng câu với bảng của nhóm
-  const [all, one] = kind === "news" ? ["bài chưa đọc", "bài"] : ["việc đang hiện", "việc"];
-  return `${count} ${all}` + (count > TIP_NAMES ? `, ${TIP_NAMES} ${one} đầu:` : "");
+  if (!count) return group.done ? t("{0} task đã xong đang ẩn", group.done) : t("Chưa có task nào đang hiện"); // cùng câu với bảng của nhóm
+  if (kind === "news") return count > TIP_NAMES ? t("{0} bài chưa đọc, {1} bài đầu:", count, TIP_NAMES) : t("{0} bài chưa đọc", count);
+  return count > TIP_NAMES ? t("{0} task đang hiện, {1} task đầu:", count, TIP_NAMES) : t("{0} task đang hiện", count);
 }
 
 export class BrainScene {

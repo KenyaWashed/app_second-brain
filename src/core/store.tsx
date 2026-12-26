@@ -7,6 +7,8 @@ import { deleteItems, loadItems, loadSettings, replaceAllItems, saveItems, saveS
 import { CONNECTIONS } from "./connections";
 import { WindowBar } from "./layout/WindowButtons";
 import { buildSeedItems } from "./seed";
+import { setLang, t } from "./i18n";
+import "./en";
 import type { Brain, Item, Settings } from "./types";
 
 interface StoreValue {
@@ -128,7 +130,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     } catch (err) {
       console.error("[store] không lưu được:", err);
       show(before);
-      notify("error", "Chưa lưu được nên thay đổi vừa rồi đã được bỏ. Lỗi: " + errorText(err));
+      notify("error", t("Chưa lưu được nên thay đổi vừa rồi đã được bỏ. Lỗi: {0}", errorText(err)));
       throw err;
     }
     if (!label) return;
@@ -158,7 +160,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     } catch (err) {
       console.error("[store] không đọc được dữ liệu:", err);
       // Đang dùng mà đọc lại hỏng thì giữ màn hình cũ và báo, không khoá app.
-      if (readyRef.current) notify("error", "Không đọc lại được dữ liệu. Lỗi: " + errorText(err));
+      if (readyRef.current) notify("error", t("Không đọc lại được dữ liệu. Lỗi: {0}", errorText(err)));
       else setLoadError(errorText(err));
     }
   }), [inTurn, show, showKeys, notify]);
@@ -228,12 +230,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const brain = useMemo(() => splitItems(items), [items]);
 
+  // Đặt ngay trong lúc vẽ, trước mọi trang con: chúng gọi t() khi vẽ và phải thấy ngôn ngữ mới.
+  setLang(settings?.lang);
+
   // Chưa đọc được item thì dừng ở đây. Cho vào app với danh sách trống là dễ ghi đè mất dữ liệu.
   if (!settings || !ready) {
     return (
       <div className="boot">
         <WindowBar />
-        <p>{loadError ? "Không mở được dữ liệu: " + loadError : "Đang mở bộ não…"}</p>
+        <p>{loadError ? t("Không mở được dữ liệu: {0}", loadError) : t("Đang mở bộ não…")}</p>
       </div>
     );
   }

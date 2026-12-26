@@ -4,11 +4,13 @@
 import { memo } from "react";
 import Icon from "../../core/ui/Icon";
 import { openExternal } from "../../core/backend";
+import { t } from "../../core/i18n";
 import type { Paper } from "../../core/types";
 import { arxivUrl, authorLine, shortDate, summaryOf, tagsOf, venueOf } from "./papers";
 
 interface Props {
   paper: Paper;
+  lang: string; // không đọc tới, chỉ để memo vẽ lại dòng khi đổi ngôn ngữ
   savedId: string | null; // id của bài đã lưu từ paper này, null là chưa lưu
   showWhy: boolean; // hiện dòng "vì sao hợp với bạn"
   onSave: (paper: Paper) => void;
@@ -27,7 +29,7 @@ function PaperRow({ paper, savedId, showWhy, onSave, onOpenItem }: Props) {
       <div className="nw-paper-main">
         <h3>
           {/* Bấm đúp "Hiện thêm" thì cú thứ hai rơi vào tên paper vừa hiện ra đúng chỗ đó, nên cú thứ hai không được mở link. */}
-          <button type="button" className="nw-name" title="Mở bản gốc trên arXiv" aria-label={`${paper.title}, mở bản gốc trên arXiv`} onClick={(e) => { if (e.detail < 2) open(arxivUrl(paper.id)); }}>
+          <button type="button" className="nw-name" title={t("Mở bản gốc trên arXiv")} aria-label={t("{0}, mở bản gốc trên arXiv", paper.title)} onClick={(e) => { if (e.detail < 2) open(arxivUrl(paper.id)); }}>
             {paper.title}
           </button>
         </h3>
@@ -38,31 +40,31 @@ function PaperRow({ paper, savedId, showWhy, onSave, onOpenItem }: Props) {
         </p>
         {sum.text && (
           <p className="nw-sum" lang={sum.vi ? "vi" : "en"}>
-            {!sum.vi && <span className="nw-lang" title="Tóm tắt tiếng Anh của nguồn, chưa có bản tiếng Việt">EN</span>}
+            {!sum.vi && <span className="nw-lang" title={t("Tóm tắt tiếng Anh của nguồn, chưa có bản tiếng Việt")}>EN</span>}
             {sum.text}
           </p>
         )}
-        {showWhy && paper.why && <p className="nw-why"><span>Hợp với bạn</span>{paper.why}</p>}
+        {showWhy && paper.why && <p className="nw-why"><span>{t("Hợp với bạn")}</span>{paper.why}</p>}
         {tags.length > 0 && (
           <ul className="nw-tags" aria-label="Tag">
-            {tags.slice(0, MAX_TAGS).map((t, i) => <li key={t + i} className={"tag" + (hasVenue && i === 0 ? " is-venue" : "")}>{t}</li>)}
+            {tags.slice(0, MAX_TAGS).map((tag, i) => <li key={tag + i} className={"tag" + (hasVenue && i === 0 ? " is-venue" : "")}>{tag}</li>)}
             {tags.length > MAX_TAGS && <li className="tag is-more">+{tags.length - MAX_TAGS}</li>}
           </ul>
         )}
       </div>
       <div className="nw-paper-side">
         {paper.upvotes > 0 && (
-          <p className="nw-votes" aria-label={`${paper.upvotes} upvote trên Hugging Face`}>
+          <p className="nw-votes" aria-label={t("{0} upvote trên Hugging Face", paper.upvotes)}>
             <Icon name="arrowUp" /><b>{paper.upvotes}</b><span>upvote</span>
           </p>
         )}
         {/* Hai nút đứng cùng một chỗ: cú thứ hai của một lần bấm đúp vào "Lưu để đọc" không được mở luôn ngăn đọc. */}
         {savedId ? (
-          <button type="button" className="ghost" aria-label={"Đã lưu, mở bài: " + paper.title} onClick={(e) => { if (e.detail < 2) onOpenItem(savedId); }}><Icon name="check" />Đã lưu</button>
+          <button type="button" className="ghost" aria-label={t("Đã lưu, mở bài: {0}", paper.title)} onClick={(e) => { if (e.detail < 2) onOpenItem(savedId); }}><Icon name="check" />{t("Đã lưu")}</button>
         ) : (
-          <button type="button" aria-label={"Lưu để đọc: " + paper.title} onClick={() => onSave(paper)}><Icon name="plus" />Lưu để đọc</button>
+          <button type="button" aria-label={t("Lưu để đọc: {0}", paper.title)} onClick={() => onSave(paper)}><Icon name="plus" />{t("Lưu để đọc")}</button>
         )}
-        {paper.github && <button type="button" className="ghost" aria-label={"Mở code của paper: " + paper.title} onClick={() => open(paper.github)}><Icon name="external" />Code</button>}
+        {paper.github && <button type="button" className="ghost" aria-label={t("Mở code của paper: {0}", paper.title)} onClick={() => open(paper.github)}><Icon name="external" />Code</button>}
       </div>
     </article>
   );

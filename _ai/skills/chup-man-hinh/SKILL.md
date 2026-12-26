@@ -46,6 +46,8 @@ localStorage.setItem("kw-items-v1", "[]");
 
 Bảng tin paper của trang News đọc khoá `kw-papers-v1`, dạng `{ papers: [...], at: mốc thời gian }`. Bản trình duyệt không lấy paper từ mạng, nên muốn chụp trang News có paper thì đặt sẵn khoá này. Mỗi paper theo kiểu `Paper` trong `src/core/types.ts`.
 
+Chụp bản tiếng Anh thì thêm vào file `SEED`: `localStorage.setItem("kw-settings-v1", JSON.stringify({ lang: "en", welcomed: true }));`
+
 Không lấy dữ liệu thật trong `data/` ra để chụp.
 
 ## Giữ máy nhẹ

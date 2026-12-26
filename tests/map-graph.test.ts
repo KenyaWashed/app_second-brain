@@ -85,8 +85,8 @@ describe("bố cục bản đồ", () => {
     const brain = brainOf({ branches: [branch("b")], groups: [group("g", "b"), group("h", "b")], nodes, news: [news("n")] });
     const [frame, newsFrame] = buildGraph(brain, MAP_LAYERS, AI).frames;
     expect(leafIds(frame)).toEqual(["todo", "lẻ"]);
-    // Nhóm xong hết vẫn đứng đó để thêm việc mới vào được.
-    expect(frame.groups.map((g) => [g.id, g.done])).toEqual([["g", 2], ["h", 1], ["@loose:b", 1]]);
+    // Project xong hết ("h") đã được lưu trữ: rời bản đồ, task của nó không tính là đang ẩn ở đâu cả.
+    expect(frame.groups.map((g) => [g.id, g.done])).toEqual([["g", 2], ["@loose:b", 1]]);
     expect(frame.percent).toBe(60); // 3 trên 5 việc đã xong, việc ẩn vẫn tính
     expect(leafIds(newsFrame)).toEqual(["n"]);
   });
@@ -97,8 +97,20 @@ describe("bố cục bản đồ", () => {
   });
 
   it("lớp đã xong đang bật thì không có gì bị tính là ẩn", () => {
-    const brain = brainOf({ branches: [branch("b")], groups: [group("g", "b")], nodes: [node("xong", "b", "g", { status: 2 }), node("lẻ xong", "b", null, { status: 2 })] });
-    expect(buildGraph(brain, ALL, AI).frames[0].groups.map((g) => [g.leaves.length, g.done])).toEqual([[1, 0], [1, 0]]);
+    const brain = brainOf({ branches: [branch("b")], groups: [group("g", "b")], nodes: [node("xong", "b", "g", { status: 2 }), node("mở", "b", "g"), node("lẻ xong", "b", null, { status: 2 })] });
+    expect(buildGraph(brain, ALL, AI).frames[0].groups.map((g) => [g.leaves.length, g.done])).toEqual([[2, 0], [1, 0]]);
+  });
+
+  it("project đã xong hết rời bản đồ, kể cả khi lớp đã xong đang bật", () => {
+    const nodes = [node("a", "b", "xong", { status: 2 }), node("b", "b", "xong", { status: 2 }), node("c", "b", "dở", { status: 2 }), node("d", "b", "dở"), node("lẻ", "b", null)];
+    const brain = brainOf({ branches: [branch("b")], groups: [group("xong", "b"), group("dở", "b"), group("trống", "b")], nodes });
+    for (const layers of [ALL, MAP_LAYERS]) {
+      const [frame] = buildGraph(brain, layers, AI).frames;
+      expect(frame.groups.map((g) => g.id)).toEqual(["dở", "trống", "@loose:b"]); // project chưa có task nào thì chưa đóng
+      expect(leafIds(frame)).not.toContain("a");
+      expect(frame.groups.at(-1)!.done).toBe(0); // task của project đã đóng không rơi vào nhóm giả
+      expect(frame.percent).toBe(60); // phần trăm của nhánh vẫn tính chúng
+    }
   });
 
   it("News chỉ có chủ đề còn bài chưa đọc", () => {

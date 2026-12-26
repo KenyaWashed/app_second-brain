@@ -7,6 +7,7 @@ import { isTauri } from "../../core/backend";
 import { useStore } from "../../core/store";
 import { digestMore, getFeed, isDue, loadFeed, refreshFeed, type FeedContext } from "./feed";
 import { paperPrefs } from "./papers";
+import "./en";
 
 const START_DELAY = 8000; // để app mở xong và bản đồ chạy đoạn mở đầu đã, rồi mới gọi mạng
 const CHECK_EVERY = 60 * 1000;

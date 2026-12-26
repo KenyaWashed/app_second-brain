@@ -8,6 +8,7 @@ import { BranchMark, StatusMark } from "../../core/ui/Marks";
 import { openExternal } from "../../core/backend";
 import { dueNotice } from "../../core/dates";
 import { leafKind, safeUrl } from "../../core/helpers";
+import { t } from "../../core/i18n";
 import { useStore } from "../../core/store";
 import { STATUS_LABEL, type BrainNode, type LeafKind, type NewsItem, type NodeStatus } from "../../core/types";
 import { useToday } from "../../core/useToday";
@@ -23,7 +24,7 @@ interface Props {
   onOpenItem: (id: string) => void;
 }
 
-const COUNTED: [LeafKind, string][] = [["doing", "đang làm"], ["todo", "chưa làm"], ["idea", "ý tưởng"]];
+const COUNTED: [LeafKind, string][] = [["doing", "{0} đang làm"], ["todo", "{0} chưa làm"], ["idea", "{0} ý tưởng"]];
 
 export default function GroupPanel({ ref, frame, group, picked, onPick, onClose, onOpenItem }: Props) {
   const { brain } = useStore();
@@ -33,17 +34,17 @@ export default function GroupPanel({ ref, frame, group, picked, onPick, onClose,
   const real = brain.groups.find((g) => g.id === group.itemId);
 
   // Việc đã xong không lên bản đồ nên không có dòng ở đây, chỉ có số đếm để người dùng biết chúng còn đó.
-  const counts = COUNTED.map(([kind, label]) => [leaves.filter((l) => l.kind === kind).length, label] as const).filter(([n]) => n > 0).map(([n, label]) => `${n} ${label}`);
-  if (group.done) counts.push(`${group.done} đã xong đang ẩn`);
-  const sum = frame.kind === "news" ? `${leaves.length} bài chưa đọc` : counts.join(", ");
+  const counts = COUNTED.map(([kind, label]) => [leaves.filter((l) => l.kind === kind).length, label] as const).filter(([n]) => n > 0).map(([n, label]) => t(label, n));
+  if (group.done) counts.push(t("{0} đã xong đang ẩn", group.done));
+  const sum = frame.kind === "news" ? t("{0} bài chưa đọc", leaves.length) : counts.join(", ");
 
   return (
     <aside className="map-side" ref={ref} aria-labelledby="map-side-title">
       <header className="map-side-head">
-        <button type="button" className="map-side-back" onClick={onClose} title={`Về ${frame.name}`}><BranchMark shape={frame.shape} size={13} />{frame.name}</button>
-        <button type="button" className="icon-btn" onClick={onClose} aria-label="Đóng nhóm" title="Đóng nhóm"><Icon name="x" className="h-[18px] w-[18px]" /></button>
+        <button type="button" className="map-side-back" onClick={onClose} title={t("Về {0}", frame.name)}><BranchMark shape={frame.shape} size={13} />{frame.name}</button>
+        <button type="button" className="icon-btn" onClick={onClose} aria-label={t("Đóng project")} title={t("Đóng project")}><Icon name="x" className="h-[18px] w-[18px]" /></button>
         <h2 id="map-side-title">{group.name}</h2>
-        <p>{[sum || "Chưa có việc nào đang hiện", real?.deploy].filter(Boolean).join(", ")}</p>
+        <p>{[sum || t("Chưa có task nào đang hiện"), real?.deploy && t(real.deploy)].filter(Boolean).join(", ")}</p>
         <Link key={group.id} url={real?.url} />
       </header>
       {leaves.length > 0 && (
@@ -100,19 +101,19 @@ function Detail({ id, onOpenItem }: { id: string; onOpenItem: (id: string) => vo
     if (node.status === status) return;
     // Xong thì dòng này biến mất ngay dưới tay người dùng, nên thông báo phải nói nó đi đâu.
     // Ý đó đứng trước tên việc, vì thông báo cắt chữ ở dòng thứ hai và tên việc có thể dài.
-    save({ ...node, status }, status === 2 ? `Đã xong, rời bản đồ: "${node.text}"` : `Đã đổi "${node.text}" sang ${STATUS_LABEL[status]}`);
+    save({ ...node, status }, status === 2 ? t("Đã xong, rời bản đồ: \"{0}\"", node.text) : t("Đã đổi \"{0}\" sang {1}", node.text, t(STATUS_LABEL[status])));
   };
 
   return (
     <div className="map-side-more">
       {item.summary && <p>{item.summary}</p>}
-      {!!item.tags?.length && <div className="map-side-tags">{item.tags.map((t) => <span key={t} className="tag">{t}</span>)}</div>}
+      {!!item.tags?.length && <div className="map-side-tags">{item.tags.map((tag) => <span key={tag} className="tag">{tag}</span>)}</div>}
       <Link url={item.url} />
       {item.kind === "node" && (
-        <div className="map-side-status" role="group" aria-label="Trạng thái">
+        <div className="map-side-status" role="group" aria-label={t("Trạng thái")}>
           {STATUS_LABEL.map((label, i) => (
             <button key={label} type="button" aria-pressed={item.status === i} onClick={() => setStatus(item, i as NodeStatus)}>
-              <StatusMark kind={leafKind({ type: item.type, status: i as NodeStatus })} />{label}
+              <StatusMark kind={leafKind({ type: item.type, status: i as NodeStatus })} />{t(label)}
             </button>
           ))}
         </div>
@@ -123,8 +124,8 @@ function Detail({ id, onOpenItem }: { id: string; onOpenItem: (id: string) => vo
         </div>
       )}
       <div className="map-side-acts">
-        {item.kind === "news" && <button type="button" onClick={() => save({ ...item, read: true }, `Đã đọc "${item.title}"`)}><Icon name="check" />Đánh dấu đã đọc</button>}
-        <button type="button" className="ghost" onClick={() => onOpenItem(id)}>Mở đầy đủ<Icon name="arrowRight" /></button>
+        {item.kind === "news" && <button type="button" onClick={() => save({ ...item, read: true }, t("Đã đọc \"{0}\"", item.title))}><Icon name="check" />{t("Đánh dấu đã đọc")}</button>}
+        <button type="button" className="ghost" onClick={() => onOpenItem(id)}>{t("Mở đầy đủ")}<Icon name="arrowRight" /></button>
       </div>
     </div>
   );
@@ -138,9 +139,9 @@ function Link({ url }: { url: string | undefined }) {
   return (
     <>
       <button type="button" className="map-side-link" title={link} onClick={() => { setFailed(false); openExternal(link).catch((err) => { console.warn("[map] không mở được link:", err); setFailed(true); }); }}>
-        <Icon name="external" /><span><span className="sr-only">Mở link </span>{link.replace(/^https?:\/\/(www\.)?/i, "")}</span>
+        <Icon name="external" /><span><span className="sr-only">{t("Mở link")} </span>{link.replace(/^https?:\/\/(www\.)?/i, "")}</span>
       </button>
-      {failed && <p className="note" role="alert">Không mở được link này.</p>}
+      {failed && <p className="note" role="alert">{t("Không mở được link này.")}</p>}
     </>
   );
 }

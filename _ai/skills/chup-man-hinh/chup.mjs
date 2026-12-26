@@ -25,7 +25,8 @@ const [width, height] = size.split("x").map(Number);
 const CHROME = process.env.CHROME ?? "C:/Program Files/Google/Chrome/Application/chrome.exe";
 
 // Chữ trên top bar của từng trang, khớp với NAV trong src/core/nav.ts.
-const PAGE_LABEL = { map: "Bản đồ", tree: "Cây", proj: "Dự án", due: "Tiến độ", news: "News", edit: "Sửa", ai: "AI" };
+// Tìm nút trang theo thứ tự trên top bar (cùng thứ tự với NAV trong src/core/nav.ts), vì chữ trên nút đổi theo ngôn ngữ.
+const PAGE_ORDER = ["map", "tree", "proj", "due", "news", "edit", "ai"];
 const FILE_TYPE = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".webmanifest": "application/json" };
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -152,8 +153,8 @@ try {
   const steps = process.env.STEPS ? JSON.parse(readFileSync(process.env.STEPS, "utf8")) : pages.split(",").map((view) => ({ name: view, view }));
   for (const step of steps) {
     if (step.view) {
-      const label = PAGE_LABEL[step.view];
-      const found = label && await run(`(() => { const b = [...document.querySelectorAll(".tb-nav button")].find((b) => b.textContent.trim() === ${JSON.stringify(label)}); b?.click(); return !!b; })()`);
+      const at = PAGE_ORDER.indexOf(step.view);
+      const found = at >= 0 && await run(`(() => { const b = document.querySelectorAll(".tb-nav button")[${at}]; b?.click(); return !!b; })()`);
       if (!found) fail("không tìm thấy trang", step.view);
       await sleep(step.view === "map" ? 2500 : 500);
     }

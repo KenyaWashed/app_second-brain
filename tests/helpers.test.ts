@@ -4,7 +4,7 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { openExternal } from "../src/core/backend";
-import { branchPercent, branchProgress, branchShape, findOrCreateGroup, itemPath, itemShape, itemTitle, itemsFromRoute, leafKind, safeUrl } from "../src/core/helpers";
+import { archivedGroupIds, branchPercent, branchProgress, branchShape, findOrCreateGroup, itemPath, itemShape, itemTitle, itemsFromRoute, leafKind, safeUrl } from "../src/core/helpers";
 import { AI_SHAPE, BRANCH_SHAPES, CORE_SHAPE, NEWS_SHAPE } from "../src/core/types";
 import type { Brain, Branch, BrainNode, Group, NewsItem, NodeStatus, RouteResult } from "../src/core/types";
 
@@ -227,5 +227,26 @@ describe("itemsFromRoute", () => {
 
   it("bài đọc thiếu chủ đề và nguồn thì có giá trị thay thế", () => {
     expect(itemsFromRoute({ ...route, target: "news" }, brain)[0]).toMatchObject({ topic: "Khác", source: "tự thêm" });
+  });
+});
+
+describe("archivedGroupIds", () => {
+  const b = branch("a");
+  const groups = [group("g1", "a", "Xong hết"), group("g2", "a", "Còn dở"), group("g3", "a", "Trống")];
+
+  it("project có nút và mọi nút đã xong thì đóng", () => {
+    const nodes = [task("1", "a", 2, { groupId: "g1" }), task("2", "a", 2, { groupId: "g1" }), task("3", "a", 2, { groupId: "g2" }), task("4", "a", 1, { groupId: "g2" })];
+    expect([...archivedGroupIds(brainOf({ branches: [b], groups, nodes }))]).toEqual(["g1"]);
+  });
+
+  it("project trống không đóng, ý tưởng chưa làm giữ project mở", () => {
+    const nodes = [task("1", "a", 2, { groupId: "g1" }), task("2", "a", 0, { groupId: "g1", type: "Ý tưởng" })];
+    expect(archivedGroupIds(brainOf({ branches: [b], groups, nodes })).size).toBe(0);
+  });
+
+  it("thêm một task chưa xong thì project mở lại", () => {
+    const done = [task("1", "a", 2, { groupId: "g1" })];
+    expect(archivedGroupIds(brainOf({ groups, nodes: done })).has("g1")).toBe(true);
+    expect(archivedGroupIds(brainOf({ groups, nodes: [...done, task("2", "a", 0, { groupId: "g1" })] })).has("g1")).toBe(false);
   });
 });

@@ -13,6 +13,7 @@ Paper trong bảng tin không phải item: không lên bản đồ, không đồ
 - `papers.ts`: phần tính, không gọi mạng. Gộp paper vừa lấy (`mergeFetched`, `markNoted`), dọn paper cũ (`prunePapers`), chọn ngày cần hỏi (`daysToAsk`), phân loại (`filtersOf`, `venueOf`), sắp xếp, câu gửi AI (`DIGEST_STYLE`, `digestPrompt`), cách đọc câu trả lời (`readDigest`) và `cut` (cắt chữ không để lại nửa ký tự).
 - `feed.ts`: kho của bảng tin, nằm ngoài React. `refreshFeed` hỏi từng nguồn rồi lưu, `digestFeed` nhờ AI tóm tắt khi người dùng bấm nút, `digestMore` tự tóm tắt tiếp một lượt, `stopFeed` dừng, `useFeed` cho trang đọc.
 - `PaperClock.tsx`: lịch tự cập nhật. `src/App.tsx` gắn nó một lần, nên lịch chạy ở mọi trang. Mỗi phút xem một lần: tới giờ thì lấy paper mới, chưa tới giờ thì gọi `digestMore`.
+- `en.ts`: bản tiếng Anh cho chữ của trang, kể cả chữ nằm trong hằng (`FILTERS`, `SORTS`, `MARKS`). `NewsView.tsx`, `PaperClock.tsx`, `feed.ts` và `papers.ts` đều nạp nó.
 - `news.css`: toàn bộ CSS của trang.
 
 ## Paper đi thế nào
@@ -58,6 +59,10 @@ Paper trong bảng tin không phải item: không lên bản đồ, không đồ
 - `mergeFetched` giữ nguyên object của paper không đổi. `PaperRow` dùng `memo` dựa vào điều đó, để lúc AI đang tóm tắt chỉ vài dòng phải vẽ lại.
 - Bản mở bằng trình duyệt không lấy paper được (phần đó ở Rust). Nó chỉ hiện những gì có trong khoá localStorage `kw-papers-v1`, dùng khi chụp ảnh thử.
 - App không tải ảnh thu nhỏ của paper: cửa sổ không được tải nội dung từ máy chủ ngoài (xem `csp` trong `tauri.conf.json`).
+- Chữ trong hằng (`FILTERS`, `SORTS`) giữ tiếng Việt, trang gọi `t()` lúc hiện. Thêm hằng có chữ thì thêm bản tiếng Anh vào `en.ts`, vì `tests/i18n.test.ts` không thấy chúng.
+- Bước đang chạy, câu lỗi và ghi chú của `feed.ts` được viết bằng ngôn ngữ lúc chúng xảy ra. Đổi ngôn ngữ thì các câu đang hiện giữ nguyên tới lần cập nhật hoặc lượt tóm tắt sau.
+- `digestUnsaved` trong `feed.ts` nhớ ghi chú hiện tại có phải câu "chưa lưu được" không. Đừng dò lại bằng chữ của câu, vì chữ đổi theo ngôn ngữ.
+- `PaperRow` nhận `lang` chỉ để `memo` vẽ lại dòng khi đổi ngôn ngữ.
 - Phần đang xem, mục lọc và cách sắp xếp nằm ngoài component (`kept` trong `NewsView.tsx`), nên sang trang khác rồi quay lại vẫn còn.
 - Dán link vào ô thêm bài thì `buildNews` đoán chủ đề từ đường link. Trong app thật, Rust đọc thêm tiêu đề và mô tả của trang.
 - Bài đã đọc rời khỏi bản đồ và cây, nhưng vẫn còn ở phần "Đã đọc". Trang này không có nút xoá bài, xoá ở trang Sửa.

@@ -9,9 +9,11 @@ import DueField from "../../core/ui/Due";
 import Month from "../../core/ui/Month";
 import { byDue, dayDistance, dayText, dueNotice, dueOf, groupByDue, isLate, longDay, monthOf, type DueGroup } from "../../core/dates";
 import { itemPath, leafKind, percentDone } from "../../core/helpers";
+import { t } from "../../core/i18n";
 import { newId, useStore } from "../../core/store";
 import type { BrainNode, LeafKind } from "../../core/types";
 import { useToday } from "../../core/useToday";
+import "./en";
 import "./progress.css";
 
 interface Props {
@@ -20,6 +22,7 @@ interface Props {
 }
 
 // Mục dài thì chỉ hiện vài dòng đầu: việc chưa có deadline có thể tới hàng trăm, che mất phần cần theo dõi.
+// Tên mục và chữ trạng thái giữ tiếng Việt ở đây, tới lúc hiện mới qua t(), vì ngôn ngữ đổi được khi app đang chạy.
 const GROUPS: { key: DueGroup; title: string; limit?: number }[] = [
   { key: "late", title: "Quá hạn" },
   { key: "today", title: "Hôm nay" },
@@ -73,7 +76,7 @@ export default function ProgressView({ branchId, onOpenItem }: Props) {
     const row = e.currentTarget.closest("li");
     const near = row?.nextElementSibling ?? row?.previousElementSibling;
     if (e.detail === 0) focusNext.current = picked ? node.id : (near instanceof HTMLElement && near.dataset.task) || "";
-    save({ ...node, status: 2 }, `Đã xong "${node.text}"`);
+    save({ ...node, status: 2 }, t("Đã xong {0}", `"${node.text}"`));
   };
 
   // Nút "Tất cả việc" biến mất ngay khi bấm. Bấm bằng bàn phím (detail = 0) thì đưa con trỏ về đầu cột việc.
@@ -95,7 +98,7 @@ export default function ProgressView({ branchId, onOpenItem }: Props) {
     if (!name || !picked || !into) return;
     setText("");
     // Lưu hỏng thì trả chữ lại ô nhập, trừ khi đang gõ việc khác.
-    upsert([{ id: newId("n"), kind: "node", branchId: into.id, groupId: null, text: name, type: "Việc", status: 0, due: picked }], `Đã thêm "${name}" vào ${into.name}, deadline ${dayText(picked, today)}`)
+    upsert([{ id: newId("n"), kind: "node", branchId: into.id, groupId: null, text: name, type: "Việc", status: 0, due: picked }], t("Đã thêm {0} vào {1}, deadline {2}", `"${name}"`, into.name, dayText(picked, today)))
       .catch(() => setText((now) => now || name));
   };
 
@@ -103,7 +106,7 @@ export default function ProgressView({ branchId, onOpenItem }: Props) {
     const list = days.get(day);
     if (!list) return "";
     const late = list.filter((n) => isLate(n, today)).length;
-    return `${list.length} việc` + (late ? `, ${late} quá hạn` : "");
+    return late ? t("{0} task, {1} quá hạn", list.length, late) : t("{0} task", list.length);
   };
 
   const row = (n: BrainNode) => {
@@ -111,8 +114,8 @@ export default function ProgressView({ branchId, onOpenItem }: Props) {
     return (
       <li key={n.id} className="pg-task" data-task={n.id} data-kind={kind}>
         <StatusMark kind={kind} />
-        <button type="button" className="pg-name" onClick={() => onOpenItem(n.id)}>{n.text}<span className="sr-only">, {KIND_WORD[kind]}</span></button>
-        {n.status !== 2 && <button type="button" className="icon-btn" onClick={(e) => finish(e, n)} aria-label={`Đánh dấu xong "${n.text}"`} title="Đánh dấu xong"><Icon name="check" /></button>}
+        <button type="button" className="pg-name" onClick={() => onOpenItem(n.id)}>{n.text}<span className="sr-only">, {t(KIND_WORD[kind])}</span></button>
+        {n.status !== 2 && <button type="button" className="icon-btn" onClick={(e) => finish(e, n)} aria-label={t("Đánh dấu xong {0}", `"${n.text}"`)} title={t("Đánh dấu xong")}><Icon name="check" /></button>}
         <div className="pg-due">
           <DueField due={n.due} name={n.text} done={n.status === 2} onSave={(due, byKeyboard) => setDue(n, due, byKeyboard)} />
           <span className="tag">{itemPath(n, brain)}</span>
@@ -129,14 +132,14 @@ export default function ProgressView({ branchId, onOpenItem }: Props) {
     <section className="page pg">
       <div className="top">
         <div className="top-main">
-          <h1>Tiến độ</h1>
-          <p>Việc xếp theo deadline, gần nhất ở trên. Bấm một ngày trên lịch để xem hoặc thêm việc cho ngày đó.</p>
+          <h1>{t("Tiến độ")}</h1>
+          <p>{t("Task xếp theo deadline, gần nhất ở trên. Bấm một ngày trên lịch để xem hoặc thêm task cho ngày đó.")}</p>
         </div>
         <div className="figures">
           <b>{percent}%</b>
           <span>
-            {groups.late.length > 0 && <>{groups.late.length} việc quá hạn<br /></>}
-            {tasks.length ? `${done}/${tasks.length} việc đã xong` : "Chưa có việc nào"}
+            {groups.late.length > 0 && <>{t("{0} task quá hạn", groups.late.length)}<br /></>}
+            {tasks.length ? t("{0}/{1} task đã xong", done, tasks.length) : t("Chưa có task nào")}
           </span>
           <div className="pct-bar" style={{ ["--pct" as string]: percent + "%" }} aria-hidden="true" />
         </div>
@@ -155,32 +158,32 @@ export default function ProgressView({ branchId, onOpenItem }: Props) {
                     <StatusMark kind={leafKind(n)} size={12} /><span>{n.text}</span>
                   </span>
                 ))}
-                {shown.length < list.length && <span className="pg-more">+{list.length - shown.length}<span> việc</span></span>}
+                {shown.length < list.length && <span className="pg-more">+{list.length - shown.length}<span> task</span></span>}
               </span>
             );
           }}
         </Month>
 
-        <div className="pg-list" ref={listRef} tabIndex={-1} role="region" aria-label={picked ? longDay(picked) : "Việc theo deadline"}>
+        <div className="pg-list" ref={listRef} tabIndex={-1} role="region" aria-label={picked ? longDay(picked) : t("Task theo deadline")}>
           {picked ? (
             <section>
-              <button type="button" className="ghost pg-back" onClick={showAll}><Icon name="arrowLeft" />Tất cả việc</button>
+              <button type="button" className="ghost pg-back" onClick={showAll}><Icon name="arrowLeft" />{t("Tất cả task")}</button>
               <h2>{longDay(picked)}<span>{dayDistance(picked, today)}</span></h2>
-              {ofDay.length > 0 ? <ul>{ofDay.map(row)}</ul> : <p className="pg-none">Không có việc nào tới hạn ngày này.</p>}
+              {ofDay.length > 0 ? <ul>{ofDay.map(row)}</ul> : <p className="pg-none">{t("Không có task nào tới hạn ngày này.")}</p>}
               {into ? (
                 <form className="pg-add" onSubmit={addTask}>
-                  <input className="field" value={text} onChange={(e) => setText(e.target.value)} placeholder="Thêm việc cho ngày này" aria-label={"Thêm việc có deadline " + longDay(picked)} autoComplete="off" />
-                  <select className="field" value={into.id} onChange={(e) => setTarget(e.target.value)} aria-label="Nhánh của việc mới">
+                  <input className="field" value={text} onChange={(e) => setText(e.target.value)} placeholder={t("Thêm task cho ngày này")} aria-label={t("Thêm task có deadline {0}", longDay(picked))} autoComplete="off" />
+                  <select className="field" value={into.id} onChange={(e) => setTarget(e.target.value)} aria-label={t("Nhánh của task mới")}>
                     {brain.branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
                   </select>
-                  <button type="submit" className="pri" disabled={!text.trim()}>Thêm</button>
+                  <button type="submit" className="pri" disabled={!text.trim()}>{t("Thêm")}</button>
                 </form>
-              ) : <p className="note">Chưa có nhánh nào. Mở trang Sửa để thêm nhánh đầu tiên, rồi mới thêm được việc.</p>}
+              ) : <p className="note">{t("Chưa có nhánh nào. Mở trang Sửa để thêm nhánh đầu tiên, rồi mới thêm được task.")}</p>}
             </section>
           ) : (
             <>
-              {empty && <p className="pg-none">Chưa có việc nào. Bấm một ngày trên lịch để thêm việc đầu tiên.</p>}
-              {!empty && noneDated && <p className="pg-none">Chưa việc nào có deadline. Bấm "Đặt deadline" ở một việc bên dưới để bắt đầu.</p>}
+              {empty && <p className="pg-none">{t("Chưa có task nào. Bấm một ngày trên lịch để thêm task đầu tiên.")}</p>}
+              {!empty && noneDated && <p className="pg-none">{t("Chưa task nào có deadline. Bấm {0} ở một task bên dưới để bắt đầu.", `"${t("Đặt deadline")}"`)}</p>}
               {GROUPS.map(({ key, title, limit }) => {
                 const list = groups[key];
                 if (!list.length) return null;
@@ -188,11 +191,11 @@ export default function ProgressView({ branchId, onOpenItem }: Props) {
                 const open = !cut || full.includes(key);
                 return (
                   <section key={key} aria-labelledby={"pg-" + key}>
-                    <h2 id={"pg-" + key}>{key === "late" && <Icon name="alert" />}{title}<span>{list.length}</span></h2>
+                    <h2 id={"pg-" + key}>{key === "late" && <Icon name="alert" />}{t(title)}<span>{list.length}</span></h2>
                     {(open || limit! > 0) && <ul>{(open ? list : list.slice(0, limit)).map(row)}</ul>}
                     {cut && (
                       <button type="button" className="ghost pg-all" aria-expanded={open} onClick={() => setFull(open ? full.filter((k) => k !== key) : [...full, key])}>
-                        {open ? "Thu gọn" : limit ? `Hiện thêm ${list.length - limit!} việc` : `Hiện ${list.length} việc`}
+                        {open ? t("Thu gọn") : limit ? t("Hiện thêm {0} task", list.length - limit!) : t("Hiện {0} task", list.length)}
                       </button>
                     )}
                   </section>

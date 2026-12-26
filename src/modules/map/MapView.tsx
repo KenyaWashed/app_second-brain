@@ -13,9 +13,11 @@ import { useGraph } from "./useGraph";
 import Icon from "../../core/ui/Icon";
 import { BranchMark, StatusMark } from "../../core/ui/Marks";
 import { readyProviders } from "../../core/connections";
+import { t } from "../../core/i18n";
 import { useStore } from "../../core/store";
 import { NEWS_SHAPE } from "../../core/types";
 import "./map.css";
+import "./en";
 
 interface Props {
   selectedBranch: string;
@@ -113,7 +115,7 @@ export default function MapView({ selectedBranch, onSelectBranch, onOpenItem, on
       });
     } catch (err) {
       console.error("[map] không tạo được WebGL:", err);
-      setWebglError("Máy này không vẽ được 3D (WebGL). Bạn vẫn ghi thêm được ở ô bên dưới, và xem mọi việc ở trang Cây.");
+      setWebglError(t("Máy này không vẽ được 3D (WebGL). Bạn vẫn ghi thêm được ở ô bên dưới, và xem mọi task ở trang Cây."));
       return;
     }
     sceneRef.current = scene;
@@ -186,10 +188,10 @@ export default function MapView({ selectedBranch, onSelectBranch, onOpenItem, on
   });
 
   const stops: Stop[] = [
-    { id: null, name: "Toàn cảnh", label: "Toàn cảnh", percent: null },
+    { id: null, name: t("Toàn cảnh"), label: t("Toàn cảnh"), percent: null },
     ...graph.frames.map((f): Stop => {
       const count = f.kind === "ai" ? readyProviders(settings, hasKey).length : f.groups.reduce((n, g) => n + g.leaves.length, 0);
-      const detail = f.kind === "branch" ? `xong ${f.percent}%` : f.kind === "news" ? `${count} bài chưa đọc` : `${count} mô hình`;
+      const detail = f.kind === "branch" ? t("xong {0}%", f.percent ?? 0) : f.kind === "news" ? t("{0} bài chưa đọc", count) : t("{0} mô hình", count);
       return { id: f.id, name: f.name, label: `${f.name}, ${detail}`, percent: f.percent };
     }),
   ];
@@ -211,19 +213,19 @@ export default function MapView({ selectedBranch, onSelectBranch, onOpenItem, on
 
   return (
     <section className="map-page always-dark" ref={pageRef}>
-      <h1 className="sr-only">Bản đồ</h1>
-      <div className="map-scene" ref={hostRef} role="img" aria-label={`Bản đồ 3D của bộ não, ${brain.branches.length} nhánh. Dùng các nút ở cuối trang hoặc phím mũi tên trái, phải để đi tới từng nhánh.`} />
+      <h1 className="sr-only">{t("Bản đồ")}</h1>
+      <div className="map-scene" ref={hostRef} role="img" aria-label={t("Bản đồ 3D của bộ não, {0} nhánh. Dùng các nút ở cuối trang hoặc phím mũi tên trái, phải để đi tới từng nhánh.", brain.branches.length)} />
       <div className="map-shade" aria-hidden="true" />
 
       {webglError && <p className="map-error" role="alert"><Icon name="alert" className="h-5 w-5 shrink-0" />{webglError}</p>}
 
       <div className={"map-hud" + (cardFirst ? " is-card-first" : "")} onFocus={onFocusIn} onBlur={() => { standing.current = null; }}>
         {!webglError && (
-          <div className="map-legend" ref={legendRef} role="group" aria-label="Loại đang hiện trên bản đồ">
+          <div className="map-legend" ref={legendRef} role="group" aria-label={t("Loại đang hiện trên bản đồ")}>
             {LAYERS.map(([key, label]) => (
-              <button key={key} type="button" aria-pressed={layers[key]} aria-label={label} title={layers[key] ? `Ẩn: ${label}` : `Hiện: ${label}`} onClick={() => setLayers((l) => ({ ...l, [key]: !l[key] }))}>
+              <button key={key} type="button" aria-pressed={layers[key]} aria-label={t(label)} title={layers[key] ? t("Ẩn: {0}", t(label)) : t("Hiện: {0}", t(label))} onClick={() => setLayers((l) => ({ ...l, [key]: !l[key] }))}>
                 <i>{key === "news" ? <BranchMark shape={NEWS_SHAPE} size={15} /> : <StatusMark kind={key} size={15} />}</i>
-                <span>{label}</span>
+                <span>{t(label)}</span>
               </button>
             ))}
           </div>
@@ -234,22 +236,22 @@ export default function MapView({ selectedBranch, onSelectBranch, onOpenItem, on
         {/* Thanh ghi chú dính mép phải. Tay nắm đứng cùng bên, bấm để kéo ra hay đẩy vào. */}
         {!openGroup && !webglError && (
           <>
-            <button type="button" className={"map-notes-tab" + (notes.open ? " is-open" : "")} aria-expanded={notes.open} aria-controls="map-notes" onClick={() => toggleNotes(!notes.open)} title={notes.open ? "Đóng thanh ghi chú" : "Mở thanh ghi chú"}>
-              <Icon name={notes.open ? "arrowRight" : "arrowLeft"} className="h-4 w-4" /><span>Ghi chú</span>
+            <button type="button" className={"map-notes-tab" + (notes.open ? " is-open" : "")} aria-expanded={notes.open} aria-controls="map-notes" onClick={() => toggleNotes(!notes.open)} title={notes.open ? t("Đóng thanh ghi chú") : t("Mở thanh ghi chú")}>
+              <Icon name={notes.open ? "arrowRight" : "arrowLeft"} className="h-4 w-4" /><span>{t("Ghi chú")}</span>
             </button>
             <UsageBox />
             {notes.open && <NotesPanel ref={notesRef} text={notes.text} onText={(text) => setNotes((n) => ({ ...n, text }))} fallbackBranchId={selectedBranch} />}
           </>
         )}
         <div className="map-dock" ref={dockRef}>
-          {brain.branches.length === 0 && <p className="map-empty">Chưa có nhánh nào. Vào trang Sửa để tạo nhánh đầu tiên.</p>}
+          {brain.branches.length === 0 && <p className="map-empty">{t("Chưa có nhánh nào. Vào trang Sửa để tạo nhánh đầu tiên.")}</p>}
           <div className="map-composer" ref={composerRef}>
             <Composer fallbackBranchId={selectedBranch} onOpenItem={onOpenItem} onUse={() => setCardFirst(true)} />
           </div>
           {!webglError && <Ruler stops={stops} current={focus} onGo={goTo} />}
         </div>
         {!!here?.groups.length && (
-          <nav className="map-groups" aria-label={`Các nhóm trong ${here.name}`}>
+          <nav className="map-groups" aria-label={t("Các project trong {0}", here.name)}>
             {here.groups.map((g) => <button key={g.id} type="button" data-group={g.id} onClick={() => openByKey(g.id)}>{g.name}</button>)}
           </nav>
         )}

@@ -1,6 +1,7 @@
 // Ô ghi chú cạnh bản đồ: phần tính toán. Mỗi dòng là một ý, AI (hoặc từ khoá) gợi ý chỗ xếp ý đó vào bộ não.
 // Không đụng React hay trình duyệt, nên có test: tests/map-notes.test.ts.
 
+import { t } from "../../core/i18n";
 import type { Brain, RouteResult } from "../../core/types";
 
 export const NOTES_KEY = "kw-map-notes-v1"; // khoá localStorage: chữ đang ghi và ô đang mở hay thu gọn
@@ -93,7 +94,7 @@ export function dropLine(text: string, line: string): string {
 
 /** Chỗ một gợi ý sẽ nằm, viết cho người đọc: "Research › E2D" hoặc "News › Paper". */
 export function placeOf(route: RouteResult, brain: Brain): string {
-  if (route.target === "news") return "News › " + (route.topic ?? "Khác");
-  const branch = brain.branches.find((b) => b.id === route.branchId)?.name ?? "Chưa rõ nhánh";
+  if (route.target === "news") return "News › " + t(route.topic ?? "Khác");
+  const branch = brain.branches.find((b) => b.id === route.branchId)?.name ?? t("Chưa rõ nhánh");
   return route.groupName ? `${branch} › ${route.groupName}` : branch;
 }

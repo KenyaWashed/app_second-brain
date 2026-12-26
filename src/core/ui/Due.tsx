@@ -3,6 +3,7 @@
 //   DueField - nút hiện deadline, bấm vào thì mở lịch nhỏ ngay bên dưới để đặt, đổi hoặc bỏ
 // Lịch mở ra trong dòng chứ không nổi lên trên, nên dùng được cả trong ngăn đọc và bảng cuộn mà không bị cắt.
 
+import { t } from "../i18n";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import Icon from "./Icon";
 import Month from "./Month";
@@ -64,22 +65,22 @@ export default function DueField({ due: raw, name, done, onSave }: Props) {
     if (e.key === "Escape") close();
   };
 
-  const quick: [string, string][] = [["Hôm nay", today], ["Ngày mai", addDays(today, 1)], ["Tuần sau", addDays(today, 7)]];
+  const quick: [string, string][] = [[t("Hôm nay"), today], [t("Ngày mai"), addDays(today, 1)], [t("Tuần sau"), addDays(today, 7)]];
 
   return (
     <>
       <button ref={buttonRef} type="button" className={"du-btn" + (late ? " is-late" : "") + (due ? "" : " is-none")} aria-expanded={open} onClick={() => (open ? close() : setMonth(monthOf(due ?? today)))}>
         <Icon name={late ? "alert" : "calendar"} />
-        {due ? <><b>{dayText(due, today)}</b>{!done && <span>{dueWord(due, today)}</span>}</> : "Đặt deadline"}
-        <span className="sr-only">{due ? `, đổi deadline của "${name}"` : ` cho "${name}"`}</span>
+        {due ? <><b>{dayText(due, today)}</b>{!done && <span>{dueWord(due, today)}</span>}</> : t("Đặt deadline")}
+        <span className="sr-only">{due ? t(", đổi deadline của \"{0}\"", name) : t(" cho \"{0}\"", name)}</span>
       </button>
       {month !== null && (
         // data-keys: ngăn đọc nhường phím cho phần này, xem Drawer trong reader/Reader.tsx.
-        <div ref={pickRef} className="du-pick" role="group" aria-label={`Chọn deadline cho "${name}"`} data-keys onKeyDown={onKeyDown}>
+        <div ref={pickRef} className="du-pick" role="group" aria-label={t("Chọn deadline cho \"{0}\"", name)} data-keys onKeyDown={onKeyDown}>
           <Month month={month} today={today} picked={due} onMonth={setMonth} onPick={save} focusDay />
           <div className="du-quick">
             {quick.map(([label, day]) => <button key={label} type="button" onClick={(e) => save(day, e.detail === 0)}>{label}</button>)}
-            {raw && <button type="button" className="ghost" onClick={(e) => save(undefined, e.detail === 0)}>Bỏ deadline</button>}
+            {raw && <button type="button" className="ghost" onClick={(e) => save(undefined, e.detail === 0)}>{t("Bỏ deadline")}</button>}
           </div>
         </div>
       )}

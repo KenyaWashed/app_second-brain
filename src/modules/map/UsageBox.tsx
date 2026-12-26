@@ -3,6 +3,7 @@
 
 import { useStore } from "../../core/store";
 import { CONNECTIONS } from "../../core/connections";
+import { t } from "../../core/i18n";
 import { inMillions, resetUsage, useUsage } from "../../core/usage";
 import { ask } from "../../core/ui/Confirm";
 
@@ -16,19 +17,19 @@ export default function UsageBox() {
   const guessed = rows.some(([, u]) => u.guessed > 0);
 
   const reset = async () => {
-    if (await ask({ title: "Đếm token lại từ đầu?", detail: "Số đã đếm trên máy này sẽ về 0.", ok: "Đếm lại" })) resetUsage();
+    if (await ask({ title: t("Đếm token lại từ đầu?"), detail: t("Số đã đếm trên máy này sẽ về 0."), ok: t("Đếm lại") })) resetUsage();
   };
 
   return (
-    <section className="map-tokens" aria-label="Token AI đã dùng trong app">
+    <section className="map-tokens" aria-label={t("Token AI đã dùng trong app")}>
       <header>
-        <h2>Token đã dùng</h2>
+        <h2>{t("Token đã dùng")}</h2>
         <b>{inMillions(total)}</b>
       </header>
-      {rows.length === 0 ? <p>Chưa hỏi AI lần nào.</p> : (
+      {rows.length === 0 ? <p>{t("Chưa hỏi AI lần nào.")}</p> : (
         <ul>
           {rows.map(([id, u]) => (
-            <li key={id} title={`${u.calls} câu hỏi` + (u.guessed ? ", có phần ước chừng vì AI này không báo số token" : "")}>
+            <li key={id} title={u.guessed ? t("{0} câu hỏi, có phần ước chừng vì AI này không báo số token", u.calls) : t("{0} câu hỏi", u.calls)}>
               <span>{names.get(id) ?? id}</span>
               <i>{u.guessed > 0 ? "~" : ""}{inMillions(u.tokens)}</i>
             </li>
@@ -37,8 +38,8 @@ export default function UsageBox() {
       )}
       {rows.length > 0 && (
         <footer>
-          <span>{guessed ? "~ là ước chừng" : "Số do AI báo"}</span>
-          <button type="button" onClick={() => void reset()}>Đếm lại</button>
+          <span>{guessed ? t("~ là ước chừng") : t("Số do AI báo")}</span>
+          <button type="button" onClick={() => void reset()}>{t("Đếm lại")}</button>
         </footer>
       )}
     </section>

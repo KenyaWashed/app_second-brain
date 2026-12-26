@@ -5,6 +5,7 @@ Thư mục `src/modules/welcome/`. Class CSS có tiền tố `wl-`. Hiện lần
 ## File
 
 - `WelcomeView.tsx`: hai bước. Bước tài khoản: đăng nhập, tạo tài khoản, hoặc dùng không cần tài khoản. Bước AI: bốn cách nối.
+- `en.ts`: bản tiếng Anh cho chữ của trang. `WelcomeView.tsx` nạp nó.
 - `welcome.css`: bố cục hai cột, chữ bên trái, bản đồ 3D bên phải. Hẹp hơn 1000px thì bỏ hình.
 
 ## Cần nhớ

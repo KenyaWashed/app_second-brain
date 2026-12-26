@@ -7,6 +7,7 @@ Thư mục `src/modules/reader/`. Class CSS có tiền tố `rd-`. Đây là hai
 - `Reader.tsx`: ngăn đọc một nhánh, nhóm, việc hoặc tin. File này cũng có khung `Drawer` và các dòng `TaskRow`, `NewsRow` mà mục lục dùng chung.
 - `Contents.tsx`: ngăn mục lục: danh sách trang khi cửa sổ hẹp, và cả bộ não dạng danh sách gập mở.
 - `reader.css`: CSS của cả hai ngăn.
+- `en.ts`: bản tiếng Anh cho chữ của hai ngăn. `Reader.tsx` và `Contents.tsx` nạp nó.
 
 ## Cần nhớ
 

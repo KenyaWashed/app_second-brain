@@ -2,6 +2,7 @@
 // Không đủ chỗ cho mọi tên thì chỉ còn tên đang đứng, với nút trước và nút sau.
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { t } from "../../core/i18n";
 import Icon from "../../core/ui/Icon";
 
 export interface Stop {
@@ -42,16 +43,16 @@ export default function Ruler({ stops, current, onGo }: Props) {
   const go = (step: number) => onGo(stops[(at + step + count) % count].id);
 
   return (
-    <nav className="map-ruler" ref={ref} aria-label="Các nhánh trên bản đồ">
+    <nav className="map-ruler" ref={ref} aria-label={t("Các nhánh trên bản đồ")}>
       <span className="sr-only" aria-live="polite">{stops[at].name}</span>
       {compact ? (
         <div className="map-stops is-compact">
-          <button type="button" onClick={() => go(-1)} aria-label={`Trước: ${stops[(at - 1 + count) % count].name}`}><Icon name="arrowLeft" className="h-4 w-4" /></button>
+          <button type="button" onClick={() => go(-1)} aria-label={t("Trước: {0}", stops[(at - 1 + count) % count].name)}><Icon name="arrowLeft" className="h-4 w-4" /></button>
           <button type="button" className="map-stop" aria-current="true" aria-label={stops[at].label} onClick={() => onGo(current)}>
             <span>{stops[at].name}</span>
             {stops[at].percent !== null && <em>{stops[at].percent}%</em>}
           </button>
-          <button type="button" onClick={() => go(1)} aria-label={`Sau: ${stops[(at + 1) % count].name}`}><Icon name="arrowRight" className="h-4 w-4" /></button>
+          <button type="button" onClick={() => go(1)} aria-label={t("Sau: {0}", stops[(at + 1) % count].name)}><Icon name="arrowRight" className="h-4 w-4" /></button>
         </div>
       ) : (
         <div className="map-stops" style={{ width: Math.min(room, count * MAX_STOP) }}>

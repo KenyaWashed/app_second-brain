@@ -2,6 +2,7 @@
 // Có 2 cách: đoán bằng từ khoá (miễn phí, chạy ngay) và nhờ AI (chính xác hơn, tốn token).
 // AI lỗi hoặc hết lượt thì luôn quay về đoán bằng từ khoá, nên app không bao giờ kẹt.
 
+import { t } from "./i18n";
 import { aiChat, readLink, type LinkInfo } from "./backend";
 import { providerOrder } from "./connections";
 import { dayKey, dueOf, longDay } from "./dates";
@@ -52,54 +53,54 @@ export function guessFromLink(url: string): RouteResult {
   try {
     u = new URL(url);
   } catch {
-    return { target: "news", topic: "Khác", title: url, type: "Việc", confidence: 40, why: "Không đọc được link này, tạm để vào News › Khác.", url, by: "từ khoá" };
+    return { target: "news", topic: "Khác", title: url, type: "Việc", confidence: 40, why: t("Không đọc được link này, tạm để vào News › Khác."), url, by: "từ khoá" };
   }
   const host = u.hostname.replace(/^www\./, "");
   const path = decodePath(u.pathname).toLowerCase();
   const hp = host + path;
   const parts = path.split("/").filter(Boolean);
   const slug = parts[parts.length - 1] || host;
-  const base = { url, source: host, type: "Việc" as const, by: "từ khoá", summary: `Link từ ${host}. Mới đoán từ đường link, chưa đọc nội dung trang.` };
+  const base = { url, source: host, type: "Việc" as const, by: "từ khoá", summary: t("Link từ {0}. Mới đoán từ đường link, chưa đọc nội dung trang.", host) };
 
   if (/arxiv\.org|openreview\.net|huggingface\.co\/papers|paperswithcode|aclanthology|semanticscholar/.test(hp)) {
     const arxivId = path.match(/\d{4}\.\d{4,5}/)?.[0];
-    return { ...base, target: "news", topic: "Paper", confidence: 92, title: "Paper: " + (arxivId ? "arXiv " + arxivId : niceSlug(slug)), why: `Link từ ${host} là paper, nên đặt vào News › Paper.` };
+    return { ...base, target: "news", topic: "Paper", confidence: 92, title: "Paper: " + (arxivId ? "arXiv " + arxivId : niceSlug(slug)), why: t("Link từ {0} là paper, nên đặt vào News › Paper.", host) };
   }
   if (/kaggle\.com/.test(host)) {
     const name = parts[0] === "competitions" ? parts[1] : slug;
-    return { ...base, target: "node", branchId: "comp", groupName: "Kaggle", confidence: 90, title: "Kaggle: " + niceSlug(name || slug), why: "Link Kaggle nên đặt vào Competitions › Kaggle." };
+    return { ...base, target: "node", branchId: "comp", groupName: "Kaggle", confidence: 90, title: "Kaggle: " + niceSlug(name || slug), why: t("Link Kaggle nên đặt vào Competitions › Kaggle.") };
   }
   if (/vnpt|aichallenge|hackathon|devpost|codalab|drivendata|aicrowd/.test(hp)) {
     const isVnpt = /vnpt/.test(hp);
-    return { ...base, target: "node", branchId: "comp", groupName: isVnpt ? "VNPT AI" : "Cuộc thi khác", confidence: isVnpt ? 88 : 72, title: niceSlug(slug), why: "Link giống trang cuộc thi, nên đặt vào Competitions." };
+    return { ...base, target: "node", branchId: "comp", groupName: isVnpt ? "VNPT AI" : "Cuộc thi khác", confidence: isVnpt ? 88 : 72, title: niceSlug(slug), why: t("Link giống trang cuộc thi, nên đặt vào Competitions.") };
   }
   const isMine = /kenyawashed|dktr/.test(hp) || /\.(workers|pages)\.dev$|vercel\.app$|netlify\.app$/.test(host);
   if (isMine) {
     const group = /trading|rsi|xau/.test(hp) ? "Trading" : /prompt/.test(hp) ? "Prompt" : /game|boom/.test(hp) ? "Games" : "Trang cá nhân";
     const live = !/github\.com/.test(host);
     return { ...base, target: "node", branchId: "personal", groupName: group, deploy: live ? "đã deploy" : "chưa deploy", confidence: 86,
-      title: (live ? "Trang: " : "Repo: ") + niceSlug(live ? host.split(".")[0] : slug), why: `Sản phẩm Kenyawashed nên đặt vào Personal › ${group}.` };
+      title: (live ? "Trang: " : "Repo: ") + niceSlug(live ? host.split(".")[0] : slug), why: t("Sản phẩm Kenyawashed nên đặt vào Personal › {0}.", group) };
   }
   if (/github\.com/.test(host)) {
     const repo = parts[1] || slug;
-    if (/e2d|ensemble|merg/.test(repo)) return { ...base, target: "node", branchId: "research", groupName: "E2D", confidence: 84, title: "Repo: " + niceSlug(repo), why: "Repo về ghép mô hình, nên đặt vào Research › E2D." };
-    if (/trading|rsi|quant/.test(repo)) return { ...base, target: "node", branchId: "research", groupName: "Trading RSI", confidence: 82, title: "Repo: " + niceSlug(repo), why: "Repo về trading, nên đặt vào Research › Trading RSI." };
-    return { ...base, target: "node", branchId: "learn", groupName: "Repo tham khảo", confidence: 66, title: "Repo: " + niceSlug(repo), why: "Repo của người khác, đoán là để học nên đặt vào Learn." };
+    if (/e2d|ensemble|merg/.test(repo)) return { ...base, target: "node", branchId: "research", groupName: "E2D", confidence: 84, title: "Repo: " + niceSlug(repo), why: t("Repo về ghép mô hình, nên đặt vào Research › E2D.") };
+    if (/trading|rsi|quant/.test(repo)) return { ...base, target: "node", branchId: "research", groupName: "Trading RSI", confidence: 82, title: "Repo: " + niceSlug(repo), why: t("Repo về trading, nên đặt vào Research › Trading RSI.") };
+    return { ...base, target: "node", branchId: "learn", groupName: "Repo tham khảo", confidence: 66, title: "Repo: " + niceSlug(repo), why: t("Repo của người khác, đoán là để học nên đặt vào Learn.") };
   }
   if (/coursera|udemy|edx\.org|deeplearning\.ai|fast\.ai|datacamp|udacity|course/.test(hp)) {
-    return { ...base, target: "node", branchId: "notice", groupName: "Khóa học", confidence: 85, title: "Khóa học: " + niceSlug(slug), why: "Link là khóa học, nên đặt vào Notices › Khóa học." };
+    return { ...base, target: "node", branchId: "notice", groupName: "Khóa học", confidence: 85, title: "Khóa học: " + niceSlug(slug), why: t("Link là khóa học, nên đặt vào Notices › Khóa học.") };
   }
   if (/meetup\.com|eventbrite|lu\.ma|facebook\.com\/events|ticketbox|(?<![a-z])events?(?![a-z])|conference|webinar|summit/.test(hp)) {
-    return { ...base, target: "node", branchId: "notice", groupName: "Sự kiện", confidence: 84, title: "Sự kiện: " + niceSlug(slug), why: "Link là trang sự kiện, nên đặt vào Notices › Sự kiện." };
+    return { ...base, target: "node", branchId: "notice", groupName: "Sự kiện", confidence: 84, title: "Sự kiện: " + niceSlug(slug), why: t("Link là trang sự kiện, nên đặt vào Notices › Sự kiện.") };
   }
   if (/docs\.|readthedocs|roadmap\.sh|developer\.mozilla|kubernetes\.io|docker\.com|fastapi|tutorial|youtube\.com|youtu\.be/.test(hp)) {
     const group = /docker|kubernetes|mlops|llmops/.test(hp) ? "LLMOps" : /system|design|cache|queue/.test(hp) ? "System design" : "Backend";
-    return { ...base, target: "node", branchId: "learn", groupName: group, confidence: 80, title: "Học: " + niceSlug(slug), why: `Link là tài liệu học, nên đặt vào Learn › ${group}.` };
+    return { ...base, target: "node", branchId: "learn", groupName: group, confidence: 80, title: "Học: " + niceSlug(slug), why: t("Link là tài liệu học, nên đặt vào Learn › {0}.", group) };
   }
   if (/vnexpress|genk|techcrunch|theverge|reuters|bloomberg|tuoitre|thanhnien|news|blog|medium\.com|substack/.test(hp)) {
-    return { ...base, target: "news", topic: "Tin tức", confidence: 84, title: "Tin: " + niceSlug(slug), why: `Link từ trang tin ${host}, nên đặt vào News › Tin tức.` };
+    return { ...base, target: "news", topic: "Tin tức", confidence: 84, title: "Tin: " + niceSlug(slug), why: t("Link từ trang tin {0}, nên đặt vào News › Tin tức.", host) };
   }
-  return { ...base, target: "news", topic: "Khác", confidence: 55, title: niceSlug(slug), why: `Chưa nhận ra trang ${host}, tạm đặt vào News › Khác.` };
+  return { ...base, target: "news", topic: "Khác", confidence: 55, title: niceSlug(slug), why: t("Chưa nhận ra trang {0}, tạm đặt vào News › Khác.", host) };
 }
 
 /** Đoán chỗ bằng từ khoá của từng nhánh và nhóm. Chọn từ khoá dài nhất khớp được. */
@@ -110,7 +111,7 @@ export function routeByKeywords(text: string, brain: Brain, fallbackBranchId: st
     const title = guess.title.slice(0, 90);
     if (guess.target === "news" || brain.branches.some((b) => b.id === guess.branchId)) return { ...guess, title };
     // Nhánh đoán được đã bị xoá: để vào nhánh đang mở, nếu không việc mới sẽ nằm ở chỗ không ai thấy.
-    return { ...guess, title, branchId: fallbackBranchId, groupName: null, confidence: 41, why: "Chưa có nhánh hợp với link này, tạm để vào nhánh đang mở. Bạn chọn lại nếu sai." };
+    return { ...guess, title, branchId: fallbackBranchId, groupName: null, confidence: 41, why: t("Chưa có nhánh hợp với link này, tạm để vào nhánh đang mở. Bạn chọn lại nếu sai.") };
   }
 
   // Chữ chép từ macOS hay iPhone tách dấu ra khỏi chữ cái, gộp lại thì mới so được với từ khoá.
@@ -118,7 +119,7 @@ export function routeByKeywords(text: string, brain: Brain, fallbackBranchId: st
   const lower = text.toLowerCase();
   const type = /^(ý tưởng|idea)/.test(lower) ? "Ý tưởng" : "Việc";
   if (/^(đọc|read)\b/.test(lower)) {
-    return { target: "news", topic: "Khác", title: text.slice(0, 90), type, confidence: 62, why: "Bạn muốn đọc sau nên đặt vào News.", by: "từ khoá" };
+    return { target: "news", topic: "Khác", title: text.slice(0, 90), type, confidence: 62, why: t("Bạn muốn đọc sau nên đặt vào News."), by: "từ khoá" };
   }
 
   let bestBranch = "";
@@ -132,7 +133,7 @@ export function routeByKeywords(text: string, brain: Brain, fallbackBranchId: st
     }
   }
   if (!bestBranch) {
-    return { target: "node", branchId: fallbackBranchId, groupName: null, title: text.slice(0, 90), type, confidence: 41, why: "Chưa chắc nhánh nào, tạm để vào nhánh đang mở. Bạn chọn lại nếu sai.", by: "từ khoá" };
+    return { target: "node", branchId: fallbackBranchId, groupName: null, title: text.slice(0, 90), type, confidence: 41, why: t("Chưa chắc nhánh nào, tạm để vào nhánh đang mở. Bạn chọn lại nếu sai."), by: "từ khoá" };
   }
 
   let bestGroup: string | null = null;
@@ -149,7 +150,7 @@ export function routeByKeywords(text: string, brain: Brain, fallbackBranchId: st
   return {
     target: "node", branchId: bestBranch, groupName: bestGroup, title: text.slice(0, 90), type,
     confidence: bestGroup ? 78 : 64,
-    why: `Thấy từ khoá khớp nhánh ${branchName}${bestGroup ? " › " + bestGroup : ""}.`,
+    why: t("Thấy từ khoá khớp nhánh {0}.", branchName + (bestGroup ? " › " + bestGroup : "")),
     by: "từ khoá",
   };
 }
@@ -220,20 +221,20 @@ type Stopped = () => boolean;
 /** Hỏi lần lượt từng model, model đầu tiên trả lời được thì dùng. Trả cả ghi chú nếu phải đổi model. */
 async function askFirstWorking(settings: Settings, hasKey: Record<string, boolean>, system: string, prompt: string, stopped?: Stopped): Promise<{ text: string; by: string; note: string }> {
   const order = providerOrder(settings, hasKey);
-  if (!order.length) throw new Error("chưa nối AI nào");
+  if (!order.length) throw new Error(t("chưa nối AI nào"));
   let lastError: unknown = null;
   for (const p of order) {
-    if (stopped?.()) throw new Error("đã thôi chờ");
+    if (stopped?.()) throw new Error(t("đã thôi chờ"));
     try {
       const reply = await aiChat({ provider: p.id, system, prompt, maxTokens: settings.maxTokens });
-      const note = p === order[0] ? "" : `${order[0].name} chưa trả lời được, đã chuyển sang ${p.name}. `;
+      const note = p === order[0] ? "" : t("{0} chưa trả lời được, đã chuyển sang {1}.", order[0].name, p.name) + " ";
       return { text: reply.text, by: p.name, note };
     } catch (err) {
       console.warn("[ai] model lỗi:", p.name, err);
       lastError = err;
     }
   }
-  throw lastError ?? new Error("Không model nào trả lời được.");
+  throw lastError ?? new Error(t("Không model nào trả lời được."));
 }
 
 /**
@@ -263,11 +264,11 @@ export async function routeWithAi(text: string, brain: Brain, settings: Settings
   try {
     answer = await askFirstWorking(settings, hasKey, ROUTE_STYLE, prompt, stopped);
   } catch (err) {
-    return { ...base, why: `Không gọi được AI (${errorText(err)}), đoán bằng từ khoá. ${base.why}` };
+    return { ...base, why: t("Không gọi được AI ({0}), đoán bằng từ khoá.", errorText(err)) + " " + base.why };
   }
 
   const v = extractJson(answer.text);
-  if (!v) return { ...base, why: `${answer.by} trả lời không đúng dạng, đoán bằng từ khoá. ${base.why}` };
+  if (!v) return { ...base, why: t("{0} trả lời không đúng dạng, đoán bằng từ khoá.", answer.by) + " " + base.why };
 
   const branchIds = brain.branches.map((b) => b.id);
   const pid = cleanString(v.pid, 40);
@@ -278,7 +279,7 @@ export async function routeWithAi(text: string, brain: Brain, settings: Settings
     title: cleanString(v.title, 90) || page?.title?.slice(0, 90) || base.title,
     type: (v.kind === "Ý tưởng" ? "Ý tưởng" : "Việc") as RouteResult["type"],
     confidence: Math.max(0, Math.min(100, Math.round(Number.isNaN(conf) ? 70 : conf))),
-    why: answer.note + (cleanString(v.why, 240) || `${answer.by} xếp mục này vào đây.`),
+    why: answer.note + (cleanString(v.why, 240) || t("{0} xếp mục này vào đây.", answer.by)),
     url, source: url ? base.source : undefined,
     summary: cleanString(v.sum, 400) || page?.description || base.summary,
     tags, by: answer.by,
@@ -347,5 +348,5 @@ export async function askAboutBrain(question: string, brain: Brain, settings: Se
 export function errorText(err: unknown): string {
   if (err instanceof Error) return err.message;
   if (typeof err === "string") return err;
-  return "lỗi không rõ";
+  return t("lỗi không rõ");
 }

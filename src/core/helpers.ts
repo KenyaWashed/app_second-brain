@@ -90,6 +90,21 @@ export function percentDone(done: number, total: number): number {
   return done === total ? 100 : Math.min(99, Math.round((done / total) * 100));
 }
 
+/**
+ * Id các project đã đóng: có ít nhất một nút và mọi nút đều đã xong. Tính ra từ dữ liệu, không lưu ở đâu,
+ * nên đổi một task về chưa xong hoặc thêm task mới là project tự mở lại.
+ */
+export function archivedGroupIds(brain: Brain): Set<string> {
+  const open = new Set<string>();
+  const used = new Set<string>();
+  for (const n of brain.nodes) {
+    if (!n.groupId) continue;
+    used.add(n.groupId);
+    if (n.status !== 2) open.add(n.groupId);
+  }
+  return new Set(brain.groups.filter((g) => used.has(g.id) && !open.has(g.id)).map((g) => g.id));
+}
+
 /** Chỉ giữ link http/https để tránh link lạ như javascript:. */
 export function safeUrl(url: string | undefined): string | null {
   return url && /^https?:\/\//i.test(url) ? url : null;

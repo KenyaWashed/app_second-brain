@@ -3,6 +3,7 @@
 // Khung rộng: Kenyawashed ở giữa, nhánh toả hai bên. Khung hẹp: một cột thụt vào dần, đọc từ trên xuống.
 
 import { branchShape, leafKind } from "../../core/helpers";
+import { t } from "../../core/i18n";
 import type { Brain, LeafKind, Shape } from "../../core/types";
 import { NEWS_SHAPE, TOPICS } from "../../core/types";
 
@@ -80,19 +81,19 @@ export function buildTree(brain: Brain): TreeNode[] {
   const roots = brain.branches.map((b): TreeNode => {
     const nodes = brain.nodes.filter((n) => n.branchId === b.id);
     const own = brain.groups.filter((g) => g.branchId === b.id);
-    const groups = own.map((g): TreeNode => ({ key: g.id, type: "group", label: g.name, itemId: g.id, note: g.deploy ?? undefined, kids: nodes.filter((n) => n.groupId === g.id).map(toLeaf) }));
+    const groups = own.map((g): TreeNode => ({ key: g.id, type: "group", label: g.name, itemId: g.id, note: g.deploy ? t(g.deploy) : undefined, kids: nodes.filter((n) => n.groupId === g.id).map(toLeaf) }));
     // Việc trỏ tới một nhóm đã xoá hay nhóm của nhánh khác thì nối thẳng vào nhánh, nếu không nó biến mất khỏi cây.
     const loose = nodes.filter((n) => !own.some((g) => g.id === n.groupId)).map(toLeaf);
     return { key: b.id, type: "branch", label: b.name, itemId: b.id, shape: branchShape(b), kids: [...groups, ...loose] };
   });
   const unread = brain.news.filter((n) => !n.read);
-  const topics = TOPICS.map((t): TreeNode => ({
-    key: "topic:" + t,
+  const topics = TOPICS.map((topic): TreeNode => ({
+    key: "topic:" + topic,
     type: "group",
-    label: t,
-    kids: unread.filter((n) => n.topic === t).map((n): TreeNode => ({ key: n.id, type: "leaf", label: n.title, itemId: n.id, kind: "todo", kids: [] })),
+    label: t(topic),
+    kids: unread.filter((n) => n.topic === topic).map((n): TreeNode => ({ key: n.id, type: "leaf", label: n.title, itemId: n.id, kind: "todo", kids: [] })),
   }));
-  roots.push({ key: "news", type: "branch", label: "News", shape: NEWS_SHAPE, note: String(unread.length), kids: topics.filter((t) => t.kids.length > 0) });
+  roots.push({ key: "news", type: "branch", label: "News", shape: NEWS_SHAPE, note: String(unread.length), kids: topics.filter((topic) => topic.kids.length > 0) });
   return roots;
 }
 

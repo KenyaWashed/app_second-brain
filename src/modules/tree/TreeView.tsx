@@ -6,9 +6,11 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 import Icon from "../../core/ui/Icon";
 import { BranchMark, StatusMark, StrandFigure } from "../../core/ui/Marks";
+import { getLang, t } from "../../core/i18n";
 import { useStore } from "../../core/store";
 import { CORE_SHAPE, type LeafKind } from "../../core/types";
 import { applyOffsets, buildTree, countLeaves, layout, linkPath, NOTE_GAP, offsetKey, parseOffsets, ROOT, ROW, ROW_NARROW, TOGGLE, type Measure, type Offsets, type Placed } from "./layout";
+import "./en";
 import "./tree.css";
 
 interface Props {
@@ -99,7 +101,8 @@ export default function TreeView({ onOpenItem }: Props) {
   }, []);
 
   const narrow = size.w < NARROW_BELOW;
-  const roots = useMemo(() => buildTree(brain), [brain]);
+  const lang = getLang(); // tên chủ đề tin và ghi chú deploy nằm trong cây, nên đổi ngôn ngữ thì dựng lại
+  const roots = useMemo(() => buildTree(brain), [brain, lang]);
 
   // Độ phóng ban đầu tính theo lúc mở hết, để gập một nhánh không làm cả hình to nhỏ theo.
   const fullHeight = useMemo(() => layout(roots, NONE, { width: size.w, narrow, measure }).height, [roots, size.w, narrow, measure]);
@@ -279,15 +282,15 @@ export default function TreeView({ onOpenItem }: Props) {
       <div className="page tree-head">
         <div className="top">
           <div>
-            <h1>Cây</h1>
-            <p>Bấm tên để đọc, bấm ô cộng trừ để gập nhánh, kéo để dời chỗ.</p>
+            <h1>{t("Cây")}</h1>
+            <p>{t("Bấm tên để đọc, bấm ô cộng trừ để gập nhánh, kéo để dời chỗ.")}</p>
           </div>
-          <div className="tree-tools" role="toolbar" aria-label="Điều khiển sơ đồ">
-            <button type="button" className="ghost" onClick={foldAll}>Gập hết</button>
-            <button type="button" className="ghost" onClick={() => setFolded(NONE)}>Mở hết</button>
-            <button type="button" className="icon-btn" onClick={() => zoomBy(1 / 1.2)} disabled={camera.k <= minZoom} aria-label="Thu nhỏ" title="Thu nhỏ"><Icon name="minus" className="h-4 w-4" /></button>
-            <button type="button" className="icon-btn" onClick={() => zoomBy(1.2)} disabled={camera.k >= MAX_ZOOM} aria-label="Phóng to" title="Phóng to"><Icon name="plus" className="h-4 w-4" /></button>
-            <button type="button" className="ghost" onClick={reset} title="Bỏ các chỗ đã kéo tay và căn lại vừa khung">Đặt lại</button>
+          <div className="tree-tools" role="toolbar" aria-label={t("Điều khiển sơ đồ")}>
+            <button type="button" className="ghost" onClick={foldAll}>{t("Gập hết")}</button>
+            <button type="button" className="ghost" onClick={() => setFolded(NONE)}>{t("Mở hết")}</button>
+            <button type="button" className="icon-btn" onClick={() => zoomBy(1 / 1.2)} disabled={camera.k <= minZoom} aria-label={t("Thu nhỏ")} title={t("Thu nhỏ")}><Icon name="minus" className="h-4 w-4" /></button>
+            <button type="button" className="icon-btn" onClick={() => zoomBy(1.2)} disabled={camera.k >= MAX_ZOOM} aria-label={t("Phóng to")} title={t("Phóng to")}><Icon name="plus" className="h-4 w-4" /></button>
+            <button type="button" className="ghost" onClick={reset} title={t("Bỏ các chỗ đã kéo tay và căn lại vừa khung")}>{t("Đặt lại")}</button>
           </div>
         </div>
       </div>
@@ -295,7 +298,7 @@ export default function TreeView({ onOpenItem }: Props) {
       <div ref={boardRef} className={"tree-board" + (narrow ? " narrow" : "")} style={narrow ? { height: shape.height * camera.k } : undefined}
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag} onClick={onClick} onFocus={onFocus} onKeyDown={onKeyDown}>
         {size.w > 0 && (
-          <svg className="tree-svg" role="tree" aria-label="Cây của bộ não">
+          <svg className="tree-svg" role="tree" aria-label={t("Cây của bộ não")}>
             <g role="presentation" transform={`translate(${camera.x} ${camera.y}) scale(${camera.k})`}>
               <g aria-hidden="true">{links}</g>
               <g className="tree-root" data-key={ROOT} transform={`translate(${root.x} ${root.y})`} aria-hidden="true">
@@ -311,13 +314,13 @@ export default function TreeView({ onOpenItem }: Props) {
           </svg>
         )}
       </div>
-      {brain.branches.length === 0 && <p className="tree-empty">Chưa có nhánh nào. Mở trang Sửa để thêm nhánh đầu tiên.</p>}
+      {brain.branches.length === 0 && <p className="tree-empty">{t("Chưa có nhánh nào. Mở trang Sửa để thêm nhánh đầu tiên.")}</p>}
 
       <div className="tree-foot">
-        <ul aria-label="Chú thích dấu">
-          {LEGEND.map((kind) => <li key={kind}><StatusMark kind={kind} />{KIND_LABEL[kind]}</li>)}
+        <ul aria-label={t("Chú thích dấu")}>
+          {LEGEND.map((kind) => <li key={kind}><StatusMark kind={kind} />{t(KIND_LABEL[kind])}</li>)}
         </ul>
-        <span>{brain.branches.length} nhánh, {leaves} mục đang hiện</span>
+        <span>{t("{0} nhánh, {1} mục đang hiện", brain.branches.length, leaves)}</span>
       </div>
     </div>
   );
@@ -339,7 +342,7 @@ const NodeView = memo(function NodeView({ p, x, y, narrow, folded, tabbable }: N
   const hidden = hasKids && folded ? countLeaves(node) : 0;
   const row = narrow ? ROW_NARROW : ROW, top = onRule ? 5 - row : -row / 2;
   const markAt = side * 7, markY = onRule ? -12 : 0;
-  const state = leaf ? (node.key.startsWith("news") ? "chưa đọc" : KIND_LABEL[node.kind!].toLowerCase()) : node.key === "news" ? `${node.note} bài chưa đọc` : node.note;
+  const state = leaf ? (node.key.startsWith("news") ? t("chưa đọc") : t(KIND_LABEL[node.kind!]).toLowerCase()) : node.key === "news" ? t("{0} bài chưa đọc", node.note ?? "") : node.note;
   const toggle = side * p.toggleAt, half = TOGGLE / 2;
 
   return (

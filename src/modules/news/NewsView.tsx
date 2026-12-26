@@ -6,6 +6,7 @@ import Icon from "../../core/ui/Icon";
 import { StrandFigure } from "../../core/ui/Marks";
 import { isTauri } from "../../core/backend";
 import { longDay } from "../../core/dates";
+import { getLang, t } from "../../core/i18n";
 import { errorText } from "../../core/routing";
 import { newId, useStore } from "../../core/store";
 import type { Paper, PaperPrefs } from "../../core/types";
@@ -17,6 +18,7 @@ import {
 } from "./papers";
 import PaperRow from "./PaperRow";
 import ReadingList from "./ReadingList";
+import "./en";
 import "./news.css";
 
 interface Props {
@@ -109,23 +111,23 @@ export default function NewsView({ onOpenItem, onOpenSettings }: Props) {
 
   const savePaper = useCallback((p: Paper) => {
     const item = newsFromPaper(p, newId("news"));
-    void upsert([item], `Đã lưu "${item.title}" vào bài cần đọc`).catch(() => {}); // lưu hỏng thì Toast đã báo
+    void upsert([item], t("Đã lưu {0} vào bài cần đọc", `"${item.title}"`)).catch(() => {}); // lưu hỏng thì Toast đã báo
   }, [upsert]);
 
   // Trả về đã lưu được hay chưa, để ô đang sửa biết mà giữ lại chữ khi lưu hỏng.
   const savePrefs = (patch: Partial<PaperPrefs>): Promise<boolean> => {
     setOptionsError("");
     return updateSettings({ ...settings, papers: { ...prefs, ...patch } }).then(() => true, (err) => {
-      setOptionsError("Chưa lưu được cài đặt: " + errorText(err));
+      setOptionsError(t("Chưa lưu được cài đặt: {0}", errorText(err)));
       return false;
     });
   };
 
   const status = feed.busy
-    ? feed.busy === "digest" ? `${feed.step}, còn ${waiting} paper` : feed.step
-    : !inApp ? "Bản mở bằng trình duyệt không tự lấy paper được. Hãy dùng app cài trên máy."
-    : (feed.at ? `Cập nhật lúc ${clockText(feed.at, now)}.` : "Chưa cập nhật lần nào.")
-      + (prefs.auto ? ` Tự cập nhật ${EVERY_HOURS} giờ một lần, lần tới khoảng ${clockText(nextRunShown(feed.at, feed.tried, now), now)}.` : " Lịch tự cập nhật đang tắt.");
+    ? feed.busy === "digest" ? t("{0}, còn {1} paper", feed.step, waiting) : feed.step
+    : !inApp ? t("Bản mở bằng trình duyệt không tự lấy paper được. Hãy dùng app cài trên máy.")
+    : (feed.at ? t("Cập nhật lúc {0}.", clockText(feed.at, now)) : t("Chưa cập nhật lần nào.")) + " "
+      + (prefs.auto ? t("Tự cập nhật {0} giờ một lần, lần tới khoảng {1}.", EVERY_HOURS, clockText(nextRunShown(feed.at, feed.tried, now), now)) : t("Lịch tự cập nhật đang tắt."));
 
   const partTab = (id: Part, label: string, n: number) => (
     <button type="button" aria-pressed={part === id} onClick={() => choose({ part: id })}>
@@ -134,28 +136,29 @@ export default function NewsView({ onOpenItem, onOpenSettings }: Props) {
     </button>
   );
 
-  const row = (p: Paper) => <PaperRow key={p.id} paper={p} savedId={savedIds.get(arxivUrl(p.id)) ?? null} showWhy={filter === "mine"} onSave={savePaper} onOpenItem={onOpenItem} />;
+  // PaperRow dùng memo, nên phải đưa ngôn ngữ vào thì đổi ngôn ngữ các dòng mới vẽ lại.
+  const row = (p: Paper) => <PaperRow key={p.id} lang={getLang()} paper={p} savedId={savedIds.get(arxivUrl(p.id)) ?? null} showWhy={filter === "mine"} onSave={savePaper} onOpenItem={onOpenItem} />;
 
   return (
     <section className="page" ref={pageRef}>
       <div className="top">
         <div className="top-main">
           <h1>News</h1>
-          <p>Paper mới mỗi ngày từ Hugging Face Daily Papers và arXiv, có tóm tắt tiếng Việt. Bấm tên paper để đọc bản gốc.</p>
+          <p>{t("Paper mới mỗi ngày từ Hugging Face Daily Papers và arXiv, có tóm tắt tiếng Việt. Bấm tên paper để đọc bản gốc.")}</p>
         </div>
         <div className="figures">
           <b>{latestCount}</b>
           <span>
-            {latest ? `paper ngày ${shortDate(latest)}` : "chưa có paper nào"}<br />
-            {feed.papers.length} paper đang giữ, {unread} bài cần đọc
+            {latest ? t("paper ngày {0}", shortDate(latest)) : t("chưa có paper nào")}<br />
+            {t("{0} paper đang giữ, {1} bài cần đọc", feed.papers.length, unread)}
           </span>
         </div>
       </div>
 
-      <div className="tabs" role="group" aria-label="Các phần của trang News">
-        {partTab("feed", "Paper mới", feed.papers.length)}
-        {partTab("todo", "Cần đọc", unread)}
-        {partTab("read", "Đã đọc", brain.news.length - unread)}
+      <div className="tabs" role="group" aria-label={t("Các phần của trang News")}>
+        {partTab("feed", t("Paper mới"), feed.papers.length)}
+        {partTab("todo", t("Cần đọc"), unread)}
+        {partTab("read", t("Đã đọc"), brain.news.length - unread)}
       </div>
 
       {part !== "feed" && <ReadingList key={part} read={part === "read"} onOpenItem={onOpenItem} />}
@@ -168,17 +171,17 @@ export default function NewsView({ onOpenItem, onOpenSettings }: Props) {
               {/* Hai nút đứng cùng một chỗ, nên cú thứ hai của một lần bấm đúp bị bỏ qua ở cả hai chiều:
                   bấm đúp "Cập nhật ngay" không được thành bấm "Dừng", bấm đúp "Dừng" không được chạy lại cả lượt và tốn thêm token. */}
               {feed.busy
-                ? <button type="button" onClick={(e) => { if (e.detail < 2) stopFeed(); }}>Dừng</button>
-                : <button type="button" disabled={!inApp} onClick={(e) => { if (e.detail < 2) void refreshFeed(ctx); }}><Icon name="refresh" />Cập nhật ngay</button>}
-              <button type="button" className="ghost" aria-expanded={optionsOpen} aria-controls="nw-options" onClick={() => setOptionsOpen((v) => !v)}><Icon name="calendar" />Lịch</button>
+                ? <button type="button" onClick={(e) => { if (e.detail < 2) stopFeed(); }}>{t("Dừng")}</button>
+                : <button type="button" disabled={!inApp} onClick={(e) => { if (e.detail < 2) void refreshFeed(ctx); }}><Icon name="refresh" />{t("Cập nhật ngay")}</button>}
+              <button type="button" className="ghost" aria-expanded={optionsOpen} aria-controls="nw-options" onClick={() => setOptionsOpen((v) => !v)}><Icon name="calendar" />{t("Lịch")}</button>
             </div>
           </div>
 
           {optionsOpen && (
             <div className="nw-options" id="nw-options">
-              <label className="nw-check"><input type="checkbox" checked={prefs.auto} onChange={(e) => void savePrefs({ auto: e.target.checked })} />Tự cập nhật lúc mở app và {EVERY_HOURS} giờ một lần</label>
-              <label className="nw-check"><input type="checkbox" checked={prefs.ai} onChange={(e) => void savePrefs({ ai: e.target.checked })} />Tự nhờ AI đang nối tóm tắt bằng tiếng Việt, khoảng {TOKENS_PER_PAPER} token mỗi paper</label>
-              <p className="note">Nguồn: Hugging Face Daily Papers và arXiv. Paper đã quá {KEEP_DAYS} ngày không còn xuất hiện ở nguồn thì tự được dọn. Paper đã "Lưu để đọc" thì ở lại trong bài cần đọc.</p>
+              <label className="nw-check"><input type="checkbox" checked={prefs.auto} onChange={(e) => void savePrefs({ auto: e.target.checked })} />{t("Tự cập nhật lúc mở app và {0} giờ một lần", EVERY_HOURS)}</label>
+              <label className="nw-check"><input type="checkbox" checked={prefs.ai} onChange={(e) => void savePrefs({ ai: e.target.checked })} />{t("Tự nhờ AI đang nối tóm tắt bằng tiếng Việt, khoảng {0} token mỗi paper", TOKENS_PER_PAPER)}</label>
+              <p className="note">{t("Nguồn: Hugging Face Daily Papers và arXiv. Paper đã quá {0} ngày không còn xuất hiện ở nguồn thì tự được dọn. Paper đã {1} thì ở lại trong bài cần đọc.", KEEP_DAYS, `"${t("Lưu để đọc")}"`)}</p>
             </div>
           )}
           {optionsError && <p className="msg is-error" role="alert"><Icon name="alert" /><span>{optionsError}</span></p>}
@@ -190,42 +193,42 @@ export default function NewsView({ onOpenItem, onOpenSettings }: Props) {
               <span>{wait.text}</span>
               {canAsk
                 ? <button type="button" onClick={(e) => { standAt(e, (page) => page.querySelector(".nw-sched-acts button")); void digestFeed(ctx); }}>{wait.button}</button>
-                : <button type="button" onClick={onOpenSettings}>Nối AI</button>}
+                : <button type="button" onClick={onOpenSettings}>{t("Nối AI")}</button>}
             </p>
           )}
 
           <div className="nw-bar">
-            <div className="nw-chips" role="group" aria-label="Lọc paper theo mục">
+            <div className="nw-chips" role="group" aria-label={t("Lọc paper theo mục")}>
               {/* Dòng nhắc phía trên có thể vừa biến mất và đẩy hàng nút này lên dưới con trỏ, nên cú thứ hai của bấm đúp bị bỏ qua. */}
               {FILTERS.map((f) => (
                 <button key={f.id} type="button" aria-pressed={filter === f.id} onClick={(e) => { if (e.detail < 2) choose({ filter: f.id }); }}>
-                  {f.label}
+                  {t(f.label)}
                   <span className="nw-count">{counts[f.id]}</span>
                 </button>
               ))}
             </div>
-            <select className="field nw-sort" aria-label="Sắp xếp paper" value={sort} onChange={(e) => choose({ sort: e.target.value as PaperSort })}>
-              {SORTS.map((s) => <option key={s.id} value={s.id}>Xếp: {s.label}</option>)}
+            <select className="field nw-sort" aria-label={t("Sắp xếp paper")} value={sort} onChange={(e) => choose({ sort: e.target.value as PaperSort })}>
+              {SORTS.map((s) => <option key={s.id} value={s.id}>{t("Xếp: {0}", t(s.label))}</option>)}
             </select>
           </div>
 
-          {about.about && <p className="nw-about">{about.about}</p>}
+          {about.about && <p className="nw-about">{t(about.about)}</p>}
           {filter === "mine" && <Focus prefs={prefs} guess={focusFromBrain(brain)} current={focusOf(prefs, brain)} onSave={(focus) => savePrefs({ focus })} />}
 
           {list.length === 0 && (
             <div className="empty">
               <StrandFigure shape={NEWS_SHAPE} className="nw-none-fig" />
-              {!feed.loaded ? <p className="nw-none-title">Đang mở danh sách paper…</p>
+              {!feed.loaded ? <p className="nw-none-title">{t("Đang mở danh sách paper…")}</p>
                 : feed.papers.length === 0 ? (
                   <>
-                    <p className="nw-none-title">Chưa có paper nào</p>
-                    <p>{feed.busy ? "Đang lấy paper, chờ một chút." : inApp ? 'Bấm "Cập nhật ngay" để lấy paper hôm nay.' : "Mở app cài trên máy để lấy paper."}</p>
+                    <p className="nw-none-title">{t("Chưa có paper nào")}</p>
+                    <p>{feed.busy ? t("Đang lấy paper, chờ một chút.") : inApp ? t("Bấm {0} để lấy paper hôm nay.", `"${t("Cập nhật ngay")}"`) : t("Mở app cài trên máy để lấy paper.")}</p>
                   </>
                 ) : (
                   <>
-                    <p className="nw-none-title">Chưa có paper nào trong mục {about.label}</p>
-                    <p>{filter === "mine" ? (canAsk ? "AI sẽ chọn dần khi tóm tắt các paper mới." : "Mục này cần một AI đang nối để chọn paper.") : "Lần cập nhật sau có thể có."}</p>
-                    <button type="button" className="nw-none-act" onClick={(e) => { standAt(e, (page) => page.querySelector('.nw-bar .nw-chips [aria-pressed="true"]')); choose({ filter: "all" }); }}>Xem tất cả {feed.papers.length} paper</button>
+                    <p className="nw-none-title">{t("Chưa có paper nào trong mục {0}", t(about.label))}</p>
+                    <p>{filter === "mine" ? (canAsk ? t("AI sẽ chọn dần khi tóm tắt các paper mới.") : t("Mục này cần một AI đang nối để chọn paper.")) : t("Lần cập nhật sau có thể có.")}</p>
+                    <button type="button" className="nw-none-act" onClick={(e) => { standAt(e, (page) => page.querySelector('.nw-bar .nw-chips [aria-pressed="true"]')); choose({ filter: "all" }); }}>{t("Xem tất cả {0} paper", feed.papers.length)}</button>
                   </>
                 )}
             </div>
@@ -240,14 +243,14 @@ export default function NewsView({ onOpenItem, onOpenSettings }: Props) {
             ))
             : shown.length > 0 && (
               <div className="nw-group is-flat">
-                <h2 className="sr-only">Danh sách paper</h2>
+                <h2 className="sr-only">{t("Danh sách paper")}</h2>
                 {shown.map(row)}
               </div>
             )}
 
           {list.length > limit && (
             <button type="button" className="nw-more" onClick={(e) => { standAt(e, (page) => page.querySelectorAll(".nw-paper .nw-name")[limit]); setLimit((n) => n + PAGE); }}>
-              Hiện thêm {Math.min(PAGE, list.length - limit)} paper<span>còn {list.length - limit}</span>
+              {t("Hiện thêm {0} paper", Math.min(PAGE, list.length - limit))}<span>{t("còn {0}", list.length - limit)}</span>
             </button>
           )}
         </>
@@ -287,22 +290,22 @@ function Focus({ prefs, guess, current, onSave }: FocusProps) {
     return (
       <div className="nw-focus">
         <p>
-          <span>Hướng nghiên cứu{prefs.focus.trim() ? "" : ", lấy từ nhánh Research"}</span>
-          {current || "Chưa có. Ghi vài dòng để AI biết bạn đang làm gì."}
+          <span>{prefs.focus.trim() ? t("Hướng nghiên cứu") : t("Hướng nghiên cứu, lấy từ nhánh Research")}</span>
+          {current || t("Chưa có. Ghi vài dòng để AI biết bạn đang làm gì.")}
         </p>
-        <button ref={editRef} type="button" onClick={() => setDraft(current)}><Icon name="edit" />Sửa</button>
+        <button ref={editRef} type="button" onClick={() => setDraft(current)}><Icon name="edit" />{t("Sửa")}</button>
       </div>
     );
   }
   return (
     <form className="nw-focus is-editing" onSubmit={save} onKeyDown={(e) => { if (e.key === "Escape") close(); }}>
-      <label htmlFor="nw-focus-text">Hướng nghiên cứu của bạn</label>
-      <textarea id="nw-focus-text" className="field" rows={3} maxLength={400} value={draft} autoFocus onChange={(e) => setDraft(e.target.value)} placeholder="Ví dụ: gộp model nhỏ, suy luận trên model dưới 1 tỷ tham số, NLP tiếng Việt" />
-      <p className="note">AI dùng mấy dòng này để chọn paper. Chỉ áp dụng cho paper được tóm tắt từ giờ trở đi.</p>
+      <label htmlFor="nw-focus-text">{t("Hướng nghiên cứu của bạn")}</label>
+      <textarea id="nw-focus-text" className="field" rows={3} maxLength={400} value={draft} autoFocus onChange={(e) => setDraft(e.target.value)} placeholder={t("Ví dụ: gộp model nhỏ, suy luận trên model dưới 1 tỷ tham số, NLP tiếng Việt")} />
+      <p className="note">{t("AI dùng mấy dòng này để chọn paper. Chỉ áp dụng cho paper được tóm tắt từ giờ trở đi.")}</p>
       <div className="nw-focus-acts">
-        <button type="submit" className="pri">Lưu</button>
-        <button type="button" onClick={close}>Thôi</button>
-        {prefs.focus.trim() && guess && <button type="button" className="ghost" onClick={() => saveAs("")}>Lấy lại từ nhánh Research</button>}
+        <button type="submit" className="pri">{t("Lưu")}</button>
+        <button type="button" onClick={close}>{t("Thôi")}</button>
+        {prefs.focus.trim() && guess && <button type="button" className="ghost" onClick={() => saveAs("")}>{t("Lấy lại từ nhánh Research")}</button>}
       </div>
     </form>
   );

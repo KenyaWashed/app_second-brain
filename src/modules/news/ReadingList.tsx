@@ -8,6 +8,7 @@ import { useStore, newId } from "../../core/store";
 import { findLink, guessFromLink } from "../../core/routing";
 import { openExternal, readLink, isTauri } from "../../core/backend";
 import { safeUrl } from "../../core/helpers";
+import { t } from "../../core/i18n";
 import type { NewsItem, Topic } from "../../core/types";
 import { NEWS_SHAPE, TOPICS } from "../../core/types";
 import { cut } from "./papers";
@@ -58,8 +59,8 @@ export default function ReadingList({ read, onOpenItem }: Props) {
   const unread = brain.news.filter((n) => !n.read);
   const done = brain.news.filter((n) => n.read);
   const shown = read ? done : unread.filter((n) => !topic || n.topic === topic);
-  const count = (t: Topic) => unread.filter((n) => n.topic === t).length;
-  const topics = TOPICS.filter((t) => count(t) > 0 || topic === t);
+  const count = (of: Topic) => unread.filter((n) => n.topic === of).length;
+  const topics = TOPICS.filter((one) => count(one) > 0 || topic === one);
 
   // Bài vừa đánh dấu rời khỏi danh sách, nên đưa con trỏ bàn phím sang bài kế tiếp.
   // Hết bài thì về ô thêm bài. Phần "Đã đọc" không có ô đó, nên về khối báo danh sách trống.
@@ -77,10 +78,10 @@ export default function ReadingList({ read, onOpenItem }: Props) {
     setBusy(true);
     try {
       const item = await buildNews(text);
-      await upsert([item], `Đã thêm "${item.title}" vào bài cần đọc`);
+      await upsert([item], t("Đã thêm {0} vào bài cần đọc", `"${item.title}"`));
       setInput("");
       // Đang lọc chủ đề khác thì về "Tất cả" để thấy bài vừa thêm.
-      setTopic((t) => (t === "" || t === item.topic ? t : ""));
+      setTopic((now) => (now === "" || now === item.topic ? now : ""));
     } catch {
       // Toast đã báo lỗi lưu, chữ vẫn nằm trong ô để thử lại.
     } finally {
@@ -91,7 +92,7 @@ export default function ReadingList({ read, onOpenItem }: Props) {
   // Đổi đã đọc / chưa đọc. detail = 0 nghĩa là bấm bằng bàn phím.
   const setRead = (e: MouseEvent, n: NewsItem, value: boolean, row: number) => {
     if (e.detail === 0) focusRow.current = row;
-    void upsert([{ ...n, read: value }], value ? `Đã đọc "${n.title}"` : `Đã đưa "${n.title}" về chưa đọc`).catch(() => {});
+    void upsert([{ ...n, read: value }], value ? t("Đã đọc {0}", `"${n.title}"`) : t("Đã đưa {0} về chưa đọc", `"${n.title}"`)).catch(() => {});
   };
 
   return (
@@ -99,15 +100,15 @@ export default function ReadingList({ read, onOpenItem }: Props) {
       {!read && (
         <form className="nw-add" onSubmit={addNews}>
           <Icon name="plus" />
-          <input ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} readOnly={busy} placeholder="Dán link hoặc tên bài" aria-label="Link hoặc tên bài cần đọc" autoComplete="off" />
-          <button className="pri" type="submit" disabled={busy}>{busy ? "Đang đọc trang…" : "Thêm bài"}</button>
+          <input ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} readOnly={busy} placeholder={t("Dán link hoặc tên bài")} aria-label={t("Link hoặc tên bài cần đọc")} autoComplete="off" />
+          <button className="pri" type="submit" disabled={busy}>{busy ? t("Đang đọc trang…") : t("Thêm bài")}</button>
         </form>
       )}
 
       {!read && topics.length > 1 && (
-        <div className="nw-chips" role="group" aria-label="Lọc bài cần đọc theo chủ đề">
-          <button type="button" aria-pressed={topic === ""} onClick={() => setTopic("")}>Mọi chủ đề<span className="nw-count">{unread.length}</span></button>
-          {topics.map((t) => <button key={t} type="button" aria-pressed={topic === t} onClick={() => setTopic(t)}>{t}<span className="nw-count">{count(t)}</span></button>)}
+        <div className="nw-chips" role="group" aria-label={t("Lọc bài cần đọc theo chủ đề")}>
+          <button type="button" aria-pressed={topic === ""} onClick={() => setTopic("")}>{t("Mọi chủ đề")}<span className="nw-count">{unread.length}</span></button>
+          {topics.map((one) => <button key={one} type="button" aria-pressed={topic === one} onClick={() => setTopic(one)}>{t(one)}<span className="nw-count">{count(one)}</span></button>)}
         </div>
       )}
 
@@ -116,18 +117,18 @@ export default function ReadingList({ read, onOpenItem }: Props) {
           <StrandFigure shape={NEWS_SHAPE} className="nw-none-fig" />
           {read ? (
             <>
-              <p className="nw-none-title">Chưa đọc xong bài nào</p>
-              <p>Bài bạn bấm "Đã đọc" sẽ nằm ở đây.</p>
+              <p className="nw-none-title">{t("Chưa đọc xong bài nào")}</p>
+              <p>{t("Bài bạn bấm {0} sẽ nằm ở đây.", `"${t("Đã đọc")}"`)}</p>
             </>
           ) : unread.length > 0 ? (
             <>
-              <p className="nw-none-title">Đã đọc hết mục {topic}</p>
-              <button type="button" className="nw-none-act" onClick={(e) => { if (e.detail === 0) focusRow.current = 0; setTopic(""); }}>Xem {unread.length} bài còn lại</button>
+              <p className="nw-none-title">{t("Đã đọc hết mục {0}", t(topic))}</p>
+              <button type="button" className="nw-none-act" onClick={(e) => { if (e.detail === 0) focusRow.current = 0; setTopic(""); }}>{t("Xem {0} bài còn lại", unread.length)}</button>
             </>
           ) : (
             <>
-              <p className="nw-none-title">{done.length ? "Đã đọc hết" : "Chưa có bài cần đọc"}</p>
-              <p>Bấm "Lưu để đọc" ở một paper, hoặc dán link vào ô phía trên.</p>
+              <p className="nw-none-title">{done.length ? t("Đã đọc hết") : t("Chưa có bài cần đọc")}</p>
+              <p>{t("Bấm {0} ở một paper, hoặc dán link vào ô phía trên.", `"${t("Lưu để đọc")}"`)}</p>
             </>
           )}
         </div>
@@ -141,23 +142,23 @@ export default function ReadingList({ read, onOpenItem }: Props) {
                 <button type="button" className="nw-name" onClick={() => onOpenItem(n.id)}>{n.title}</button>
               </h2>
               <p className="nw-meta">
-                <span>{n.source}</span>
-                {n.minutes > 0 && <span>{n.minutes} phút</span>}
-                <span>{n.topic}</span>
+                <span>{t(n.source)}</span>
+                {n.minutes > 0 && <span>{t("{0} phút", n.minutes)}</span>}
+                <span>{t(n.topic)}</span>
               </p>
               {n.summary && <p className="nw-text">{n.summary}</p>}
             </div>
             <div className="nw-acts">
               {safeUrl(n.url) && (
-                <button type="button" className="ghost" aria-label={"Mở link: " + n.title} onClick={() => void openExternal(n.url!).catch((err) => console.warn("[news] không mở được link:", err))}>
-                  <Icon name="external" />Mở link
+                <button type="button" className="ghost" aria-label={t("Mở link: {0}", n.title)} onClick={() => void openExternal(n.url!).catch((err) => console.warn("[news] không mở được link:", err))}>
+                  <Icon name="external" />{t("Mở link")}
                 </button>
               )}
-              <button type="button" className="ghost" aria-label={"Chi tiết: " + n.title} onClick={() => onOpenItem(n.id)}>Chi tiết</button>
+              <button type="button" className="ghost" aria-label={t("Chi tiết: {0}", n.title)} onClick={() => onOpenItem(n.id)}>{t("Chi tiết")}</button>
               {n.read ? (
-                <button type="button" aria-label={"Đưa về chưa đọc: " + n.title} onClick={(e) => setRead(e, n, false, row)}>Đưa về chưa đọc</button>
+                <button type="button" aria-label={t("Đưa về chưa đọc: {0}", n.title)} onClick={(e) => setRead(e, n, false, row)}>{t("Đưa về chưa đọc")}</button>
               ) : (
-                <button type="button" aria-label={"Đã đọc: " + n.title} onClick={(e) => setRead(e, n, true, row)}><Icon name="check" />Đã đọc</button>
+                <button type="button" aria-label={t("Đã đọc: {0}", n.title)} onClick={(e) => setRead(e, n, true, row)}><Icon name="check" />{t("Đã đọc")}</button>
               )}
             </div>
           </article>

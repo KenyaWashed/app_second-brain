@@ -1,0 +1,52 @@
+// Bản tiếng Anh cho chữ của ngăn đọc và ngăn mục lục. Khoá là chữ tiếng Việt đúng như ở nơi gọi t().
+
+import { addWords } from "../../core/i18n";
+
+addWords({
+  // Reader
+  "đang làm": "in progress",
+  "chưa làm": "to do",
+  "đã xong": "done",
+  "ý tưởng": "idea",
+  "Mở link": "Open link",
+  "Không mở được link này. Kiểm tra lại link ở trang Sửa.": "Could not open this link. Check the link on the Edit page.",
+  "Đã đổi \"{0}\" sang {1}": "Changed \"{0}\" to {1}",
+  "Mở bảng task": "Open task board",
+  "Xong {0} trên {1} task": "{0} of {1} tasks done",
+  "Chưa có task nào": "No tasks yet",
+  "Sửa nhánh": "Edit branch",
+  "Project này chưa có task nào.": "This project has no tasks yet.",
+  "Chưa vào project": "No project",
+  "Project trong": "Project in",
+  "nhánh đã xoá": "a deleted branch",
+  "Sửa project": "Edit project",
+  "Task trong project": "Tasks in this project",
+  "{0} trong": "{0} in",
+  "Trạng thái": "Status",
+  "Deadline": "Deadline",
+  "Sửa": "Edit",
+  "Đã xoá \"{0}\"": "Deleted \"{0}\"",
+  "Xoá": "Delete",
+  "Cùng project {0}": "Also in project {0}",
+  "{0} từ {1}, {2} phút đọc": "{0} from {1}, {2} min read",
+  ", đã đọc": ", read",
+  "Đã đọc \"{0}\"": "Read \"{0}\"",
+  "Đánh dấu đã đọc": "Mark as read",
+  "Bài chưa đọc cùng chủ đề": "Unread on the same topic",
+  "Đóng ngăn đọc": "Close the reader",
+  "{0} phút": "{0} min",
+  "Paper": "Paper",
+
+  // Contents
+  "Đóng mục lục": "Close contents",
+  "Mục lục": "Contents",
+  "Các trang trong mục lục": "Pages in the contents",
+  "{0} bài mới": "{0} new",
+  "Chưa có nhánh nào. Thêm nhánh đầu tiên ở trang Sửa.": "No branches yet. Add the first one on the Edit page.",
+  "chưa có task": "no tasks",
+  "Nhánh này chưa có project hay task nào.": "This branch has no projects or tasks yet.",
+  "đã đọc hết": "all read",
+  "Không còn bài nào chưa đọc.": "Nothing left unread.",
+  "{0} nhánh, {1} task, {2} tin": "{0} branches, {1} tasks, {2} news",
+  "Xem lại trang giới thiệu": "See the welcome page again",
+});

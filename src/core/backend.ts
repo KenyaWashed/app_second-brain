@@ -3,6 +3,7 @@
 // Khi mở bằng trình duyệt (npm run dev hoặc bản PWA cho iPhone), dữ liệu nằm trong
 // localStorage và các việc cần Rust (gọi AI, đọc link, đồng bộ) báo là chưa có.
 
+import { t } from "./i18n";
 import { invoke } from "@tauri-apps/api/core";
 import type { ConnectionId, FetchedPaper, Item, Paper, PaperAsk, Settings } from "./types";
 import { guessTokens, recordUsage } from "./usage";
@@ -261,7 +262,7 @@ export async function syncNow(): Promise<SyncReport> {
 
 /** Cho biết thư mục dữ liệu app đang dùng, để bạn biết nó nằm ổ nào. */
 export async function dataDir(): Promise<string> {
-  if (!isTauri()) return "localStorage của trình duyệt";
+  if (!isTauri()) return t("localStorage của trình duyệt");
   return invoke<string>("data_dir");
 }
 
@@ -274,5 +275,5 @@ export async function openExternal(url: string): Promise<void> {
 
 /** Báo lỗi dễ hiểu khi tính năng cần lõi Rust mà đang chạy trong trình duyệt. */
 function requireTauri(what: string): void {
-  if (!isTauri()) throw new Error(`${what} chỉ chạy trong app cài trên máy, bản trình duyệt chưa có.`);
+  if (!isTauri()) throw new Error(t("{0} chỉ chạy trong app cài trên máy, bản trình duyệt chưa có.", t(what)));
 }

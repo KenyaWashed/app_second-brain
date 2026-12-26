@@ -2,6 +2,7 @@
 // Mọi ngày là chữ dạng "2026-12-24" theo lịch của máy, không có giờ, nên so sánh bằng < > như chữ thường.
 // Phép cộng trừ chạy trên giờ quốc tế, vì giờ của máy có ngày chỉ dài 23 tiếng ở nơi đổi giờ mùa hè.
 
+import { getLang, t } from "./i18n";
 import type { BrainNode } from "./types";
 
 const DAY_MS = 86400000;
@@ -84,38 +85,40 @@ export function monthWeeks(month: string): string[][] {
 /** "Tháng 12, 2026" */
 export function monthTitle(month: string): string {
   const [y, m] = parts(month);
+  if (getLang() === "en") return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
   return `Tháng ${m}, ${y}`;
 }
 
 /** "Thứ Năm, 24 tháng 12, 2026" */
 export function longDay(day: string): string {
   const [y, m, d] = parts(day);
+  if (getLang() === "en") return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   return `${WEEKDAYS[weekday(day)]}, ${d} tháng ${m}, ${y}`;
 }
 
 /** "T5, 24/12", thêm năm khi khác năm nay. */
 export function dayText(day: string, today: string): string {
   const [y, m, d] = parts(day);
-  return `${WEEKDAYS_SHORT[weekday(day)]}, ${d}/${m}` + (day.slice(0, 4) === today.slice(0, 4) ? "" : "/" + y);
+  return `${t(WEEKDAYS_SHORT[weekday(day)])}, ${d}/${m}` + (day.slice(0, 4) === today.slice(0, 4) ? "" : "/" + y);
 }
 
 /** Còn hay quá bao nhiêu ngày. */
 export function dueWord(due: string, today: string): string {
   const left = daysBetween(today, due);
-  if (left < 0) return `Quá ${-left} ngày`;
-  return left === 0 ? "Hôm nay" : left === 1 ? "Ngày mai" : `Còn ${left} ngày`;
+  if (left < 0) return t("Quá {0} ngày", -left);
+  return left === 0 ? t("Hôm nay") : left === 1 ? t("Ngày mai") : t("Còn {0} ngày", left);
 }
 
 /** Một ngày cách hôm nay bao xa, khi không nói về việc nào. */
 export function dayDistance(day: string, today: string): string {
   const left = daysBetween(today, day);
-  if (left < 0) return left === -1 ? "Hôm qua" : `${-left} ngày trước`;
-  return left === 0 ? "Hôm nay" : left === 1 ? "Ngày mai" : `${left} ngày nữa`;
+  if (left < 0) return left === -1 ? t("Hôm qua") : t("{0} ngày trước", -left);
+  return left === 0 ? t("Hôm nay") : left === 1 ? t("Ngày mai") : t("{0} ngày nữa", left);
 }
 
 /** Câu báo cạnh nút Hoàn tác sau khi đặt, đổi hoặc bỏ deadline. */
 export function dueNotice(name: string, due: string | undefined, today: string): string {
-  return due ? `Đã đặt deadline của "${name}" là ${dayText(due, today)}` : `Đã bỏ deadline của "${name}"`;
+  return due ? t("Đã đặt deadline của \"{0}\" là {1}", name, dayText(due, today)) : t("Đã bỏ deadline của \"{0}\"", name);
 }
 
 /* ---------- Xếp việc ---------- */

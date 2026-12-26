@@ -28,6 +28,7 @@ src/core/
   routing.ts                   đoán chỗ cho một mục, bằng từ khoá hoặc AI
   helpers.ts                   hàm nhỏ: phần trăm, hình, đường dẫn, link an toàn
   nav.ts                       danh sách trang
+  i18n.ts, en.ts               hai ngôn ngữ của giao diện: hàm t() và bản tiếng Anh của core
   dates.ts, useToday.ts        phép tính ngày cho deadline và lịch, ngày hôm nay
   seed.ts                      dữ liệu mẫu lần đầu mở app
   layout/                      top bar, ô tìm nhanh, ba nút của cửa sổ
@@ -40,7 +41,7 @@ src/modules/
   progress/                    trang Tiến độ: lịch tháng và việc theo deadline
   news/                        trang News: bảng tin paper tự cập nhật, bài cần đọc
   editor/                      trang Sửa
-  settings/                    trang AI
+  settings/                    trang Cài đặt: ngôn ngữ, nền, AI, đồng bộ
   reader/                      ngăn đọc và ngăn mục lục bên phải
   welcome/                     trang giới thiệu lần đầu mở app
 src-tauri/src/
@@ -56,6 +57,7 @@ setup.bat, setup.ps1           cài công cụ và build trên Windows
 
 ## Đường đi của dữ liệu
 
+- Trên giao diện, nhóm gọi là project và việc gọi là task. Code và dữ liệu giữ tên cũ: `Group`, loại `"Việc"`.
 - Mọi thứ (nhánh, nhóm, việc, tin) là một `Item` trong `src/core/types.ts`, lưu thành một dòng trong bảng `items`.
 - Lần đầu mở app trên máy: trang giới thiệu hiện trước, xem xong thì vào Bản đồ.
 - Mở app: `StoreProvider` đọc hết item vào bộ nhớ. Chưa có gì thì nạp dữ liệu mẫu.

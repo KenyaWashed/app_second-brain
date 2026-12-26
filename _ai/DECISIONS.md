@@ -2,6 +2,17 @@
 
 Mới nhất ở trên cùng. Mỗi mục ghi ngắn: chọn gì, vì sao, ngày nào. Quyết định bị thay thì sửa mục cũ thành "đã thay bằng ..." chứ không xoá.
 
+## Project, Task, lưu trữ, trang Cài đặt và tiếng Anh
+
+- Chọn: trên giao diện, nhóm gọi là "project" và việc gọi là "task". Dữ liệu không đổi: `kind: "group"`, loại `"Việc"`, không đổi bảng, cột hay lệnh Tauri nào.
+- Lưu trữ: project có ít nhất một nút và mọi nút đã xong thì tự đóng. Đây là trạng thái tính ra (`archivedGroupIds` trong `src/core/helpers.ts`), không có trường mới. Project đã đóng rời bảng của trang Dự án và rời bản đồ, hiện ở tab "Lưu trữ" của trang Dự án. Trang Cây, Tiến độ và Sửa vẫn hiện, để còn chỗ mở lại.
+- Trang "AI" đổi tên thành "Cài đặt", mã trang vẫn là `ai`.
+- Ngôn ngữ: thêm trường `Settings.lang` (`"vi"` hoặc `"en"`, thiếu là `"vi"`). Cài đặt lưu thành một khối JSON nên lõi Rust không phải sửa, bản app cũ bỏ qua trường này.
+- Cách dịch: chữ tiếng Việt là khoá của `t()` trong `src/core/i18n.ts`, bản tiếng Anh ở `src/core/en.ts` và `src/modules/<tên>/en.ts`. Không thêm thư viện.
+- Không dịch: nội dung người dùng ghi, dữ liệu mẫu, lời dặn AI, câu AI trả lời, tóm tắt paper, lỗi từ lõi Rust.
+- Vì sao: ngày 2026-12-25 chủ app muốn gọi Nhóm là Project, Việc là Task, project xong hết thì tự đóng và được lưu trữ, trang AI thành Cài đặt và chuyển được giữa tiếng Việt và tiếng Anh.
+- Ngày: 2026-12-25
+
 ## Trang AI ghi rõ model và tài khoản
 
 - Chọn: mỗi AI đã nối có dòng "Model" (model đang chọn, kèm tên model đã trả lời câu hỏi gần nhất) và dòng "Tài khoản". Dấu "đã nối" của Claude Code trong bảng `secrets` nay giữ thêm email: `đã nối|max · ten@vidu.com` (trước chỉ có tên gói). Sổ `kw-ai-usage-v1` thêm trường `model`.

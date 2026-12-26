@@ -11,6 +11,7 @@ import { isTauri } from "../../core/backend";
 import { hasAi } from "../../core/connections";
 import { dayKey } from "../../core/dates";
 import { itemsFromRoute } from "../../core/helpers";
+import { t, typeLabel } from "../../core/i18n";
 import { errorText } from "../../core/routing";
 import { useStore } from "../../core/store";
 import type { Brain, Item, RouteResult, Settings } from "../../core/types";
@@ -196,7 +197,7 @@ const NotesPanel = forwardRef<HTMLElement, Props>(function NotesPanel({ text, on
         seenBrain = { ...seenBrain, groups: [...seenBrain.groups, ...made.flatMap((it) => (it.kind === "group" ? [it] : []))] };
       }
       const first = picked[0].route.title;
-      await upsert(items, picked.length === 1 ? `Đã thêm "${first}" vào ${places[0]}` : `Đã thêm ${picked.length} ghi chú vào bộ não`);
+      await upsert(items, picked.length === 1 ? t("Đã thêm \"{0}\" vào {1}", first, places[0]) : t("Đã thêm {0} ghi chú vào bộ não", picked.length));
       let rest = live?.text ?? text; // chữ gõ thêm trong lúc đang lưu vẫn được giữ
       for (const { line } of picked) {
         hints.delete(line);
@@ -211,14 +212,14 @@ const NotesPanel = forwardRef<HTMLElement, Props>(function NotesPanel({ text, on
     }
   };
 
-  const status = reading ? (canUseAi ? "AI đang đọc ghi chú…" : "Đang đoán bằng từ khoá…")
-    : !lines.length ? "Mỗi dòng một ý. Ngừng gõ vài giây là có gợi ý."
-    : canUseAi ? "AI tự đọc khi bạn ngừng gõ." : "Chưa nối AI, đang đoán bằng từ khoá.";
+  const status = reading ? (canUseAi ? t("AI đang đọc ghi chú…") : t("Đang đoán bằng từ khoá…"))
+    : !lines.length ? t("Mỗi dòng một ý. Ngừng gõ vài giây là có gợi ý.")
+    : canUseAi ? t("AI tự đọc khi bạn ngừng gõ.") : t("Chưa nối AI, đang đoán bằng từ khoá.");
 
   return (
-    <aside className="map-notes" id="map-notes" ref={ref} aria-label="Ghi chú nhanh">
+    <aside className="map-notes" id="map-notes" ref={ref} aria-label={t("Ghi chú nhanh")}>
       <header className="map-notes-head">
-        <h2>Ghi chú</h2>
+        <h2>{t("Ghi chú")}</h2>
       </header>
       <textarea
         ref={area}
@@ -227,17 +228,17 @@ const NotesPanel = forwardRef<HTMLElement, Props>(function NotesPanel({ text, on
         style={{ height: size }}
         maxLength={MOST_TEXT}
         spellCheck={false}
-        placeholder={"Ghi nhanh ở đây, mỗi dòng một ý.\nVí dụ: thử gộp hai model nhỏ bằng task vector"}
-        aria-label="Ghi chú, mỗi dòng một ý"
+        placeholder={t("Ghi nhanh ở đây, mỗi dòng một ý.\nVí dụ: thử gộp hai model nhỏ bằng task vector")}
+        aria-label={t("Ghi chú, mỗi dòng một ý")}
         onChange={(e) => onText(e.target.value)}
         onBlur={() => void scan(true, false)}
       />
-      <div className="map-notes-grip" role="separator" aria-orientation="horizontal" aria-label="Kéo để chia chỗ giữa ô chữ và gợi ý" aria-valuenow={size} aria-valuemin={SIZE.least} aria-valuemax={SIZE.most} tabIndex={0} onPointerDown={onGripDown} onKeyDown={onGripKey} />
+      <div className="map-notes-grip" role="separator" aria-orientation="horizontal" aria-label={t("Kéo để chia chỗ giữa ô chữ và gợi ý")} aria-valuenow={size} aria-valuemin={SIZE.least} aria-valuemax={SIZE.most} tabIndex={0} onPointerDown={onGripDown} onKeyDown={onGripKey} />
       <p className={"map-notes-status" + (reading ? " is-busy" : "")} role="status">
         <span>{status}</span>
         {reading
-          ? <button type="button" onClick={stop}>Dừng</button>
-          : unread && <button type="button" onClick={() => void scan(true, true)}>Gợi ý ngay</button>}
+          ? <button type="button" onClick={stop}>{t("Dừng")}</button>
+          : unread && <button type="button" onClick={() => void scan(true, true)}>{t("Gợi ý ngay")}</button>}
       </p>
       {shown.length > 0 && (
         <ul className="map-notes-list">
@@ -246,30 +247,30 @@ const NotesPanel = forwardRef<HTMLElement, Props>(function NotesPanel({ text, on
               {hint.kind === "done" ? (
                 <>
                   <b>{hint.route.title}</b>
-                  <span>Vào {placeOf(settleRoute(hint.route, brain, fallbackBranchId), brain)} · {hint.route.target === "news" ? "Bài đọc" : hint.route.type} · {hint.route.by} gợi ý</span>
+                  <span>{t("Vào {0} · {1} · {2} gợi ý", placeOf(settleRoute(hint.route, brain, fallbackBranchId), brain), hint.route.target === "news" ? t("Bài đọc") : typeLabel(hint.route.type), t(hint.route.by))}</span>
                   {hint.route.target === "node" && hint.route.type === "Việc" && (
                     <div className="map-notes-due">
-                      {hint.route.due && <span>DL gợi ý</span>}
+                      {hint.route.due && <span>{t("DL gợi ý")}</span>}
                       <DueField due={hint.route.due} name={hint.route.title} onSave={(due) => setDue(line, hint.route, due)} />
                     </div>
                   )}
                   <div className="map-notes-acts">
-                    <button type="button" className="pri" onClick={() => void add([{ line, route: hint.route }])}>Thêm</button>
-                    <button type="button" onClick={() => skip(line)}>Bỏ</button>
+                    <button type="button" className="pri" onClick={() => void add([{ line, route: hint.route }])}>{t("Thêm")}</button>
+                    <button type="button" onClick={() => skip(line)}>{t("Bỏ")}</button>
                   </div>
                 </>
               ) : hint.kind === "wait" ? (
                 <>
                   <b>{line}</b>
-                  <span className="is-busy">Đang chờ gợi ý…</span>
+                  <span className="is-busy">{t("Đang chờ gợi ý…")}</span>
                 </>
               ) : (
                 <>
                   <b>{line}</b>
-                  <span>Chưa gợi ý được: {hint.text}</span>
+                  <span>{t("Chưa gợi ý được: {0}", t(hint.text))}</span>
                   <div className="map-notes-acts">
-                    <button type="button" onClick={() => { hints.delete(line); seen.delete(line); void scan(true, false); }}>Thử lại</button>
-                    <button type="button" onClick={() => skip(line)}>Bỏ</button>
+                    <button type="button" onClick={() => { hints.delete(line); seen.delete(line); void scan(true, false); }}>{t("Thử lại")}</button>
+                    <button type="button" onClick={() => skip(line)}>{t("Bỏ")}</button>
                   </div>
                 </>
               )}
@@ -277,7 +278,7 @@ const NotesPanel = forwardRef<HTMLElement, Props>(function NotesPanel({ text, on
           ))}
         </ul>
       )}
-      {ready.length > 1 && <button type="button" className="map-notes-all" onClick={() => void add(ready)}>Thêm cả {ready.length} gợi ý</button>}
+      {ready.length > 1 && <button type="button" className="map-notes-all" onClick={() => void add(ready)}>{t("Thêm cả {0} gợi ý", ready.length)}</button>}
     </aside>
   );
 });

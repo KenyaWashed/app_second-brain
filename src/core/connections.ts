@@ -2,6 +2,7 @@
 // Có ba loại: nối bằng tài khoản (ChatGPT, Claude Code, Gemini, OpenRouter), key Claude, và model tự gắn.
 // Cách nối nào được bật là do edition.json, lõi Rust cũng đọc đúng file đó.
 
+import { t } from "./i18n";
 import edition from "../../edition.json";
 import type { ConnectionId, Effort, ModelConfig, Settings } from "./types";
 
@@ -60,7 +61,7 @@ export function modelOf(settings: Settings, id: ConnectionId): string {
 }
 
 const connected = (settings: Settings, hasKey: Keys, plan: boolean): Provider[] =>
-  CONNECTIONS.filter((c) => c.plan === plan && hasKey[c.id]).map((c) => ({ id: c.id, name: c.name, detail: modelOf(settings, c.id) || "tự chọn model" }));
+  CONNECTIONS.filter((c) => c.plan === plan && hasKey[c.id]).map((c) => ({ id: c.id, name: c.name, detail: modelOf(settings, c.id) || t("tự chọn model") }));
 
 const claudeKey = (settings: Settings, hasKey: Keys): Provider[] => (hasKey["claude"] ? [{ id: "claude", name: "Claude", detail: settings.claudeModel }] : []);
 

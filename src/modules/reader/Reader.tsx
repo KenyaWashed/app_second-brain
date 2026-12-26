@@ -9,10 +9,12 @@ import { useStore } from "../../core/store";
 import { openExternal } from "../../core/backend";
 import { dueNotice, dueOf } from "../../core/dates";
 import { branchPercent, branchProgress, branchShape, itemTitle, leafKind, safeUrl } from "../../core/helpers";
+import { t, typeLabel } from "../../core/i18n";
 import type { BrainNode, Item, LeafKind, NodeStatus } from "../../core/types";
 import { STATUS_LABEL } from "../../core/types";
 import { useToday } from "../../core/useToday";
 import "./reader.css";
+import "./en";
 
 interface DrawerProps {
   id: string;
@@ -116,7 +118,7 @@ export function TaskRow({ node, onOpen }: { node: BrainNode; onOpen: (id: string
   return (
     <button type="button" className={"rd-row" + (kind === "done" ? " done" : "")} onClick={() => onOpen(node.id)}>
       <StatusMark kind={kind} />
-      <span>{node.text}<span className="sr-only">, {KIND_LABEL[kind]}</span></span>
+      <span>{node.text}<span className="sr-only">, {t(KIND_LABEL[kind])}</span></span>
     </button>
   );
 }
@@ -137,9 +139,9 @@ function LinkRow({ url }: { url?: string }) {
     <>
       <button type="button" className="rd-link" title={link} onClick={open}>
         <Icon name="external" className="h-4 w-4 shrink-0" />
-        <span><span className="sr-only">Mở link </span>{link.replace(/^https?:\/\//i, "")}</span>
+        <span><span className="sr-only">{t("Mở link")} </span>{link.replace(/^https?:\/\//i, "")}</span>
       </button>
-      {failed && <p className="note" role="alert">Không mở được link này. Kiểm tra lại link ở trang Sửa.</p>}
+      {failed && <p className="note" role="alert">{t("Không mở được link này. Kiểm tra lại link ở trang Sửa.")}</p>}
     </>
   );
 }
@@ -149,7 +151,7 @@ function Summary({ summary, tags, url }: { summary?: string; tags?: string[]; ur
   return (
     <>
       {summary && <p className="rd-text">{summary}</p>}
-      {!!tags?.length && <div className="rd-tags">{tags.map((t) => <span key={t} className="tag">{t}</span>)}</div>}
+      {!!tags?.length && <div className="rd-tags">{tags.map((tag) => <span key={tag} className="tag">{tag}</span>)}</div>}
       <LinkRow key={url} url={url} />
     </>
   );
@@ -181,7 +183,7 @@ export default function Reader({ itemId, onClose, onOpenItem, onEdit, onOpenBoar
 
   // Đổi trạng thái một việc. Bấm lại trạng thái đang chọn thì thôi, để không ghi đè bước hoàn tác trước đó.
   const setStatus = (node: BrainNode, status: NodeStatus) => {
-    if (node.status !== status) void upsert([{ ...node, status }], `Đã đổi "${node.text}" sang ${STATUS_LABEL[status]}`);
+    if (node.status !== status) void upsert([{ ...node, status }], t("Đã đổi \"{0}\" sang {1}", node.text, t(STATUS_LABEL[status])));
   };
 
   const rows = (nodes: BrainNode[]) => nodes.map((n) => <TaskRow key={n.id} node={n} onOpen={onOpenItem} />);
@@ -193,7 +195,7 @@ export default function Reader({ itemId, onClose, onOpenItem, onEdit, onOpenBoar
     <button type="button" className={main ? "pri" : undefined} onClick={() => onEdit(id)}><Icon name="edit" className="h-4 w-4" />{label}</button>
   );
   const boardButton = (branchId: string) => (
-    <button type="button" className="pri" onClick={() => onOpenBoard(branchId)}><Icon name="board" className="h-4 w-4" />Mở bảng việc</button>
+    <button type="button" className="pri" onClick={() => onOpenBoard(branchId)}><Icon name="board" className="h-4 w-4" />{t("Mở bảng task")}</button>
   );
 
   let body = null;
@@ -207,39 +209,39 @@ export default function Reader({ itemId, onClose, onOpenItem, onEdit, onOpenBoar
       <>
         {item.meaning && <p className="rd-lead">{item.meaning}</p>}
         <div className="rd-progress">
-          <span>{total ? `Xong ${done} trên ${total} việc` : "Chưa có việc nào"}</span>
+          <span>{total ? t("Xong {0} trên {1} task", done, total) : t("Chưa có task nào")}</span>
           {total > 0 && <span className="mono">{pct}%</span>}
           <div className="pct-bar" style={{ "--pct": pct + "%" } as CSSProperties} aria-hidden="true" />
         </div>
         <div className="rd-actions">
           {boardButton(item.id)}
-          {editButton(item.id, "Sửa nhánh")}
+          {editButton(item.id, t("Sửa nhánh"))}
         </div>
         {groups.map((g) => {
           const inside = nodes.filter((n) => n.groupId === g.id);
           return (
             <section key={g.id} className="rd-list">
               <h3><button type="button" onClick={() => onOpenItem(g.id)}>{g.name}<Icon name="chevronRight" className="h-3.5 w-3.5 shrink-0" /></button></h3>
-              {inside.length ? rows(inside) : <p className="note">Nhóm này chưa có việc nào.</p>}
+              {inside.length ? rows(inside) : <p className="note">{t("Project này chưa có task nào.")}</p>}
             </section>
           );
         })}
-        {loose.length > 0 && <section className="rd-list"><h3>Chưa vào nhóm</h3>{rows(loose)}</section>}
+        {loose.length > 0 && <section className="rd-list"><h3>{t("Chưa vào project")}</h3>{rows(loose)}</section>}
       </>
     );
   } else if (item?.kind === "group") {
     const inside = brain.nodes.filter((n) => n.groupId === item.id);
     body = (
       <>
-        <p className="rd-path">Nhóm trong {crumb(brain.branches.find((b) => b.id === item.branchId)) ?? "nhánh đã xoá"}{item.deploy && `, ${item.deploy}`}</p>
+        <p className="rd-path">{t("Project trong")} {crumb(brain.branches.find((b) => b.id === item.branchId)) ?? t("nhánh đã xoá")}{item.deploy && `, ${t(item.deploy)}`}</p>
         <LinkRow key={item.id} url={item.url} />
         <div className="rd-actions">
           {boardButton(item.branchId)}
-          {editButton(item.id, "Sửa nhóm")}
+          {editButton(item.id, t("Sửa project"))}
         </div>
         <section className="rd-list">
-          <h3>Việc trong nhóm</h3>
-          {inside.length ? rows(inside) : <p className="note">Nhóm này chưa có việc nào.</p>}
+          <h3>{t("Task trong project")}</h3>
+          {inside.length ? rows(inside) : <p className="note">{t("Project này chưa có task nào.")}</p>}
         </section>
       </>
     );
@@ -249,43 +251,43 @@ export default function Reader({ itemId, onClose, onOpenItem, onEdit, onOpenBoar
     body = (
       <>
         <p className="rd-path">
-          {item.type} trong {crumb(brain.branches.find((b) => b.id === item.branchId)) ?? "nhánh đã xoá"}
+          {t("{0} trong", typeLabel(item.type))} {crumb(brain.branches.find((b) => b.id === item.branchId)) ?? t("nhánh đã xoá")}
           {group && <> › {crumb(group)}</>}
         </p>
-        <div className="rd-status" role="group" aria-label="Trạng thái">
+        <div className="rd-status" role="group" aria-label={t("Trạng thái")}>
           {STATUS_LABEL.map((label, i) => (
             <button key={label} type="button" aria-pressed={item.status === i} onClick={() => setStatus(item, i as NodeStatus)}>
               <StatusMark kind={leafKind({ type: item.type, status: i as NodeStatus })} />
-              {label}
+              {t(label)}
             </button>
           ))}
         </div>
         <div className="rd-due">
-          {dueOf(item) && <span>Deadline</span>}
+          {dueOf(item) && <span>{t("Deadline")}</span>}
           {/* key đổi khi ngăn đóng, để lịch đang mở dở không còn mở sẵn ở lần mở ngăn sau. */}
           <DueField key={found ? item.id : "ngăn đóng"} due={item.due} name={item.text} done={item.status === 2} onSave={(due) => void upsert([{ ...item, due }], dueNotice(item.text, due, today)).catch(() => {})} />
         </div>
         <Summary summary={item.summary} tags={item.tags} url={item.url} />
         <div className="rd-actions">
-          {editButton(item.id, "Sửa", true)}
-          <button type="button" className="ghost" onClick={() => { void remove([item.id], `Đã xoá "${item.text}"`); onClose(); }}><Icon name="trash" className="h-4 w-4" />Xoá</button>
+          {editButton(item.id, t("Sửa"), true)}
+          <button type="button" className="ghost" onClick={() => { void remove([item.id], t("Đã xoá \"{0}\"", item.text)); onClose(); }}><Icon name="trash" className="h-4 w-4" />{t("Xoá")}</button>
         </div>
-        {near.length > 0 && <section className="rd-list"><h3>Cùng nhóm {group?.name}</h3>{rows(near)}</section>}
+        {near.length > 0 && <section className="rd-list"><h3>{t("Cùng project {0}", group?.name ?? "")}</h3>{rows(near)}</section>}
       </>
     );
   } else if (item?.kind === "news") {
     const near = brain.news.filter((n) => !n.read && n.topic === item.topic && n.id !== item.id);
     body = (
       <>
-        <p className="rd-path">{item.topic} từ {item.source}, {item.minutes} phút đọc{item.read && ", đã đọc"}</p>
+        <p className="rd-path">{t("{0} từ {1}, {2} phút đọc", t(item.topic), item.source, item.minutes)}{item.read && t(", đã đọc")}</p>
         <Summary summary={item.summary} tags={item.tags} url={item.url} />
         <div className="rd-actions">
-          {!item.read && <button type="button" className="pri" onClick={() => { void upsert([{ ...item, read: true }], `Đã đọc "${item.title}"`); onClose(); }}><Icon name="check" className="h-4 w-4" />Đánh dấu đã đọc</button>}
-          {editButton(item.id, "Sửa", item.read)}
+          {!item.read && <button type="button" className="pri" onClick={() => { void upsert([{ ...item, read: true }], t("Đã đọc \"{0}\"", item.title)); onClose(); }}><Icon name="check" className="h-4 w-4" />{t("Đánh dấu đã đọc")}</button>}
+          {editButton(item.id, t("Sửa"), item.read)}
         </div>
         {near.length > 0 && (
           <section className="rd-list">
-            <h3>Bài chưa đọc cùng chủ đề</h3>
+            <h3>{t("Bài chưa đọc cùng chủ đề")}</h3>
             {near.map((n) => <NewsRow key={n.id} title={n.title} minutes={n.minutes} onOpen={() => onOpenItem(n.id)} />)}
           </section>
         )}
@@ -295,7 +297,7 @@ export default function Reader({ itemId, onClose, onOpenItem, onEdit, onOpenBoar
 
   const title = item ? itemTitle(item) : "";
   return (
-    <Drawer id="reader" open={!!found} titleId="reader-title" closeLabel="Đóng ngăn đọc" contentKey={itemId} onClose={onClose}>
+    <Drawer id="reader" open={!!found} titleId="reader-title" closeLabel={t("Đóng ngăn đọc")} contentKey={itemId} onClose={onClose}>
       {item?.kind === "branch" && <StrandFigure shape={branchShape(item)} className="rd-figure" />}
       <h2 id="reader-title" className={"rd-title" + (title.length > 90 ? " long" : "")}>{title}</h2>
       {body}
@@ -308,7 +310,7 @@ export function NewsRow({ title, minutes, onOpen }: { title: string; minutes: nu
   return (
     <button type="button" className="rd-row" onClick={onOpen}>
       <span>{title}</span>
-      <span className="rd-num">{minutes} phút</span>
+      <span className="rd-num">{t("{0} phút", minutes)}</span>
     </button>
   );
 }

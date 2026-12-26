@@ -14,4 +14,5 @@ Task xong thì chuyển thư mục vào `_ai/archive/` và xoá dòng ở đây.
 | TASK-news-paper-moi-ngay | News tự lấy paper mới mỗi ngày, có bộ lọc và tóm tắt tiếng Việt | Claude | chờ đánh giá |
 | TASK-ban-do-noi-phan-dang-chon | Bản đồ: đứng ở một khung thì thứ phía sau mờ đi, phần đang chọn nổi lên | Claude | chờ đánh giá |
 | TASK-ban-do-o-ghi-chu | Bản đồ: ô ghi chú bên phải, AI đọc và gợi ý chỗ xếp vào bộ não | Claude | chờ đánh giá |
+| TASK-project-task-luu-tru-ngon-ngu | Nhóm thành Project, Việc thành Task, tự lưu trữ project đã xong, trang AI thành Cài đặt, thêm tiếng Anh | Claude | chờ đánh giá |
 | TASK-hop-hoi-theo-kieu-app | Hộp hỏi lại (xoá, đăng xuất) theo kiểu của app thay cho hộp trắng của hệ thống | Claude | chờ đánh giá |

@@ -2,6 +2,7 @@
 // ô chọn deadline dùng bản nhỏ. Bàn phím: mũi tên đi từng ngày, Home và End về đầu và cuối tuần,
 // Page Up và Page Down đổi tháng, Enter chọn.
 
+import { t } from "../i18n";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import Icon from "./Icon";
 import { addDays, longDay, monthOf, monthTitle, monthWeeks, moveInMonths, shiftMonth, WEEK_HEAD } from "../dates";
@@ -69,13 +70,13 @@ export default function Month({ month, today, picked, onMonth, onPick, home, foc
     <div className={"mo" + (className ? " " + className : "")}>
       <div className="mo-head">
         <strong aria-live="polite">{monthTitle(month)}</strong>
-        {home && month !== monthOf(today) && <button type="button" className="ghost" onClick={goHome}>Về hôm nay</button>}
-        <button type="button" className="icon-btn" onClick={() => onMonth(shiftMonth(month, -1))} aria-label="Tháng trước" title="Tháng trước"><Icon name="arrowLeft" /></button>
-        <button type="button" className="icon-btn" onClick={() => onMonth(shiftMonth(month, 1))} aria-label="Tháng sau" title="Tháng sau"><Icon name="arrowRight" /></button>
+        {home && month !== monthOf(today) && <button type="button" className="ghost" onClick={goHome}>{t("Về hôm nay")}</button>}
+        <button type="button" className="icon-btn" onClick={() => onMonth(shiftMonth(month, -1))} aria-label={t("Tháng trước")} title={t("Tháng trước")}><Icon name="arrowLeft" /></button>
+        <button type="button" className="icon-btn" onClick={() => onMonth(shiftMonth(month, 1))} aria-label={t("Tháng sau")} title={t("Tháng sau")}><Icon name="arrowRight" /></button>
       </div>
       <div ref={gridRef} className="mo-grid" role="grid" aria-label={monthTitle(month)} onKeyDown={onKeyDown}>
         <div className="mo-week mo-names" role="row">
-          {WEEK_HEAD.map((d) => <span key={d.short} role="columnheader" aria-label={d.full}>{d.short}</span>)}
+          {WEEK_HEAD.map((d) => <span key={d.short} role="columnheader" aria-label={t(d.full)}>{t(d.short)}</span>)}
         </div>
         {weeks.map((week) => (
           <div key={week[0]} className="mo-week" role="row">
@@ -90,7 +91,7 @@ export default function Month({ month, today, picked, onMonth, onPick, home, foc
                   className={"mo-day" + (monthOf(day) === month ? "" : " is-out") + (day < today ? " is-past" : "")}
                   aria-selected={day === picked}
                   aria-current={day === today ? "date" : undefined}
-                  aria-label={longDay(day) + (day === today ? ", hôm nay" : "") + (extra ? ", " + extra : "")}
+                  aria-label={longDay(day) + (day === today ? t(", hôm nay") : "") + (extra ? ", " + extra : "")}
                   tabIndex={day === stop ? 0 : -1}
                   onFocus={() => setCursor(day)}
                   onClick={(e) => onPick(day, e.detail === 0)} // detail = 0 nghĩa là bấm bằng bàn phím

@@ -2,6 +2,7 @@
 // Trên Windows và Linux, lõi Rust bỏ thanh tiêu đề của hệ điều hành rồi đặt __KENYA_FRAME__ (xem lib.rs).
 // Không có biến đó (trình duyệt, macOS, điện thoại) thì các nút không hiện.
 
+import { t } from "../i18n";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useEffect, useState } from "react";
 import Brand from "../ui/Brand";
@@ -39,14 +40,14 @@ export default function WindowButtons() {
   if (!ownFrame) return null;
   const win = getCurrentWindow();
   return (
-    <div className="win-buttons" role="group" aria-label="Cửa sổ">
-      <button type="button" onClick={() => win.minimize().catch(complain)} aria-label="Thu nhỏ" title="Thu nhỏ">
+    <div className="win-buttons" role="group" aria-label={t("Cửa sổ")}>
+      <button type="button" onClick={() => win.minimize().catch(complain)} aria-label={t("Thu nhỏ")} title={t("Thu nhỏ")}>
         <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5.5h10" /></svg>
       </button>
-      <button type="button" onClick={() => win.toggleMaximize().catch(complain)} aria-label={full ? "Về cỡ cũ" : "Phóng to"} title={full ? "Về cỡ cũ" : "Phóng to"}>
+      <button type="button" onClick={() => win.toggleMaximize().catch(complain)} aria-label={full ? t("Về cỡ cũ") : t("Phóng to")} title={full ? t("Về cỡ cũ") : t("Phóng to")}>
         <svg viewBox="0 0 10 10" aria-hidden="true"><path d={full ? "M2.5 2.5v-2h7v7h-2M.5 2.5h7v7h-7z" : "M.5.5h9v9h-9z"} /></svg>
       </button>
-      <button type="button" className="win-close" onClick={() => win.close().catch(complain)} aria-label="Đóng" title="Đóng">
+      <button type="button" className="win-close" onClick={() => win.close().catch(complain)} aria-label={t("Đóng")} title={t("Đóng")}>
         <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M.5.5l9 9M9.5.5l-9 9" /></svg>
       </button>
     </div>

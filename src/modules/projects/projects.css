@@ -39,7 +39,8 @@
   padding-right: 0;
 }
 
-.pj-col h2 {
+.pj-col h2,
+.pj-arch h2 {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -56,7 +57,8 @@
   font-weight: 400;
 }
 
-.pj-col ul {
+.pj-col ul,
+.pj-arch ul {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -197,6 +199,23 @@
   .pj-task:focus-within .pj-acts {
     opacity: 1;
   }
+}
+
+/* Tab Lưu trữ: mỗi project đã đóng một khối, xếp thành cột tuỳ bề ngang. display: grid của bảng thắng thuộc tính hidden, nên phải tự ẩn. */
+.pj-board[hidden] {
+  display: none;
+}
+
+.pj-archive {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  gap: 44px 56px;
+}
+
+.pj-arch h2 .pj-name {
+  flex: 1;
+  font-size: 15px;
+  font-weight: inherit;
 }
 
 /* Chưa có nhánh nào. */

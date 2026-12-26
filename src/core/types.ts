@@ -147,6 +147,8 @@ export interface Settings {
   supabaseAnonKey: string;
   syncEmail: string;
   theme: "dark" | "light";
+  /** Ngôn ngữ của giao diện. Bản cài đặt cũ không có, thiếu là tiếng Việt. Đọc qua t() trong i18n.ts. */
+  lang?: "vi" | "en";
   /** Đã xem trang giới thiệu. */
   welcomed: boolean;
   /** Bảng tin paper. Bản cài đặt cũ không có, đọc qua paperPrefs trong src/modules/news/papers.ts. */

@@ -5,6 +5,7 @@ Thư mục `src/modules/progress/`. Class CSS có tiền tố `pg-`.
 ## File
 
 - `ProgressView.tsx`: lịch tháng bên trái, danh sách việc theo deadline bên phải. Bấm một ngày thì bên phải chỉ còn việc của ngày đó và ô thêm việc cho ngày đó.
+- `en.ts`: bản tiếng Anh cho chữ của trang, kể cả tên mục trong `GROUPS` và chữ trạng thái trong `KIND_WORD`.
 - `progress.css`: toàn bộ CSS của trang.
 
 Lịch và ô chọn ngày nằm ở core vì nhiều trang dùng: `src/core/ui/Month.tsx`, `src/core/ui/Due.tsx`, phần tính ở `src/core/dates.ts`.
@@ -19,7 +20,7 @@ Lịch và ô chọn ngày nằm ở core vì nhiều trang dùng: `src/core/ui/
 - Mục "Chưa có deadline" hiện 6 việc đầu, mục "Đã xong" gập sẵn. Có nút hiện thêm.
 - Đổi deadline bằng bàn phím thì con trỏ đi theo việc đó sang mục mới (`focusNext`). Đánh dấu xong bằng bàn phím thì con trỏ sang việc nằm kề, vì việc vừa xong đã xuống mục "Đã xong" đang gập. Riêng khi đang xem một ngày, dòng đó vẫn còn trong danh sách của ngày (xuống cuối), nên con trỏ đi theo nó.
 - Lịch (`Month.tsx`) chỉ hẹn đưa con trỏ vào ô ngày khi phải sang tháng khác. Ngày cần tới nằm trong tháng đang hiện thì nó gọi `focus` ngay. Đừng đổi về hẹn cho mọi trường hợp: hẹn mà không có lần vẽ nào thì lần vẽ sau đó lịch giật con trỏ khỏi ô đang gõ.
-- Mỗi ô ngày hiện tối đa vài việc, phần còn lại là "+N việc". Bấm ô ngày để xem hết.
+- Mỗi ô ngày hiện tối đa vài việc, phần còn lại là "+N task". Bấm ô ngày để xem hết.
 - Hẹp hơn 1000px thì lịch đứng trên, danh sách đứng dưới. Trên điện thoại ô ngày chỉ còn dấu trạng thái.
 - Quá hạn nhận ra bằng dấu tam giác cảnh báo và chữ "Quá N ngày", không bằng màu.
 

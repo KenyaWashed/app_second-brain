@@ -3,6 +3,7 @@
 
 import { useMemo } from "react";
 import { readyProviders } from "../../core/connections";
+import { t } from "../../core/i18n";
 import { useStore } from "../../core/store";
 import { buildGraph, type Layers, type MapGraph } from "./scene/graph";
 
@@ -11,6 +12,6 @@ export function useGraph(layers: Layers): MapGraph {
   const { brain, settings, hasKey } = useStore();
   return useMemo(() => {
     const names = readyProviders(settings, hasKey).map((p) => p.name);
-    return buildGraph(brain, layers, names.length ? names : ["Chưa nối AI"]);
+    return buildGraph(brain, layers, names.length ? names : [t("Chưa nối AI")]);
   }, [brain, layers, settings, hasKey]);
 }

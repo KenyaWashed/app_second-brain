@@ -5,12 +5,14 @@
 import { useSyncExternalStore } from "react";
 import { aiChat, aiStop, fetchPapers, loadPapers, savePapers } from "../../core/backend";
 import { providerOrder, readyProviders, type Provider } from "../../core/connections";
+import { t } from "../../core/i18n";
 import { errorText } from "../../core/routing";
 import type { Brain, Paper, Settings } from "../../core/types";
 import {
   applyDigest, BATCH, cleanPaper, daysToAsk, DIGEST_PER_RUN, DIGEST_STYLE, DIGEST_TOKENS, digestPrompt, EVERY_MS, FIRST_DAYS, focusOf,
   markNoted, mergeFetched, missedDigest, needDigest, needNotes, nextRun, NOTE_CHUNK, NOTE_ROUNDS, paperPrefs, prunePapers, readDigest, shortDate, utcDay, type Digest, type Merged,
 } from "./papers";
+import "./en";
 
 export interface Feed {
   loaded: boolean;
@@ -43,8 +45,9 @@ const PAUSE_MS = 12 * 60 * 60 * 1000; // lượt tự động hỏng hẳn thì 
 // Paper vừa gửi mà không có tóm tắt thì lượt tự động chờ chừng này mới gửi lại. Lượt kế tới sau một phút, không chờ thì
 // AI trục trặc vài phút là một paper đã bị gửi đủ số lần và bị bỏ hẳn. Ngắn hơn EVERY_MS để lần cập nhật sau gửi lại được.
 const COOL_MS = EVERY_MS - 60 * 60 * 1000;
-const PAUSED_NOTE = 'Việc tự tóm tắt đang tạm nghỉ vì AI chưa tóm tắt được. App tự thử lại sau nửa ngày, hoặc bấm "Tóm tắt tiếp" để thử ngay.';
-const UNSAVED_NOTE = "Chưa lưu được tóm tắt xuống máy, app sẽ thử lưu lại: ";
+// Hai câu ghi chú là hàm chứ không phải hằng, vì ngôn ngữ đổi được khi app đang chạy.
+const pausedNote = (): string => t("Việc tự tóm tắt đang tạm nghỉ vì AI chưa tóm tắt được. App tự thử lại sau nửa ngày, hoặc bấm {0} để thử ngay.", `"${t("Tóm tắt tiếp")}"`);
+const unsavedNote = (why: string): string => t("Chưa lưu được tóm tắt xuống máy, app sẽ thử lưu lại: {0}", why);
 
 let state: Feed = EMPTY;
 let loading: Promise<void> | null = null;
@@ -61,6 +64,7 @@ const tried = new Map<string, number>(); // lúc gần nhất một paper đư�
 let pausedAt = 0; // lúc lượt tóm tắt tự động gần nhất hỏng hẳn (mấy lô liền không AI nào cho được tóm tắt). 0 là không nghỉ
 let fetchNotes: string[] = []; // ghi chú của lần cập nhật gần nhất
 let digestNote = ""; // ghi chú của lượt tóm tắt gần nhất. Lượt sau chạy thì thay, nên câu cũ không nằm lại khi AI đã chạy được
+let digestUnsaved = false; // digestNote đang là câu "chưa lưu được". Nhớ riêng, vì chữ của câu đổi theo ngôn ngữ nên không dò lại được
 
 function set(patch: Partial<Feed>): void {
   state = { ...state, ...patch };
@@ -83,7 +87,7 @@ export function useFeed(): Feed {
 export function loadFeed(): Promise<void> {
   loading ??= loadPapers()
     .then((saved) => set({ loaded: true, papers: saved.papers.flatMap((p) => cleanPaper(p) ?? []), at: saved.at }))
-    .catch((err) => set({ loaded: true, error: "Không đọc được các paper đã lưu: " + errorText(err) }));
+    .catch((err) => set({ loaded: true, error: t("Không đọc được các paper đã lưu: {0}", errorText(err)) }));
   return loading;
 }
 
@@ -100,7 +104,7 @@ const autoTodo = (now: number): Paper[] => needDigest(state.papers).filter((p) =
 export const digestReady = (now = Date.now()): number => autoTodo(now).length;
 
 /** Các dòng ghi chú đang hiện: của lần cập nhật gần nhất, của lượt tóm tắt gần nhất, và câu báo đang nghỉ. */
-const notesFor = (hold: Feed["hold"]): string[] => [...fetchNotes, ...(digestNote ? [digestNote] : []), ...(hold === "pause" ? [PAUSED_NOTE] : [])];
+const notesFor = (hold: Feed["hold"]): string[] => [...fetchNotes, ...(digestNote ? [digestNote] : []), ...(hold === "pause" ? [pausedNote()] : [])];
 
 /** Các AI tóm tắt được ngay lúc này, đúng thứ tự app vẫn hỏi. */
 export function digestProviders(ctx: FeedContext): Provider[] {
@@ -153,7 +157,7 @@ export async function refreshFeed(ctx: FeedContext): Promise<void> {
   // Một lần cập nhật mới thì việc tự tóm tắt chạy lại, kể cả khi người dùng đã bấm Dừng ở lượt trước.
   const hold = state.hold === "stop" ? "" : state.hold;
   fetchNotes = [];
-  set({ busy: "fetch", step: "Đang lấy paper mới", error: "", notes: notesFor(hold), tried: started, done: 0, total: 0, hold });
+  set({ busy: "fetch", step: t("Đang lấy paper mới"), error: "", notes: notesFor(hold), tried: started, done: 0, total: 0, hold });
 
   const notes: string[] = [];
   const changed = new Map<string, Paper>();
@@ -171,7 +175,7 @@ export async function refreshFeed(ctx: FeedContext): Promise<void> {
     let filled = 0, asked = 0, failedDays = 0, lastError: unknown = null;
     for (const day of daysToAsk(papers, today)) {
       if (stopping || (first && filled >= FIRST_DAYS)) break; // lần đầu chỉ lấy vài ngày gần nhất
-      set({ step: `Đang lấy paper ngày ${shortDate(day)}` });
+      set({ step: t("Đang lấy paper ngày {0}", shortDate(day)) });
       asked++;
       try {
         const got = await fetchPapers({ kind: "daily", day });
@@ -183,22 +187,22 @@ export async function refreshFeed(ctx: FeedContext): Promise<void> {
       }
     }
     if (asked > 0 && failedDays === asked) throw lastError;
-    if (failedDays) notes.push("Có ngày chưa lấy được, lần cập nhật sau sẽ thử lại.");
+    if (failedDays) notes.push(t("Có ngày chưa lấy được, lần cập nhật sau sẽ thử lại."));
 
     if (!stopping) {
-      set({ step: "Đang lấy các paper đang hot" });
+      set({ step: t("Đang lấy các paper đang hot") });
       try {
         take(mergeFetched(papers, await fetchPapers({ kind: "hot" }), "hot", today));
       } catch (err) {
         console.warn("[news] không lấy được danh sách hot:", err);
-        notes.push("Chưa lấy được danh sách đang hot trên Hugging Face.");
+        notes.push(t("Chưa lấy được danh sách đang hot trên Hugging Face."));
       }
     }
 
     let arxivDown = false;
     for (const topic of ["slm", "merge"] as const) {
       if (stopping || arxivDown) break;
-      set({ step: `Đang tìm paper mới về ${topic === "slm" ? "SLM" : "model merging"} trên arXiv` });
+      set({ step: t("Đang tìm paper mới về {0} trên arXiv", topic === "slm" ? "SLM" : "model merging") });
       try {
         take(mergeFetched(papers, await askArxiv(() => fetchPapers({ kind: "topic", topic })), topic, today));
       } catch (err) {
@@ -210,7 +214,7 @@ export async function refreshFeed(ctx: FeedContext): Promise<void> {
     for (let round = 0; round < NOTE_ROUNDS && !stopping && !arxivDown; round++) {
       const ids = waiting.slice(round * NOTE_CHUNK, (round + 1) * NOTE_CHUNK);
       if (!ids.length) break;
-      set({ step: "Đang xem paper nào có ghi tên hội nghị" });
+      set({ step: t("Đang xem paper nào có ghi tên hội nghị") });
       try {
         take(markNoted(papers, ids, await askArxiv(() => fetchPapers({ kind: "notes", ids }))));
       } catch (err) {
@@ -218,10 +222,10 @@ export async function refreshFeed(ctx: FeedContext): Promise<void> {
         arxivDown = true;
       }
     }
-    if (arxivDown) notes.push("arXiv chưa trả lời, nên mục SLM, Model merging và Hội nghị lớn có thể thiếu paper mới.");
+    if (arxivDown) notes.push(t("arXiv chưa trả lời, nên mục SLM, Model merging và Hội nghị lớn có thể thiếu paper mới."));
     ok = !stopping;
   } catch (err) {
-    error = `Chưa cập nhật được: ${errorText(err)}.` + (papers.length ? " Danh sách bên dưới là của lần trước." : "");
+    error = papers.length ? t("Chưa cập nhật được: {0}. Danh sách bên dưới là của lần trước.", errorText(err)) : t("Chưa cập nhật được: {0}.", errorText(err));
   }
 
   // Lấy được tới đâu lưu tới đó. Mốc "đã cập nhật" chỉ ghi khi chạy trọn, để lần hỏng được thử lại sớm.
@@ -234,7 +238,7 @@ export async function refreshFeed(ctx: FeedContext): Promise<void> {
     await store([...changed.values()].filter((p) => keptIds.has(p.id)), gone, at, kept);
     set({ papers: kept, at: at ?? state.at });
   } catch (err) {
-    error = "Lấy được paper nhưng chưa lưu được, lần cập nhật sau sẽ lưu lại: " + errorText(err);
+    error = t("Lấy được paper nhưng chưa lưu được, lần cập nhật sau sẽ lưu lại: {0}", errorText(err));
   }
   fetchNotes = notes;
   set({ busy: "", step: "", error, notes: notesFor(state.hold) });
@@ -248,6 +252,7 @@ export async function digestFeed(ctx: FeedContext): Promise<void> {
   await loadFeed();
   if (state.busy) return;
   digestNote = "";
+  digestUnsaved = false;
   set({ notes: notesFor(""), hold: "" });
   await digest(ctx, DIGEST_PER_RUN, true);
 }
@@ -283,13 +288,16 @@ async function digest(ctx: FeedContext, limit: number, manual: boolean): Promise
   if (unsaved.size || unsavedGone.size) {
     let error = "";
     stopping = false;
-    set({ busy: "digest", step: "Đang lưu xuống máy", done: 0, total: 0 });
+    set({ busy: "digest", step: t("Đang lưu xuống máy"), done: 0, total: 0 });
     try {
       await store([], [], null, state.papers);
     } catch (err) {
       error = errorText(err);
     }
-    if (error || digestNote.startsWith(UNSAVED_NOTE)) digestNote = error ? UNSAVED_NOTE + error : "";
+    if (error || digestUnsaved) {
+      digestNote = error ? unsavedNote(error) : "";
+      digestUnsaved = !!error;
+    }
     set({ busy: "", step: "", notes: notesFor(state.hold) });
     if (error || stopping) return;
   }
@@ -304,12 +312,13 @@ async function digest(ctx: FeedContext, limit: number, manual: boolean): Promise
   const focus = focusOf(paperPrefs(ctx.settings), ctx.brain);
   const strikes = new Map<string, number>();
   const suspects: { batch: Paper[]; blank: boolean }[] = []; // các lô hỏng. `blank`: có AI trả lời mà không có tóm tắt nào. Cuối lượt mới biết có tính không
-  let down = 0, got = 0, problem = "", gaveUp = false;
+  let down = 0, got = 0, problem = "", gaveUp = false, saveFailed = false;
   stopping = false;
   digestNote = "";
+  digestUnsaved = false;
   if (!manual) pausedAt = 0; // tới được đây là đã hết hạn nghỉ
   const open = state.hold === "pause" ? "" : state.hold;
-  set({ busy: "digest", step: "Đang tóm tắt bằng tiếng Việt", done: 0, total: todo.length, hold: open, notes: notesFor(open) });
+  set({ busy: "digest", step: t("Đang tóm tắt bằng tiếng Việt"), done: 0, total: todo.length, hold: open, notes: notesFor(open) });
 
   for (let from = 0; from < todo.length && !stopping && order.length; from += BATCH) {
     const batch = todo.slice(from, from + BATCH);
@@ -327,12 +336,12 @@ async function digest(ctx: FeedContext, limit: number, manual: boolean): Promise
           strikes.delete(provider.id);
           break;
         }
-        why = `${provider.name} không trả lại tóm tắt nào cho lô vừa hỏi.`;
+        why = t("{0} không trả lại tóm tắt nào cho lô vừa hỏi.", provider.name);
         blank = !stopping;
       } catch (err) {
         if (stopping) break; // chương trình AI vừa bị tắt vì người dùng bấm Dừng, không phải lỗi của nó
         console.warn("[news] AI chưa tóm tắt được:", provider.name, err);
-        why = `${provider.name} chưa tóm tắt được: ${errorText(err)}`;
+        why = t("{0} chưa tóm tắt được: {1}", provider.name, errorText(err));
       }
       if (stopping) break;
       problem = why;
@@ -370,7 +379,8 @@ async function digest(ctx: FeedContext, limit: number, manual: boolean): Promise
     try {
       await store(changed, [], null, papers);
     } catch (err) {
-      problem = UNSAVED_NOTE + errorText(err);
+      problem = unsavedNote(errorText(err));
+      saveFailed = true;
       break;
     }
   }
@@ -400,7 +410,8 @@ async function digest(ctx: FeedContext, limit: number, manual: boolean): Promise
     try {
       await store(changed, [], null, papers);
     } catch (err) {
-      problem = UNSAVED_NOTE + errorText(err);
+      problem = unsavedNote(errorText(err));
+      saveFailed = true;
     }
   }
   if (got > 0) pausedAt = 0;
@@ -408,6 +419,7 @@ async function digest(ctx: FeedContext, limit: number, manual: boolean): Promise
   // Người dùng bấm thử lúc đang nghỉ mà vẫn không được gì thì việc tự tóm tắt nghỉ tiếp cho hết hạn cũ.
   const hold = state.hold === "stop" ? "stop" : within(pausedAt, PAUSE_MS, ended) ? "pause" : "";
   digestNote = problem;
+  digestUnsaved = saveFailed;
   set({ busy: "", step: "", hold, notes: notesFor(hold) });
 }
 
@@ -417,5 +429,5 @@ export function stopFeed(): void {
   stopping = true;
   if (state.busy === "digest") void aiStop().catch(() => {});
   // Đặt cả lúc đang lấy paper: không thì một phút sau lượt tự động lại gọi AI, bấm Dừng thành vô nghĩa.
-  set({ step: "Đang dừng", hold: "stop", notes: notesFor("stop") });
+  set({ step: t("Đang dừng"), hold: "stop", notes: notesFor("stop") });
 }

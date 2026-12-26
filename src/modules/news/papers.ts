@@ -3,7 +3,9 @@
 // Không gọi mạng, không đụng React, nên có test riêng: tests/papers.test.ts.
 
 import { addDays, dayKey } from "../../core/dates";
+import { t } from "../../core/i18n";
 import type { Brain, NewsItem, Paper, PaperLabel, PaperPrefs, PaperSource, Settings } from "../../core/types";
+import "./en";
 
 /* ---------- Các con số của lịch ---------- */
 
@@ -231,22 +233,23 @@ export function nextRunShown(at: number, tried: number, now: number): number {
 
 /** Dòng nhắc trên trang News khi còn paper chưa có tóm tắt tiếng Việt, và chữ trên nút đứng cạnh. */
 export function waitLine(o: { waiting: number; ready: number; canAsk: boolean; ai: boolean; auto: boolean; hold: "" | "stop" | "pause" }): { text: string; button: string } {
-  const left = `${o.waiting} paper chưa có tóm tắt tiếng Việt`;
-  if (!o.canAsk) return { text: `${o.waiting} paper còn tóm tắt tiếng Anh, vì chưa nối AI nào.`, button: "Nối AI" };
+  // Mỗi trường hợp là một câu trọn, không ghép từ mảnh, để bản tiếng Anh xếp chữ theo cách của nó.
+  const n = o.waiting, more = t("Tóm tắt tiếp");
+  if (!o.canAsk) return { text: t("{0} paper còn tóm tắt tiếng Anh, vì chưa nối AI nào.", n), button: t("Nối AI") };
   // Lần cập nhật kế tiếp gỡ lệnh dừng. Tắt tự cập nhật hoặc tắt tự tóm tắt thì không có lúc đó, chỉ còn nút bấm.
-  if (o.hold === "stop") return { text: `Bạn đã bấm Dừng. Còn ${left}` + (o.ai && o.auto ? ", app tóm tắt tiếp sau lần cập nhật tới." : "."), button: "Tóm tắt tiếp" };
-  if (!o.ai) return { text: `${left}. Việc tự tóm tắt đang tắt.`, button: "Tóm tắt tiếp" };
-  if (o.hold === "pause") return { text: `${left}.`, button: "Tóm tắt tiếp" }; // dòng ghi chú ngay trên đã nói vì sao đang nghỉ
+  if (o.hold === "stop") return { text: o.ai && o.auto ? t("Bạn đã bấm Dừng. Còn {0} paper chưa có tóm tắt tiếng Việt, app tóm tắt tiếp sau lần cập nhật tới.", n) : t("Bạn đã bấm Dừng. Còn {0} paper chưa có tóm tắt tiếng Việt.", n), button: more };
+  if (!o.ai) return { text: t("{0} paper chưa có tóm tắt tiếng Việt. Việc tự tóm tắt đang tắt.", n), button: more };
+  if (o.hold === "pause") return { text: t("{0} paper chưa có tóm tắt tiếng Việt.", n), button: more }; // dòng ghi chú ngay trên đã nói vì sao đang nghỉ
   // `ready` là số paper lượt tự động kế tiếp sẽ gửi. Bằng 0 là mọi paper còn lại vừa được gửi mà không có tóm tắt.
-  if (o.ready === 0) return { text: `${left}. AI vừa không tóm tắt được các paper này, app sẽ thử lại sau.`, button: "Tóm tắt tiếp" };
-  return { text: `${left}. App tự tóm tắt tiếp trong vòng một phút.`, button: "Tóm tắt ngay" };
+  if (o.ready === 0) return { text: t("{0} paper chưa có tóm tắt tiếng Việt. AI vừa không tóm tắt được các paper này, app sẽ thử lại sau.", n), button: more };
+  return { text: t("{0} paper chưa có tóm tắt tiếng Việt. App tự tóm tắt tiếp trong vòng một phút.", n), button: t("Tóm tắt ngay") };
 }
 
 /* ---------- Phân loại và bộ lọc ---------- */
 
 export type PaperFilter = "all" | "slm" | "merge" | "daily" | "conf" | "hot" | "mine";
 
-/** Các nút lọc, đúng thứ tự trên trang. `about` là mấy dòng giải thích hiện khi chọn mục đó. */
+/** Các nút lọc, đúng thứ tự trên trang. `about` là mấy dòng giải thích hiện khi chọn mục đó. Chữ giữ tiếng Việt, trang gọi t() lúc hiện. */
 export const FILTERS: { id: PaperFilter; label: string; about: string }[] = [
   { id: "all", label: "Tất cả", about: "" },
   { id: "slm", label: "SLM", about: "Small language models: model ngôn ngữ nhỏ, từ vài trăm triệu tới vài tỷ tham số. Làm sao để chúng học tốt, suy luận tốt và chạy được trên máy thường." },
@@ -284,7 +287,7 @@ export function venueOf(note: string): string {
     // vì "ACL 12 pages" không phải năm 2012.
     const after = note.slice(found.index + found[0].length);
     const year = after.match(/^[\s'’`-]{0,3}((?:19|20)\d{2})\b/)?.[1] ?? after.match(/^\s?['’`-]\s?(\d{2})\b/)?.[1];
-    const marks = MARKS.filter(([mark]) => mark.test(note)).map(([, word]) => word);
+    const marks = MARKS.filter(([mark]) => mark.test(note)).map(([, word]) => t(word));
     return [name + (year ? " " + (year.length === 2 ? "20" + year : year) : ""), ...marks].join(", ");
   }
   return "";
@@ -350,7 +353,7 @@ export function groupByDay(list: Paper[]): { day: string; papers: Paper[] }[] {
 /** "Heng You, Jinyi Liu, Haoran Li, +7 tác giả" */
 export function authorLine(p: Paper): string {
   const names = p.authors.slice(0, 3), more = Math.max(p.authorCount, p.authors.length) - names.length;
-  return names.join(", ") + (more > 0 ? `${names.length ? ", " : ""}+${more} tác giả` : "");
+  return names.join(", ") + (more > 0 ? (names.length ? ", " : "") + t("+{0} tác giả", more) : "");
 }
 
 /** "22/12/2026" */
@@ -363,11 +366,11 @@ export function shortDate(day: string): string {
 export function clockText(at: number, now: number): string {
   const when = new Date(at), day = dayKey(when), today = dayKey(new Date(now));
   const time = `${String(when.getHours()).padStart(2, "0")}:${String(when.getMinutes()).padStart(2, "0")}`;
-  if (day === today) return `${time} hôm nay`;
-  if (day === addDays(today, -1)) return `${time} hôm qua`;
-  if (day === addDays(today, 1)) return `${time} ngày mai`;
+  if (day === today) return t("{0} hôm nay", time);
+  if (day === addDays(today, -1)) return t("{0} hôm qua", time);
+  if (day === addDays(today, 1)) return t("{0} ngày mai", time);
   const [, m, d] = day.split("-");
-  return `${time} ngày ${+d}/${+m}`;
+  return t("{0} ngày {1}", time, `${+d}/${+m}`);
 }
 
 /** Các tag của một paper: tên hội nghị (nếu có) rồi tới từ khoá. */
@@ -387,7 +390,7 @@ export const arxivUrl = (id: string): string => `https://arxiv.org/abs/${id}`;
 export function newsFromPaper(p: Paper, id: string): NewsItem {
   return {
     id, kind: "news", title: cut(p.title, 120), topic: "Paper", minutes: 20, source: p.org || "arXiv",
-    url: arxivUrl(p.id), summary: cut(summaryOf(p).text, 400), tags: tagsOf(p).slice(0, 3).map((t) => cut(t, 24)), read: false,
+    url: arxivUrl(p.id), summary: cut(summaryOf(p).text, 400), tags: tagsOf(p).slice(0, 3).map((tag) => cut(tag, 24)), read: false,
   };
 }
 

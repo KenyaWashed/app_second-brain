@@ -1,6 +1,7 @@
 // Hộp hỏi lại trước một việc không hoàn tác được (xoá model, xoá nhánh, đăng xuất). Thay cho confirm() của trình duyệt,
 // vì hộp đó màu trắng, lạc khỏi giao diện của app. Nơi cần hỏi gọi `await ask({...})`, App.tsx gắn <ConfirmHost /> một lần.
 
+import { t } from "../i18n";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import "./confirm.css";
 
@@ -45,7 +46,7 @@ export function ConfirmHost() {
         <h2 id="ask-title">{question.title}</h2>
         {question.detail && <p>{question.detail}</p>}
         <div className="ask-acts">
-          <button type="button" autoFocus onClick={() => answer(false)}>Thôi</button>
+          <button type="button" autoFocus onClick={() => answer(false)}>{t("Thôi")}</button>
           <button type="button" className="pri" onClick={() => answer(true)}>{question.ok}</button>
         </div>
       </div>

@@ -11,8 +11,9 @@ Thư mục `src/core/`, cùng `src/App.tsx` và `src/main.tsx`. Mọi module đ�
 - `useToday.ts`: ngày hôm nay, tự đổi lúc nửa đêm và khi cửa sổ được mở lại.
 - `connections.ts`: các cách nối AI mà bản này có (đọc `edition.json`), `providerOrder` (thứ tự hỏi), `readyProviders`, `hasAi`, `effortOf` (mức suy nghĩ đang dùng của một AI), `modelOf` (model đang chọn của một cách nối, đã bỏ đuôi mức suy nghĩ do bản cũ lưu).
 - `routing.ts`: `routeByKeywords`, `guessFromLink`, `routeWithAi`, `askAboutBrain`, `errorText`.
-- `helpers.ts`: `branchShape`, `leafKind`, `branchPercent`, `branchProgress`, `itemsFromRoute`, `safeUrl`...
-- `nav.ts`: danh sách trang `NAV` và kiểu `ViewName`. Bảy trang: Bản đồ, Cây, Dự án, Tiến độ, News, Sửa, AI.
+- `helpers.ts`: `branchShape`, `leafKind`, `branchPercent`, `branchProgress`, `itemsFromRoute`, `archivedGroupIds` (project đã đóng), `safeUrl`...
+- `nav.ts`: danh sách trang `NAV` và kiểu `ViewName`. Bảy trang: Bản đồ, Cây, Dự án, Tiến độ, News, Sửa, Cài đặt (mã trang vẫn là `ai`).
+- `i18n.ts`: hai ngôn ngữ của giao diện. `t("chữ tiếng Việt", ...giá trị)`, `addWords`, `setLang`, `getLang`, `typeLabel`. `en.ts`: bản tiếng Anh của core.
 - `layout/Topbar.tsx`: top bar và ô tìm nhanh (phím `/`). `layout/WindowButtons.tsx`: ba nút của cửa sổ, và `WindowBar` cho màn hình không có top bar.
 - `ui/Marks.tsx`: `BranchMark`, `StatusMark`, `StrandFigure`, `Ridge`. `ui/Icon.tsx`: biểu tượng. `ui/Toast.tsx`: thông báo có nút Hoàn tác.
 - `usage.ts`: sổ đếm token AI đã dùng. `aiChat` trong `backend.ts` ghi vào sau mỗi câu hỏi, `useUsage()` cho giao diện đọc, `inMillions` viết số theo M.
@@ -30,6 +31,17 @@ Thư mục `src/core/`, cùng `src/App.tsx` và `src/main.tsx`. Mọi module đ�
 - Mở link ngoài: kiểm tra bằng `safeUrl` trước, rồi gọi `openExternal`.
 - Phần trăm của nhánh chỉ tính việc, không tính ý tưởng: dùng `branchPercent`, đừng tự đếm.
 - Việc đang làm và đã xong luôn hiện dấu của trạng thái, kể cả khi loại là "Ý tưởng": dùng `leafKind`.
+
+## Hai ngôn ngữ
+
+- Chữ tiếng Việt là khoá: `t("Thêm")` trả "Thêm" hoặc "Add". Thiếu bản dịch thì hiện chữ gốc.
+- Khoá phải là chuỗi thường trong ngoặc kép, không phải template. Chỗ có biến thì viết `t("Đã thêm {0}", tên)`. `tests/i18n.test.ts` quét mã nguồn và đỏ khi một khoá chưa có bản tiếng Anh.
+- Bản dịch nằm cạnh nơi dùng: `src/core/en.ts` và `src/modules/<tên>/en.ts`, file chính của module `import "./en"` một lần.
+- Gọi `t()` lúc vẽ, không gọi ở đầu file: ngôn ngữ đổi được khi app đang chạy. Hằng số chứa chữ (`NAV`, `STATUS_LABEL`, `EFFORTS`...) giữ chữ tiếng Việt, nơi hiện mới gọi `t(hằng số)`. Test không tự tìm ra các chữ này, thêm hằng số thì thêm bản dịch bằng tay.
+- Giá trị đã lưu hoặc đem so sánh không đổi theo ngôn ngữ: loại `"Việc"`, chủ đề `"Tin tức"`, `"đã deploy"`, `by: "từ khoá"`. Chỉ dịch lúc hiện. Loại của nút hiện qua `typeLabel`.
+- `StoreProvider` gọi `setLang(settings.lang)` ngay trong lúc vẽ, trước mọi trang con. Đổi cài đặt là cả app vẽ lại bằng ngôn ngữ mới.
+- Tên tháng và tên ngày bằng tiếng Anh do `toLocaleDateString("en-GB")` viết, xem `monthTitle` và `longDay` trong `dates.ts`.
+- Lời dặn AI, câu AI trả lời, tóm tắt paper và lỗi từ lõi Rust không dịch.
 
 ## Cần nhớ
 
@@ -57,4 +69,4 @@ Thư mục `src/core/`, cùng `src/App.tsx` và `src/main.tsx`. Mọi module đ�
 
 ## Test
 
-`tests/store.test.ts`, `tests/connections.test.ts`, `tests/helpers.test.ts`, `tests/routing.test.ts`, `tests/dates.test.ts`, `tests/architecture.test.ts`.
+`tests/i18n.test.ts`, `tests/store.test.ts`, `tests/connections.test.ts`, `tests/helpers.test.ts`, `tests/routing.test.ts`, `tests/dates.test.ts`, `tests/architecture.test.ts`.

@@ -6,7 +6,9 @@
 
 import type { Brain, BrainNode, LeafKind, Shape } from "../../../core/types";
 import { AI_SHAPE, NEWS_SHAPE, STATUS_LABEL, TOPICS } from "../../../core/types";
-import { branchPercent, branchShape, leafKind } from "../../../core/helpers";
+import { archivedGroupIds, branchPercent, branchShape, leafKind } from "../../../core/helpers";
+import { t } from "../../../core/i18n";
+import "../en";
 import { clamp, seeded, TAU } from "./math";
 
 /** Lớp nào đang hiện trên bản đồ. */
@@ -71,7 +73,7 @@ export const FRAME_H = 80; // nửa bề cao khung
 export const RING = 345;
 export const NEWS_ID = "@news";
 export const AI_ID = "@ai";
-export const LOOSE_NAME = "Chưa vào nhóm";
+export const LOOSE_NAME = "Chưa vào project";
 
 const ORBIT = 64;
 const EDGE = 90; // nhóm và việc không ra quá mức này, để luôn nằm trong khung
@@ -200,14 +202,16 @@ const briefOf = (summary: string | undefined): string => {
 
 const nodeLeaf = (n: BrainNode): RawGroup["leaves"][number] => {
   const kind = leafKind(n);
-  return { id: n.id, itemId: n.id, name: n.text, note: kind === "idea" ? "Ý tưởng" : STATUS_LABEL[n.status], brief: briefOf(n.summary), kind };
+  return { id: n.id, itemId: n.id, name: n.text, note: kind === "idea" ? t("Ý tưởng") : t(STATUS_LABEL[n.status]), brief: briefOf(n.summary), kind };
 };
 
 /** Các nhóm của mọi nhánh, đi qua danh sách việc đúng một lần để hàng nghìn việc vẫn nhanh. */
 function groupsByBranch(brain: Brain, layers: Layers): Map<string, RawGroup[]> {
   const byBranch = new Map<string, RawGroup[]>(brain.branches.map((b) => [b.id, []]));
   const byGroup = new Map<string, { branchId: string; raw: RawGroup }>();
+  const archived = archivedGroupIds(brain); // project đã xong hết: rời bản đồ, nằm ở tab Lưu trữ của trang Dự án
   for (const g of brain.groups) {
+    if (archived.has(g.id)) continue;
     const raw: RawGroup = { id: g.id, itemId: g.id, name: g.name, leaves: [], done: 0 };
     byBranch.get(g.branchId)?.push(raw);
     byGroup.set(g.id, { branchId: g.branchId, raw });
@@ -215,6 +219,7 @@ function groupsByBranch(brain: Brain, layers: Layers): Map<string, RawGroup[]> {
   const loose = new Map<string, RawGroup>();
   const looseDone = new Map<string, number>(); // việc lẻ đã xong đang ẩn, đếm theo nhánh
   for (const n of brain.nodes) {
+    if (n.groupId && archived.has(n.groupId)) continue; // không rơi vào nhóm giả, cũng không tính là đang ẩn
     const kind = leafKind(n);
     const home = n.groupId ? byGroup.get(n.groupId) : undefined;
     const own = home && home.branchId === n.branchId ? home.raw : undefined;
@@ -230,7 +235,7 @@ function groupsByBranch(brain: Brain, layers: Layers): Map<string, RawGroup[]> {
     }
     // Không có nhóm, hoặc nhóm đã bị xoá: vẫn phải thấy việc đó trên bản đồ.
     let raw = loose.get(n.branchId);
-    if (!raw) loose.set(n.branchId, (raw = { id: "@loose:" + n.branchId, itemId: null, name: LOOSE_NAME, leaves: [], done: 0 }));
+    if (!raw) loose.set(n.branchId, (raw = { id: "@loose:" + n.branchId, itemId: null, name: t(LOOSE_NAME), leaves: [], done: 0 }));
     raw.leaves.push(nodeLeaf(n));
   }
   // Nhóm giả chỉ có khi còn việc lẻ đang hiện: việc lẻ đã xong không tự dựng ra một nhóm trống.
@@ -251,13 +256,13 @@ export function buildGraph(brain: Brain, layers: Layers, aiNames: string[]): Map
   if (layers.news) {
     const unread = brain.news.filter((n) => !n.read);
     const topics = TOPICS.map((topic): RawGroup => ({
-      id: "@topic:" + topic, itemId: null, name: topic, done: 0,
-      leaves: unread.filter((n) => (TOPICS.includes(n.topic) ? n.topic : "Khác") === topic).map((n) => ({ id: n.id, itemId: n.id, name: n.title, note: `${n.source}, ${n.minutes} phút đọc`, brief: briefOf(n.summary), kind: "todo" })),
+      id: "@topic:" + topic, itemId: null, name: t(topic), done: 0,
+      leaves: unread.filter((n) => (TOPICS.includes(n.topic) ? n.topic : "Khác") === topic).map((n) => ({ id: n.id, itemId: n.id, name: n.title, note: t("{0}, {1} phút đọc", n.source, n.minutes), brief: briefOf(n.summary), kind: "todo" })),
     }));
     frames.push({ id: NEWS_ID, kind: "news", itemId: null, name: "News", shape: NEWS_SHAPE, percent: null, ...placeGroups(NEWS_ID, topics.filter((t) => t.leaves.length)) });
   }
   const models = aiNames.map((name, i): RawGroup => ({ id: `@model:${i}`, itemId: null, name, leaves: [], done: 0 }));
-  frames.push({ id: AI_ID, kind: "ai", itemId: null, name: "Trạm AI", shape: AI_SHAPE, percent: null, ...placeGroups(AI_ID, models) });
+  frames.push({ id: AI_ID, kind: "ai", itemId: null, name: t("Trạm AI"), shape: AI_SHAPE, percent: null, ...placeGroups(AI_ID, models) });
 
   // Quá 8 khung thì vừa nới vòng vừa thu khung, để hai khung cạnh nhau không đè lên nhau.
   const crowd = Math.max(1, frames.length / 8);
