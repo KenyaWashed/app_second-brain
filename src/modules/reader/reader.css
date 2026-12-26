@@ -432,10 +432,6 @@
   font-size: 12px;
 }
 
-.rd-welcome {
-  margin-top: 16px;
-}
-
 @media (max-width: 1000px) {
   .rd-panel {
     --rd-pad: 24px;
@@ -479,6 +475,14 @@
     font-size: 30px;
     font-weight: 300;
     letter-spacing: -0.02em;
+  }
+
+  .rd-pages button.is-nested {
+    min-height: 44px;
+    padding-left: 24px;
+    font-size: 20px;
+    font-weight: 400;
+    letter-spacing: 0;
   }
 
   .rd-pages .rd-num {

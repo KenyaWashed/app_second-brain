@@ -12,14 +12,15 @@ Thư mục `src/core/`, cùng `src/App.tsx` và `src/main.tsx`. Mọi module đ�
 - `connections.ts`: các cách nối AI mà bản này có (đọc `edition.json`), `providerOrder` (thứ tự hỏi), `readyProviders`, `hasAi`, `effortOf` (mức suy nghĩ đang dùng của một AI), `modelOf` (model đang chọn của một cách nối, đã bỏ đuôi mức suy nghĩ do bản cũ lưu).
 - `routing.ts`: `routeByKeywords`, `guessFromLink`, `routeWithAi`, `askAboutBrain`, `errorText`.
 - `helpers.ts`: `branchShape`, `leafKind`, `branchPercent`, `branchProgress`, `itemsFromRoute`, `archivedGroupIds` (project đã đóng), `safeUrl`...
-- `nav.ts`: danh sách trang `NAV` và kiểu `ViewName`. Bảy trang: Bản đồ, Cây, Dự án, Tiến độ, News, Sửa, Cài đặt (mã trang vẫn là `ai`).
+- `nav.ts`: năm tab của top bar (`NAV`: Dashboard, Dự án, Tiến độ, News, Settings) và ba trang trong tab Dự án (`PROJECT_PAGES`: Bảng, Cây, Sửa). `tabOf(view)` cho biết một trang thuộc tab nào. Mã trang không đổi theo tên: Dashboard là `map`, Settings là `ai`.
 - `i18n.ts`: hai ngôn ngữ của giao diện. `t("chữ tiếng Việt", ...giá trị)`, `addWords`, `setLang`, `getLang`, `typeLabel`. `en.ts`: bản tiếng Anh của core.
+- `layout/SideNav.tsx`: cột bên của Dự án và Settings (tiền tố `sn-`). Cửa sổ hẹp thì cột thành các hàng tab ngang.
 - `layout/Topbar.tsx`: top bar và ô tìm nhanh (phím `/`). `layout/WindowButtons.tsx`: ba nút của cửa sổ, và `WindowBar` cho màn hình không có top bar.
 - `ui/Marks.tsx`: `BranchMark`, `StatusMark`, `StrandFigure`, `Ridge`. `ui/Icon.tsx`: biểu tượng. `ui/Toast.tsx`: thông báo có nút Hoàn tác.
 - `usage.ts`: sổ đếm token AI đã dùng. `aiChat` trong `backend.ts` ghi vào sau mỗi câu hỏi, `useUsage()` cho giao diện đọc, `inMillions` viết số theo M.
 - `ui/Confirm.tsx`: hộp hỏi lại trước việc không hoàn tác được (tiền tố `ask`). Nơi cần hỏi gọi `await ask({ title, detail, ok })`, `App.tsx` gắn `ConfirmHost` một lần. Không dùng `confirm()` của trình duyệt: hộp đó màu trắng, lạc khỏi giao diện.
 - `ui/Month.tsx`: lịch tháng tự vẽ (tiền tố `mo-`), đi được bằng phím mũi tên, Home, End, PageUp, PageDown. `ui/Due.tsx`: `DueTag` là chữ deadline ngắn, `DueField` là nút mở lịch để đặt, đổi, bỏ deadline (tiền tố `du-`).
-- `ui/Form.tsx`: ô có nhãn và dòng báo kết quả (tiền tố `fm-`). `ui/Account.tsx`: tài khoản đồng bộ. `ui/Connections.tsx`: danh sách cách nối AI (tiền tố `cx-`), mỗi AI đã nối có dòng `cx-now` ghi model đang dùng và tài khoản. Trang AI và trang giới thiệu dùng chung ba thứ này. `ui/Effort.tsx`: ô chọn mức suy nghĩ.
+- `ui/Form.tsx`: ô có nhãn và dòng báo kết quả (tiền tố `fm-`). `ui/Account.tsx`: tài khoản đồng bộ. `ui/Connections.tsx`: danh sách cách nối AI (tiền tố `cx-`), mỗi AI đã nối có dòng `cx-now` ghi model đang dùng và tài khoản. Trang Settings và trang giới thiệu dùng chung ba thứ này. `ui/Effort.tsx`: ô chọn mức suy nghĩ.
 - `styles/`: `tokens.css` (màu), `base.css` (thẻ gốc), `components.css` (`.field`, `.tag`, `.card`, `.pct-bar`, `.page`, `.top`, `.empty`, `.icon-btn`, `button.pri`, `button.ghost`), `index.css` (gộp lại, khai báo Tailwind).
 
 ## Cách dùng
@@ -56,11 +57,11 @@ Thư mục `src/core/`, cùng `src/App.tsx` và `src/main.tsx`. Mọi module đ�
 - `Branch.color` là số thứ tự của hình trong `BRANCH_SHAPES`, không phải màu.
 - `src/App.tsx` có một hàm `sync` dùng cho cả hai đồng hồ (5 phút, và 20 giây sau mỗi lần sửa). Kéo về được gì thì nó đọc lại dữ liệu.
 - Thông báo lỗi (`is-error`) không tự biến mất khi dữ liệu được đọc lại.
-- Khoá localStorage: `kw-items-v1`, `kw-settings-v1`, `kw-papers-v1`. Chỉ dùng khi chạy trong trình duyệt.
+- Khoá localStorage `kw-items-v1`, `kw-settings-v1`, `kw-papers-v1` chỉ dùng khi chạy trong trình duyệt. `kw-side-v1` nhớ cột bên đang mở hay thu gọn, dùng ở cả hai nơi: Cây nhớ riêng vì cần khung rộng.
 - Deadline đọc qua `dueOf`, không đọc thẳng `node.due`: giá trị từ máy khác hoặc JSON nhập vào có thể không phải ngày.
 - `ASK_STYLE` giải thích dấu `@` là deadline, và `askAboutBrain` chỉ kèm dòng "Today" khi có việc mang deadline, để câu hỏi thường không tốn thêm token.
 - `Settings.papers` có thể thiếu ở bản cài đặt cũ. Đọc qua `paperPrefs` trong `src/modules/news/papers.ts`.
-- `src/App.tsx` nghe phím Escape: đứng ở trang khác Bản đồ thì về Bản đồ. Không làm gì khi đang gõ trong ô, khi ngăn đọc, ngăn mục lục, hộp hỏi hay lịch đang mở (chúng dùng Escape để đóng).
+- `src/App.tsx` nghe phím Escape: đứng ở trang khác Dashboard thì về Dashboard. Không làm gì khi đang gõ trong ô, khi ngăn đọc, ngăn mục lục, hộp hỏi hay lịch đang mở (chúng dùng Escape để đóng).
 - `src/App.tsx` gắn `PaperClock` của module news một lần, để lịch lấy paper chạy ở mọi trang.
 - Ô chọn ngày nằm trong ngăn đọc phải có `data-keys`: `Drawer` của reader chặn mọi phím trừ Tab, trừ khi phím rơi vào thẻ có thuộc tính đó.
 - `guessFromLink` trả về id nhánh của dữ liệu mẫu (`comp`, `personal`, `research`, `learn`, `notice`). Nhánh đó có thể đã bị xoá, nơi gọi phải kiểm tra. Xem `settleRoute` trong `src/modules/map/Composer.tsx`.
@@ -69,4 +70,4 @@ Thư mục `src/core/`, cùng `src/App.tsx` và `src/main.tsx`. Mọi module đ�
 
 ## Test
 
-`tests/i18n.test.ts`, `tests/store.test.ts`, `tests/connections.test.ts`, `tests/helpers.test.ts`, `tests/routing.test.ts`, `tests/dates.test.ts`, `tests/architecture.test.ts`.
+`tests/i18n.test.ts`, `tests/nav.test.ts`, `tests/store.test.ts`, `tests/connections.test.ts`, `tests/helpers.test.ts`, `tests/routing.test.ts`, `tests/dates.test.ts`, `tests/architecture.test.ts`.

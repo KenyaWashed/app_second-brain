@@ -279,19 +279,15 @@ export default function TreeView({ onOpenItem }: Props) {
 
   return (
     <div className="tree">
-      <div className="page tree-head">
-        <div className="top">
-          <div>
-            <h1>{t("Cây")}</h1>
-            <p>{t("Bấm tên để đọc, bấm ô cộng trừ để gập nhánh, kéo để dời chỗ.")}</p>
-          </div>
-          <div className="tree-tools" role="toolbar" aria-label={t("Điều khiển sơ đồ")}>
-            <button type="button" className="ghost" onClick={foldAll}>{t("Gập hết")}</button>
-            <button type="button" className="ghost" onClick={() => setFolded(NONE)}>{t("Mở hết")}</button>
-            <button type="button" className="icon-btn" onClick={() => zoomBy(1 / 1.2)} disabled={camera.k <= minZoom} aria-label={t("Thu nhỏ")} title={t("Thu nhỏ")}><Icon name="minus" className="h-4 w-4" /></button>
-            <button type="button" className="icon-btn" onClick={() => zoomBy(1.2)} disabled={camera.k >= MAX_ZOOM} aria-label={t("Phóng to")} title={t("Phóng to")}><Icon name="plus" className="h-4 w-4" /></button>
-            <button type="button" className="ghost" onClick={reset} title={t("Bỏ các chỗ đã kéo tay và căn lại vừa khung")}>{t("Đặt lại")}</button>
-          </div>
+      <div className="tree-head">
+        <h1>{t("Cây")}</h1>
+        <p>{t("Bấm tên để đọc, bấm ô cộng trừ để gập nhánh, kéo để dời chỗ.")}</p>
+        <div className="tree-tools" role="toolbar" aria-label={t("Điều khiển sơ đồ")}>
+          <button type="button" className="ghost" onClick={foldAll}>{t("Gập hết")}</button>
+          <button type="button" className="ghost" onClick={() => setFolded(NONE)}>{t("Mở hết")}</button>
+          <button type="button" className="icon-btn" onClick={() => zoomBy(1 / 1.2)} disabled={camera.k <= minZoom} aria-label={t("Thu nhỏ")} title={t("Thu nhỏ")}><Icon name="minus" className="h-4 w-4" /></button>
+          <button type="button" className="icon-btn" onClick={() => zoomBy(1.2)} disabled={camera.k >= MAX_ZOOM} aria-label={t("Phóng to")} title={t("Phóng to")}><Icon name="plus" className="h-4 w-4" /></button>
+          <button type="button" className="ghost" onClick={reset} title={t("Bỏ các chỗ đã kéo tay và căn lại vừa khung")}>{t("Đặt lại")}</button>
         </div>
       </div>
 

@@ -1,5 +1,5 @@
 // Top bar: tên app, các trang, ô tìm nhanh, nút đổi nền và nút mở mục lục.
-// Trên trang Bản đồ, top bar trong suốt và nằm đè lên khung 3D.
+// Trên Dashboard, top bar trong suốt và nằm đè lên khung 3D.
 // Đây cũng là thanh tiêu đề của cửa sổ: kéo chỗ trống để dời cửa sổ, bấm đúp để phóng to.
 
 import { t } from "../i18n";
@@ -8,7 +8,7 @@ import Brand from "../ui/Brand";
 import Icon from "../ui/Icon";
 import { useStore } from "../store";
 import { itemPath, itemTitle } from "../helpers";
-import { NAV, type ViewName } from "../nav";
+import { NAV, tabOf, type ViewName } from "../nav";
 import WindowButtons from "./WindowButtons";
 import "./topbar.css";
 
@@ -32,13 +32,13 @@ export default function Topbar({ view, menuOpen, onView, onMenu, onOpenItem }: P
 
   return (
     <header className={"topbar" + (view === "map" ? " over-map always-dark" : "")} data-tauri-drag-region="deep">
-      <button type="button" className="tb-brand" onClick={() => onView("map")} aria-label={t("Kenyawashed, về bản đồ")}>
+      <button type="button" className="tb-brand" onClick={() => onView("map")} aria-label={t("Kenyawashed, về Dashboard")}>
         <Brand />
       </button>
 
       <nav className="tb-nav" aria-label={t("Các trang")}>
         {NAV.map((item) => (
-          <button key={item.id} type="button" aria-label={`${t(item.label)}: ${t(item.title)}` + (item.id === "news" && unread ? t(", {0} bài chưa đọc", unread) : "")} title={t(item.title)} aria-current={view === item.id ? "page" : undefined} onClick={() => onView(item.id)}>
+          <button key={item.id} type="button" aria-label={`${t(item.label)}: ${t(item.title)}` + (item.id === "news" && unread ? t(", {0} bài chưa đọc", unread) : "")} title={t(item.title)} aria-current={tabOf(view) === item.id ? "page" : undefined} onClick={() => onView(item.id)}>
             {t(item.label)}
             {item.id === "news" && unread > 0 && <i className="tb-dot" aria-hidden="true" />}
           </button>

@@ -213,7 +213,7 @@ export default function MapView({ selectedBranch, onSelectBranch, onOpenItem, on
 
   return (
     <section className="map-page always-dark" ref={pageRef}>
-      <h1 className="sr-only">{t("Bản đồ")}</h1>
+      <h1 className="sr-only">Dashboard</h1>
       <div className="map-scene" ref={hostRef} role="img" aria-label={t("Bản đồ 3D của bộ não, {0} nhánh. Dùng các nút ở cuối trang hoặc phím mũi tên trái, phải để đi tới từng nhánh.", brain.branches.length)} />
       <div className="map-shade" aria-hidden="true" />
 

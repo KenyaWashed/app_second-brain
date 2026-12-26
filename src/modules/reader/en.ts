@@ -48,5 +48,4 @@ addWords({
   "đã đọc hết": "all read",
   "Không còn bài nào chưa đọc.": "Nothing left unread.",
   "{0} nhánh, {1} task, {2} tin": "{0} branches, {1} tasks, {2} news",
-  "Xem lại trang giới thiệu": "See the welcome page again",
 });

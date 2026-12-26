@@ -6,7 +6,7 @@ import { BranchMark } from "../../core/ui/Marks";
 import { useStore } from "../../core/store";
 import { branchPercent, branchProgress, branchShape } from "../../core/helpers";
 import { t } from "../../core/i18n";
-import { NAV, type ViewName } from "../../core/nav";
+import { NAV, PROJECT_PAGES, tabOf, type NavItem, type ViewName } from "../../core/nav";
 import { NEWS_SHAPE, TOPICS, type Shape } from "../../core/types";
 import { Drawer, NewsRow, TaskRow } from "./Reader";
 import "./reader.css";
@@ -18,8 +18,10 @@ interface Props {
   onView: (v: ViewName) => void;
   onClose: () => void;
   onOpenItem: (id: string) => void;
-  onWelcome: () => void;
 }
+
+// Trang đầu tiên của tab Dự án là Bảng, bấm chính tab đó là tới. Hai trang còn lại đứng thụt vào bên dưới.
+const NESTED = PROJECT_PAGES.filter((page) => page.id !== "proj");
 
 /** Một nhánh gập mở được. Vạch dưới tên nhánh dài theo phần trăm đã xong. */
 function BranchFold({ shape, name, note, pct = 0, children }: { shape: Shape; name: string; note: string; pct?: number; children: ReactNode }) {
@@ -52,19 +54,21 @@ function GroupFold({ name, count, children }: { name: string; count: number; chi
   );
 }
 
-export default function Contents({ open, view, onView, onClose, onOpenItem, onWelcome }: Props) {
+export default function Contents({ open, view, onView, onClose, onOpenItem }: Props) {
   const { brain } = useStore();
   const unread = brain.news.filter((n) => !n.read);
+
+  const pageButton = (item: NavItem, nested: boolean) => (
+    <button key={item.id} type="button" className={nested ? "is-nested" : undefined} aria-current={(nested || item.id !== "proj" ? view : tabOf(view)) === item.id ? "page" : undefined} onClick={() => onView(item.id)}>
+      <span>{t(item.label)}</span>
+      {item.id === "news" && unread.length > 0 && <span className="rd-num">{t("{0} bài mới", unread.length)}</span>}
+    </button>
+  );
 
   return (
     <Drawer id="contents" open={open} titleId="contents-title" closeLabel={t("Đóng mục lục")} heading={<h2 id="contents-title">{t("Mục lục")}</h2>} onClose={onClose}>
       <nav className="rd-pages" aria-label={t("Các trang trong mục lục")}>
-        {NAV.map((item) => (
-          <button key={item.id} type="button" aria-current={view === item.id ? "page" : undefined} onClick={() => onView(item.id)}>
-            <span>{t(item.label)}</span>
-            {item.id === "news" && unread.length > 0 && <span className="rd-num">{t("{0} bài mới", unread.length)}</span>}
-          </button>
-        ))}
+        {NAV.flatMap((item) => [pageButton(item, false), ...(item.id === "proj" ? NESTED.map((page) => pageButton(page, true)) : [])])}
       </nav>
 
       {brain.branches.length === 0 && <p className="note">{t("Chưa có nhánh nào. Thêm nhánh đầu tiên ở trang Sửa.")}</p>}
@@ -95,7 +99,6 @@ export default function Contents({ open, view, onView, onClose, onOpenItem, onWe
       </BranchFold>
 
       <p className="rd-total">{t("{0} nhánh, {1} task, {2} tin", brain.branches.length, brain.nodes.length, brain.news.length)}</p>
-      <button type="button" className="rd-welcome" onClick={onWelcome}>{t("Xem lại trang giới thiệu")}</button>
     </Drawer>
   );
 }

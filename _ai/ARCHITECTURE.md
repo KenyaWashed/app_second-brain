@@ -35,13 +35,13 @@ src/core/
   ui/                          biểu tượng, dấu hình, tên app, thông báo, ô tài khoản, danh sách nối AI, lịch tháng, ô deadline
   styles/                      màu, kiểu gốc, thành phần CSS dùng chung
 src/modules/
-  map/                         trang Bản đồ (3D), ô ghi, thanh tên nhánh
+  map/                         trang Dashboard (bản đồ 3D), ô ghi, thanh tên nhánh
   tree/                        trang Cây
-  projects/                    trang Dự án
+  projects/                    tab Dự án: cột bên và trang Bảng
   progress/                    trang Tiến độ: lịch tháng và việc theo deadline
   news/                        trang News: bảng tin paper tự cập nhật, bài cần đọc
   editor/                      trang Sửa
-  settings/                    trang Cài đặt: ngôn ngữ, nền, AI, đồng bộ
+  settings/                    trang Settings: ngôn ngữ, nền, AI, đồng bộ
   reader/                      ngăn đọc và ngăn mục lục bên phải
   welcome/                     trang giới thiệu lần đầu mở app
 src-tauri/src/

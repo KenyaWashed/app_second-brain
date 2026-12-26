@@ -14,10 +14,6 @@
   color: var(--gold);
 }
 
-.pj-tabs {
-  margin-bottom: 36px;
-}
-
 /* Bảng: ba cột cách nhau bằng đường kẻ dọc, không đóng hộp. */
 .pj-board {
   --gap: 28px;
@@ -201,7 +197,7 @@
   }
 }
 
-/* Tab Lưu trữ: mỗi project đã đóng một khối, xếp thành cột tuỳ bề ngang. display: grid của bảng thắng thuộc tính hidden, nên phải tự ẩn. */
+/* Mục Lưu trữ: mỗi project đã đóng một khối, xếp thành cột tuỳ bề ngang. display: grid của bảng thắng thuộc tính hidden, nên phải tự ẩn. */
 .pj-board[hidden] {
   display: none;
 }
@@ -242,10 +238,6 @@
 }
 
 @media (max-width: 900px) {
-  .pj-tabs {
-    margin-bottom: 28px;
-  }
-
   .pj-fig {
     width: 64px;
     height: 64px;

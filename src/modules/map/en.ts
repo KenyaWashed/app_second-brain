@@ -9,7 +9,6 @@ addWords({
   "xong {0}%": "{0}% done",
   "{0} bài chưa đọc": "{0} unread",
   "{0} mô hình": "{0} models",
-  "Bản đồ": "Map",
   "Bản đồ 3D của bộ não, {0} nhánh. Dùng các nút ở cuối trang hoặc phím mũi tên trái, phải để đi tới từng nhánh.": "3D map of the brain, {0} branches. Use the buttons at the bottom of the page or the left and right arrow keys to go to each branch.",
   "Loại đang hiện trên bản đồ": "Kinds shown on the map",
   "Ẩn: {0}": "Hide: {0}",

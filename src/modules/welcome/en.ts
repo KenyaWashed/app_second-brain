@@ -10,8 +10,8 @@ addWords({
   "Ghi chú nằm trên máy này. Có tài khoản thì chúng đồng bộ giữa các máy.": "Notes stay on this machine. With an account they sync between your machines.",
   "Ghi chú nằm trên máy này. Có tài khoản thì chúng lên máy chủ của bạn và đồng bộ giữa các máy.": "Notes stay on this machine. With an account they go to your server and sync between your machines.",
   "Nối AI của bạn": "Connect your AI",
-  "AI đọc link, tóm tắt và chọn chỗ cho từng mục. Chưa nối thì app đoán bằng từ khoá. Nối thêm hoặc đổi lúc nào cũng được ở trang Cài đặt.": "AI reads links, summarises them and picks a place for each item. Without it the app guesses by keywords. You can connect more or change this any time on the Settings page.",
-  "Vào bản đồ": "Go to the map",
+  "AI đọc link, tóm tắt và chọn chỗ cho từng mục. Chưa nối thì app đoán bằng từ khoá. Nối thêm hoặc đổi lúc nào cũng được ở trang Settings.": "AI reads links, summarises them and picks a place for each item. Without it the app guesses by keywords. You can connect more or change this any time on the Settings page.",
+  "Vào Dashboard": "Go to the Dashboard",
   "Quay lại": "Back",
   "Bạn đang mở bằng trình duyệt: đăng nhập và nối AI chỉ chạy trong app cài trên máy.": "You are in a browser: sign-in and AI connections only work in the installed app.",
 });

@@ -10,9 +10,9 @@ Build giao diện vào thư mục tạm trước, theo `_ai/skills/kiem-tra-va-b
 node _ai/skills/chup-man-hinh/chup.mjs <thư mục đã build> <thư mục ảnh> 1440x900 dark
 ```
 
-- Các cỡ nên chụp: `1440x900`, `1100x800`, `390x844` (điện thoại). Trang Bản đồ thêm `720x450`.
+- Các cỡ nên chụp: `1440x900`, `1100x800`, `390x844` (điện thoại). Dashboard thêm `720x450`.
 - Chụp cả `dark` và `light`.
-- Chỉ cần vài trang thì thêm tên trang ở cuối: `map,tree,proj,due,news,edit,ai`.
+- Chỉ cần vài trang thì thêm tên trang ở cuối: `map,proj,tree,edit,due,news,ai`. Cây và Sửa nằm trong tab Dự án, script tự bấm vào đó.
 - Script báo lỗi khi trang có lỗi JavaScript hoặc bị tràn ngang.
 
 ## Bấm thử theo kịch bản
@@ -34,7 +34,7 @@ node _ai/skills/chup-man-hinh/chup.mjs <thư mục đã build> <thư mục ảnh
 ]
 ```
 
-Trên Bản đồ, `window.__kwMap` có `focus(id)`, `overview()`, `locate(id)` và `stats()` để bay tới một nhánh hay đo tốc độ.
+Trên Dashboard, `window.__kwMap` có `focus(id)`, `overview()`, `locate(id)` và `stats()` để bay tới một nhánh hay đo tốc độ.
 
 ## Đặt sẵn dữ liệu
 

@@ -1,5 +1,5 @@
-// Trang Dự án: tên và tiến độ của một nhánh, dưới là bảng 3 cột (chưa làm, đang làm, xong).
-// Tab "Lưu trữ" ở cuối hàng tên nhánh giữ các project đã đóng (mọi task đã xong) của mọi nhánh.
+// Bảng của tab Dự án: tên và tiến độ của một nhánh, dưới là bảng 3 cột (chưa làm, đang làm, xong).
+// Mục "Lưu trữ" hiện các project đã đóng (mọi task đã xong) của mọi nhánh. Chọn nhánh nào, lưu trữ hay không là việc của cột bên.
 
 import { useEffect, useMemo, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import Icon from "../../core/ui/Icon";
@@ -15,32 +15,20 @@ import "./projects.css";
 
 interface Props {
   branchId: string;
-  onSelectBranch: (id: string) => void;
+  archive: boolean;
   onOpenItem: (id: string) => void;
 }
 
 const COLUMN_MARK: LeafKind[] = ["todo", "doing", "done"];
 const COLUMN_EMPTY = ["Chưa có task nào. Gõ vào ô phía trên để thêm.", "Chưa bắt đầu task nào.", "Chưa xong task nào."]; // chữ gốc, nơi hiện gọi t()
 
-export default function ProjectsView({ branchId, onSelectBranch, onOpenItem }: Props) {
+export default function ProjectsView({ branchId, archive, onOpenItem }: Props) {
   const { brain, upsert } = useStore();
   const [newText, setNewText] = useState("");
-  const [archive, setArchive] = useState(false);
   const closed = useMemo(() => archivedGroupIds(brain), [brain]);
-  const tabsRef = useRef<HTMLDivElement>(null);
   const boardRef = useRef<HTMLDivElement>(null);
   const focusAfterMove = useRef<string | null>(null);
   const branch = brain.branches.find((b) => b.id === branchId) ?? brain.branches[0];
-  const shownId = branch?.id;
-
-  // Màn hình hẹp: cuộn hàng tên nhánh để nhánh đang chọn luôn nằm trong khung nhìn.
-  useEffect(() => {
-    const tabs = tabsRef.current;
-    const on = tabs?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (!tabs || !on) return;
-    const left = on.offsetLeft - tabs.offsetLeft;
-    if (left < tabs.scrollLeft || left + on.offsetWidth > tabs.scrollLeft + tabs.clientWidth) tabs.scrollLeft = left - 24;
-  }, [shownId]);
 
   // Chuyển cột làm dòng cũ biến mất, nên đưa con trỏ bàn phím theo việc đó sang cột mới.
   useEffect(() => {
@@ -54,7 +42,7 @@ export default function ProjectsView({ branchId, onSelectBranch, onOpenItem }: P
     return (
       <section className="page">
         <div className="top">
-          <h1>{t("Dự án")}</h1>
+          <h1>{t("Bảng")}</h1>
         </div>
         <div className="empty pj-none">
           <StrandFigure shape={CORE_SHAPE} className="pj-none-fig" />
@@ -66,7 +54,7 @@ export default function ProjectsView({ branchId, onSelectBranch, onOpenItem }: P
   }
 
   const mine = brain.nodes.filter((n) => n.branchId === branch.id);
-  // Task của project đã đóng rời bảng, chúng nằm ở tab Lưu trữ. Con số ở đầu trang vẫn tính đủ.
+  // Task của project đã đóng rời bảng, chúng nằm ở mục Lưu trữ. Con số ở đầu trang vẫn tính đủ.
   const nodes = mine.filter((n) => !(n.groupId && closed.has(n.groupId)));
   const closedGroups = brain.branches.flatMap((b) => brain.groups.filter((g) => g.branchId === b.id && closed.has(g.id)).map((g) => ({ group: g, branch: b })));
   const { done, total } = branchProgress(brain, branch.id);
@@ -124,19 +112,6 @@ export default function ProjectsView({ branchId, onSelectBranch, onOpenItem }: P
           </div>
         </div>
       )}
-
-      <div className="tabs pj-tabs" role="group" aria-label={t("Chọn nhánh")} ref={tabsRef}>
-        {brain.branches.map((b) => (
-          <button key={b.id} type="button" aria-pressed={!archive && b.id === branch.id} onClick={() => { setArchive(false); onSelectBranch(b.id); }}>
-            <BranchMark shape={branchShape(b)} />
-            <span>{b.name}</span>
-          </button>
-        ))}
-        <button type="button" aria-pressed={archive} onClick={() => setArchive(true)}>
-          <span>{t("Lưu trữ")}</span>
-          <span className="pj-count">{closedGroups.length}</span>
-        </button>
-      </div>
 
       {archive && (
         <div className="pj-archive">

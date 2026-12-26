@@ -1,6 +1,6 @@
 # welcome: trang giới thiệu
 
-Thư mục `src/modules/welcome/`. Class CSS có tiền tố `wl-`. Hiện lần đầu mở app trên máy, mở lại được từ nút "Xem lại trang giới thiệu" ở cuối ngăn mục lục.
+Thư mục `src/modules/welcome/`. Class CSS có tiền tố `wl-`. Hiện lần đầu mở app trên máy, mở lại được từ nút "Về trang đầu" trong Settings.
 
 ## File
 
@@ -11,7 +11,7 @@ Thư mục `src/modules/welcome/`. Class CSS có tiền tố `wl-`. Hiện lần
 ## Cần nhớ
 
 - Trang này phủ cả cửa sổ nên phải có `WindowBar`, nếu không thì không kéo và không đóng được cửa sổ.
-- Ô tài khoản là `src/core/ui/Account.tsx`, danh sách cách nối là `src/core/ui/Connections.tsx`. Trang AI dùng chung hai thứ đó.
+- Ô tài khoản là `src/core/ui/Account.tsx`, danh sách cách nối là `src/core/ui/Connections.tsx`. Trang Settings dùng chung hai thứ đó.
 - Hình bên phải do `src/App.tsx` đưa vào qua prop `picture`, vì module này không được dùng thẳng module `map`.
 - Xem xong thì `src/App.tsx` lưu `welcomed: true` trong cài đặt. Bản trình duyệt không tự mở trang này, vì đăng nhập và nối AI cần lõi Rust.
 - Trang luôn tối (`always-dark`), giống Bản đồ.

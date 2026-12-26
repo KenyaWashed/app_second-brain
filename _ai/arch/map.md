@@ -1,4 +1,4 @@
-# map: trang Bản đồ
+# map: trang Dashboard (bản đồ 3D)
 
 Thư mục `src/modules/map/`. Class CSS có tiền tố `map-`.
 
@@ -10,7 +10,7 @@ Thư mục `src/modules/map/`. Class CSS có tiền tố `map-`.
 - `MapBackdrop.tsx`: chỉ cảnh 3D, làm hình cho trang giới thiệu.
 - `NotesPanel.tsx`: ô ghi chú bên phải. Mỗi dòng một ý, ngừng gõ thì AI (hoặc từ khoá) gợi ý chỗ xếp, bấm "Thêm" thì thành mục của bộ não. `notes.ts`: phần tính toán của nó, có test. `notesAi.ts`: dựng một câu hỏi cho cả loạt ghi chú và đọc câu trả lời (chỗ xếp, deadline, dòng bỏ qua).
 - `UsageBox.tsx`: ô nhỏ ở góc dưới phải, số token các AI đã dùng tính theo M (class `map-tokens`, vì `map-usage` đã là link lượt dùng ChatGPT của ô ghi).
-- `en.ts`: bản tiếng Anh cho chữ của trang Bản đồ. `MapView.tsx` và `scene/graph.ts` nạp nó. Chữ trong cảnh 3D (tên khung, tên nhóm giả, dòng trạng thái) được dịch lúc `buildGraph` chạy.
+- `en.ts`: bản tiếng Anh cho chữ của Dashboard. `MapView.tsx` và `scene/graph.ts` nạp nó. Chữ trong cảnh 3D (tên khung, tên nhóm giả, dòng trạng thái) được dịch lúc `buildGraph` chạy.
 - `useGraph.ts`: dựng bố cục từ dữ liệu và danh sách AI đang nối. `MapView` và `MapBackdrop` cùng dùng, để Trạm AI ở hai nơi luôn giống nhau.
 - `Ruler.tsx`: thanh tên nhánh ở đáy. Không đủ chỗ thì còn một tên với nút trước và nút sau.
 - `map.css`: toàn bộ CSS của trang.
@@ -31,7 +31,7 @@ Trong `scene/`:
 - Có ba mức xem: toàn cảnh, một khung, một nhóm. Cảnh giữ nhóm nào đang mở và báo `onGroup(nhóm, việc)`; `MapView` chỉ chép lại để vẽ bảng. Escape hoặc bấm chỗ trống thì lùi một mức.
 - `MapView` đo bảng rồi gọi `setInsets(trên, dưới, đáy, phải)`, để máy quay đặt vòng việc vào phần còn trống.
 - Khung gồm mỗi nhánh một khung, thêm News (chỉ bài chưa đọc) và Trạm AI (tên các model).
-- Việc đã xong không lên bản đồ: `MAP_LAYERS` trong `scene/graph.ts` tắt lớp `done`, cả trang Bản đồ lẫn hình nền trang giới thiệu dùng nó. Mỗi nhóm nhớ số việc đang ẩn (`GraphGroup.done`) để bảng của nhóm ghi "N đã xong đang ẩn". Phần trăm của nhánh vẫn tính cả việc đã xong.
+- Việc đã xong không lên bản đồ: `MAP_LAYERS` trong `scene/graph.ts` tắt lớp `done`, cả Dashboard lẫn hình nền trang giới thiệu dùng nó. Mỗi nhóm nhớ số việc đang ẩn (`GraphGroup.done`) để bảng của nhóm ghi "N đã xong đang ẩn". Phần trăm của nhánh vẫn tính cả việc đã xong.
 - Việc không có nhóm, hoặc nhóm đã bị xoá, vào nhóm giả "Chưa vào project".
 - Project đã lưu trữ (có nút và mọi nút đều xong, `archivedGroupIds` trong `src/core/helpers.ts`) không lên bản đồ, kể cả khi lớp `done` bật. Nút của nó không vào nhóm giả và không tính vào số đang ẩn. Phần trăm của nhánh vẫn tính chúng.
 

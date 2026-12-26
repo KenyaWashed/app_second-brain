@@ -8,16 +8,17 @@ import Toast from "./core/ui/Toast";
 import { Ridge } from "./core/ui/Marks";
 import { useStore } from "./core/store";
 import { isTauri, syncNow } from "./core/backend";
-import type { ViewName } from "./core/nav";
+import { tabOf, type ViewName } from "./core/nav";
 import MapBackdrop from "./modules/map/MapBackdrop";
 import MapView from "./modules/map/MapView";
 import TreeView from "./modules/tree/TreeView";
+import ProjectsShell from "./modules/projects/ProjectsShell";
 import ProjectsView from "./modules/projects/ProjectsView";
 import ProgressView from "./modules/progress/ProgressView";
 import NewsView from "./modules/news/NewsView";
 import PaperClock from "./modules/news/PaperClock";
 import EditView from "./modules/editor/EditView";
-import SettingsView from "./modules/settings/SettingsView";
+import SettingsView, { type SettingsSection } from "./modules/settings/SettingsView";
 import Reader from "./modules/reader/Reader";
 import Contents from "./modules/reader/Contents";
 import WelcomeView from "./modules/welcome/WelcomeView";
@@ -29,7 +30,9 @@ export default function App() {
   const [readerId, setReaderId] = useState<string | null>(null);
   const [contentsOpen, setContentsOpen] = useState(false);
   const [selectedBranch, setSelectedBranch] = useState<string>("research");
+  const [archive, setArchive] = useState(false); // Bảng đang hiện mục Lưu trữ thay cho một nhánh
   const [editId, setEditId] = useState<string | null>(null);
+  const [settingsAt, setSettingsAt] = useState<SettingsSection>("general");
   // Đăng nhập và nối AI chỉ chạy trong app cài trên máy, nên bản trình duyệt không tự mở trang giới thiệu.
   const [welcome, setWelcome] = useState(() => isTauri() && !settings.welcomed);
   const mainRef = useRef<HTMLElement>(null);
@@ -69,16 +72,17 @@ export default function App() {
     setContentsOpen(false);
   }, []);
 
-  // Chuyển trang thì đóng các ngăn đang mở và về đầu trang.
+  // Chuyển trang thì đóng các ngăn đang mở, rời mục Lưu trữ và về đầu trang.
   const goTo = (next: ViewName) => {
     setView(next);
+    setArchive(false);
     setReaderId(null);
     setContentsOpen(false);
     window.scrollTo(0, 0);
     mainRef.current?.scrollTo(0, 0); // trong cửa sổ tự vẽ thanh tiêu đề thì <main> mới là chỗ cuộn
   };
 
-  // Đứng ở trang khác mà bấm Escape thì về Bản đồ. Phím này nhường cho thứ đang cần nó trước:
+  // Đứng ở trang khác mà bấm Escape thì về Dashboard. Phím này nhường cho thứ đang cần nó trước:
   // ngăn đọc, ngăn mục lục, hộp hỏi, lịch (các thứ đó tự chặn phím hoặc đang mở), và ô đang gõ.
   const goToRef = useRef(goTo);
   goToRef.current = goTo;
@@ -95,7 +99,7 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, [busy]);
 
-  // Xem xong trang giới thiệu thì nhớ lại để lần sau vào thẳng bản đồ.
+  // Xem xong trang giới thiệu thì nhớ lại để lần sau vào thẳng Dashboard.
   const leaveWelcome = () => {
     setWelcome(false);
     goTo("map");
@@ -114,6 +118,17 @@ export default function App() {
     goTo("proj");
   };
 
+  const openArchive = () => {
+    goTo("proj");
+    setArchive(true);
+  };
+
+  // Mọi nơi mở Settings vì chuyện AI thì vào thẳng mục AI.
+  const openAiSettings = () => {
+    setSettingsAt("ai");
+    goTo("ai");
+  };
+
   if (welcome) return <WelcomeView picture={<MapBackdrop />} onDone={leaveWelcome} />;
 
   return (
@@ -121,16 +136,20 @@ export default function App() {
       <Topbar view={view} menuOpen={contentsOpen} onView={goTo} onMenu={() => setContentsOpen((v) => !v)} onOpenItem={openItem} />
       <main ref={mainRef}>
         {view !== "map" && <Ridge />}
-        {view === "map" && <MapView selectedBranch={selectedBranch} onSelectBranch={setSelectedBranch} onOpenItem={openItem} onOpenSettings={() => goTo("ai")} paused={!!readerId || contentsOpen} />}
-        {view === "tree" && <TreeView onOpenItem={openItem} />}
-        {view === "proj" && <ProjectsView branchId={selectedBranch} onSelectBranch={setSelectedBranch} onOpenItem={openItem} />}
+        {view === "map" && <MapView selectedBranch={selectedBranch} onSelectBranch={setSelectedBranch} onOpenItem={openItem} onOpenSettings={openAiSettings} paused={!!readerId || contentsOpen} />}
+        {tabOf(view) === "proj" && (
+          <ProjectsShell view={view} branchId={view === "proj" ? selectedBranch : view === "edit" ? editId : null} archive={archive} onView={goTo} onBranch={view === "edit" ? setEditId : openBranchBoard} onArchive={openArchive}>
+            {view === "proj" && <ProjectsView branchId={selectedBranch} archive={archive} onOpenItem={openItem} />}
+            {view === "tree" && <TreeView onOpenItem={openItem} />}
+            {view === "edit" && <EditView selectedId={editId} onSelect={setEditId} />}
+          </ProjectsShell>
+        )}
         {view === "due" && <ProgressView branchId={selectedBranch} onOpenItem={openItem} />}
-        {view === "news" && <NewsView onOpenItem={openItem} onOpenSettings={() => goTo("ai")} />}
-        {view === "edit" && <EditView selectedId={editId} onSelect={setEditId} />}
-        {view === "ai" && <SettingsView />}
+        {view === "news" && <NewsView onOpenItem={openItem} onOpenSettings={openAiSettings} />}
+        {view === "ai" && <SettingsView section={settingsAt} onSection={setSettingsAt} onWelcome={() => setWelcome(true)} onEdit={() => goTo("edit")} />}
       </main>
 
-      <Contents open={contentsOpen} view={view} onView={goTo} onClose={() => setContentsOpen(false)} onOpenItem={openItem} onWelcome={() => { setContentsOpen(false); setWelcome(true); }} />
+      <Contents open={contentsOpen} view={view} onView={goTo} onClose={() => setContentsOpen(false)} onOpenItem={openItem} />
       <Reader itemId={readerId} onClose={() => setReaderId(null)} onOpenItem={openItem} onEdit={editItem} onOpenBoard={openBranchBoard} />
       <Toast onMap={view === "map" && !readerId && !contentsOpen} />
       <ConfirmHost />

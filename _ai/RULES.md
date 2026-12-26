@@ -47,7 +47,7 @@ Module là một thư mục giữ trọn một tính năng, ví dụ `src/module
 - Phân biệt nhánh và trạng thái bằng hình, không bằng màu: dùng `BranchMark` và `StatusMark` trong `src/core/ui/Marks.tsx`.
 - Không đánh số khung, trang hay mục. Phần trăm và số lượng là dữ liệu nên vẫn hiện.
 - Màu chỉ khai báo trong `src/core/styles/tokens.css`. Riêng cảnh 3D có màu trong `src/modules/map/scene/shaders.ts`, và `Topbar.tsx` chép lại hai màu nền cho thẻ `theme-color`.
-- Mọi trang phải đọc được ở cả nền tối và nền sáng. Trang Bản đồ luôn tối.
+- Mọi trang phải đọc được ở cả nền tối và nền sáng. Dashboard luôn tối.
 
 ## An toàn dữ liệu
 

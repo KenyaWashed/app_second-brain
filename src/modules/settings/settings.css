@@ -1,9 +1,9 @@
-/* Trang AI: mỗi mục là một hàng có vạch trên, tên và lời giải thích bên trái, các ô bên phải. */
+/* Trang Settings: mỗi mục là một hàng có vạch trên, tên và lời giải thích bên trái, các ô bên phải. */
 
 .set-sec {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 760px);
-  gap: 24px 88px;
+  grid-template-columns: minmax(220px, 1fr) minmax(0, 760px);
+  gap: 24px 56px;
   padding: 36px 0 52px;
   border-top: 1px solid var(--line);
 }

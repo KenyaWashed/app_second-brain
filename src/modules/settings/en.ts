@@ -1,14 +1,27 @@
-// Bản tiếng Anh cho trang Cài đặt. Khoá là chữ tiếng Việt đúng như ở nơi gọi t().
+// Bản tiếng Anh cho trang Settings. Khoá là chữ tiếng Việt đúng như ở nơi gọi t().
 
 import { addWords } from "../../core/i18n";
 
 addWords({
-  "Cài đặt": "Settings",
-  "Ngôn ngữ, nền, AI và đồng bộ. Mọi thay đổi được lưu ngay.": "Language, theme, AI and sync. Every change is saved at once.",
+  "Các mục của Settings": "Sections of Settings",
+  "Chung": "General",
+  "AI": "AI",
+  "Tài khoản": "Account",
+  "Dữ liệu": "Data",
+  "Mọi thay đổi được lưu ngay.": "Every change is saved at once.",
+  "AI trả lời câu hỏi, đọc link và xếp chỗ cho ghi chú.": "AI answers questions, reads links and files your notes.",
+  "Dùng app không cần tài khoản. Có tài khoản thì các máy giống nhau.": "The app works without an account. With one, your computers stay the same.",
+  "Mọi thứ bạn ghi nằm trên máy này.": "Everything you write stays on this computer.",
+  "Trang đầu": "Welcome page",
+  "Mở lại trang chọn cách dùng app. Không đăng xuất, ghi chú trên máy giữ nguyên.": "Open the page where you choose how to use the app. You stay signed in and your notes stay as they are.",
+  "Về trang đầu": "Back to the welcome page",
+  "Xuất và nhập": "Export and import",
+  "Toàn bộ nhánh, project, task và tin nằm trong một khối JSON ở cuối trang Sửa.": "All branches, projects, tasks and news are in one block of JSON at the bottom of the Edit page.",
+  "Mở trang Sửa": "Open the Edit page",
   "Ngôn ngữ": "Language",
   "Chữ trên mọi trang đổi ngay. Ghi chú của bạn và câu AI trả lời thì giữ nguyên.": "Text on every page changes at once. Your notes and AI answers stay as they are.",
   "Nền": "Theme",
-  "Trang Bản đồ luôn tối.": "The Map page is always dark.",
+  "Dashboard luôn tối.": "The Dashboard is always dark.",
   "Tối": "Dark",
   "Sáng": "Light",
   "Lỗi: {0}": "Error: {0}",
@@ -80,5 +93,4 @@ addWords({
   "Dữ liệu trên máy này": "Data on this computer",
   "Trên Windows, dữ liệu nằm trong thư mục data cạnh file app (bạn cài vào ổ D: thì nằm trên D:). Đặt biến môi trường KENYA_DATA_DIR để đổi chỗ khác.": "On Windows, data lives in the data folder next to the app file (install on D: and it is on D:). Set the KENYA_DATA_DIR environment variable to move it.",
   "Đang lưu ở": "Stored at",
-  "Xuất hoặc nhập toàn bộ dữ liệu bằng JSON ở cuối trang Sửa.": "Export or import all data as JSON at the bottom of the Edit page.",
 });

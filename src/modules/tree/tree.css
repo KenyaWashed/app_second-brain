@@ -1,4 +1,4 @@
-/* Trang Cây. Trang cao vừa đúng cửa sổ: sơ đồ chiếm hết phần dưới tiêu đề. */
+/* Trang Cây. Trang cao vừa đúng cửa sổ: sơ đồ chiếm hết phần dưới hàng tên trang. */
 
 .tree {
   display: flex;
@@ -7,12 +7,26 @@
 }
 
 .tree-head {
+  position: relative; /* che dãy núi lưới, hàng này thấp quá nên núi chỉ còn vài nét cụt */
+  display: flex;
   flex: none;
-  padding-bottom: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  min-height: 52px;
+  padding: 0 28px;
+  background: var(--bg);
 }
 
-.tree-head .top {
-  margin-bottom: 24px;
+.tree-head h1 {
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.tree-head p {
+  color: var(--mute);
+  font-size: 13px;
 }
 
 .tree-tools {
@@ -21,10 +35,9 @@
   flex-wrap: wrap;
   gap: 2px;
   /* Chữ của nút cuối thẳng lề phải của trang. */
-  margin-right: -14px;
+  margin: 0 -14px 0 auto;
 }
 
-/* Dãy núi chạy ngay sau các nút này nên chữ cần đậm màu hơn nút phụ thường. */
 .tree-tools button {
   color: var(--ink);
 }
@@ -224,6 +237,10 @@
 }
 
 @media (max-width: 1000px) {
+  .tree-head {
+    padding: 16px 20px 8px;
+  }
+
   .tree-tools {
     margin-left: -14px;
   }
@@ -239,12 +256,5 @@
 
   .tree-foot {
     padding: 16px 20px 28px;
-  }
-}
-
-/* Cửa sổ thấp: bớt khoảng trống trên tiêu đề để cây mẫu vẫn vừa trọn khung. */
-@media (min-width: 1000px) and (max-height: 880px) {
-  .tree-head {
-    padding-top: 36px;
   }
 }

@@ -1,4 +1,4 @@
-// Trang giới thiệu, hiện lần đầu mở app và mở lại được từ mục lục.
+// Trang giới thiệu, hiện lần đầu mở app và mở lại được từ Settings.
 // Hai bước: tài khoản đồng bộ (bỏ qua được), rồi nối AI (bỏ qua được).
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -58,10 +58,10 @@ export default function WelcomeView({ picture, onDone }: Props) {
           ) : (
             <>
               <h1 ref={titleRef} tabIndex={-1}>{t("Nối AI của bạn")}</h1>
-              <p className="wl-lead">{t("AI đọc link, tóm tắt và chọn chỗ cho từng mục. Chưa nối thì app đoán bằng từ khoá. Nối thêm hoặc đổi lúc nào cũng được ở trang Cài đặt.")}</p>
+              <p className="wl-lead">{t("AI đọc link, tóm tắt và chọn chỗ cho từng mục. Chưa nối thì app đoán bằng từ khoá. Nối thêm hoặc đổi lúc nào cũng được ở trang Settings.")}</p>
               <Connections />
               <div className="wl-next">
-                <button type="button" className="pri" onClick={onDone}>{t("Vào bản đồ")}<Icon name="arrowRight" /></button>
+                <button type="button" className="pri" onClick={onDone}>{t("Vào Dashboard")}<Icon name="arrowRight" /></button>
                 <button type="button" className="ghost" onClick={() => setStep("account")}>{t("Quay lại")}</button>
               </div>
             </>

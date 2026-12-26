@@ -17,6 +17,11 @@ export type IconName =
   | "cpu"
   | "contents"
   | "chevronRight"
+  | "chevronsLeft"
+  | "chevronsRight"
+  | "archive"
+  | "user"
+  | "bell"
   | "arrowLeft"
   | "arrowRight"
   | "arrowUp"
@@ -80,13 +85,7 @@ const ICONS: Record<IconName, ReactNode> = {
       <path d="M12 7v4M6 17v-2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2" />
     </>
   ),
-  board: (
-    <>
-      <rect x="3" y="4" width="5" height="16" rx="1.2" />
-      <rect x="10" y="4" width="5" height="11" rx="1.2" />
-      <rect x="17" y="4" width="4" height="7" rx="1.2" />
-    </>
-  ),
+  board: <path d="M3.5 5h17v14h-17zM9.2 5v14M14.8 5v14" />,
   news: (
     <>
       <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h10A1.5 1.5 0 0 1 17 5.5V18a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2V5.5Z" />
@@ -111,6 +110,11 @@ const ICONS: Record<IconName, ReactNode> = {
   ),
   contents: <path d="M4 6h4M4 12h4M4 18h4M10 6h10M10 12h10M10 18h10" />,
   chevronRight: <path d="M9 5l7 7-7 7" />,
+  chevronsLeft: <path d="M12 6l-6 6 6 6M19 6l-6 6 6 6" />,
+  chevronsRight: <path d="M12 6l6 6-6 6M5 6l6 6-6 6" />,
+  archive: <path d="M3.5 5h17v4h-17zM5 9v10h14V9M10 13h4" />,
+  user: <path d="M8.5 8a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0M5 20c0-4 3-6 7-6s7 2 7 6" />,
+  bell: <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10.5 21h3" />,
   arrowLeft: <path d="M19 12H5M11 6l-6 6 6 6" />,
   arrowRight: <path d="M5 12h14M13 6l6 6-6 6" />,
   arrowUp: <path d="M12 19V5M6 11l6-6 6 6" />,

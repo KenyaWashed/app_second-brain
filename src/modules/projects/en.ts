@@ -3,7 +3,8 @@
 import { addWords } from "../../core/i18n";
 
 addWords({
-  "Dự án": "Board",
+  "Các trang của Dự án": "Pages of Projects",
+  "Nhánh": "Branches",
   "Chưa có nhánh nào": "No branches yet",
   "Mở trang Sửa để thêm nhánh đầu tiên, bảng task của nhánh sẽ hiện ở đây.": "Open the Edit page to add the first branch. Its task board will show here.",
   "Lưu trữ": "Archive",
@@ -17,7 +18,6 @@ addWords({
   "{0} ý tưởng": "{0} ideas",
   "{0}/{1} task đã xong": "{0}/{1} tasks done",
   "Chưa có task nào": "No tasks yet",
-  "Chọn nhánh": "Choose a branch",
   "Thêm task mới": "Add a new task",
   "Thêm": "Add",
   "Chưa có task nào. Gõ vào ô phía trên để thêm.": "No tasks yet. Type in the box above to add one.",

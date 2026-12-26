@@ -5,20 +5,26 @@ import { addWords } from "./i18n";
 
 addWords({
   // nav.ts
-  "Bản đồ": "Map",
-  "Bản đồ tri thức 3D": "3D knowledge map",
+  "Dashboard": "Dashboard",
+  "Trợ lý, bản đồ 3D và ghi chú": "Assistant, 3D map and notes",
+  "Dự án": "Projects",
+  "Bảng task, cây và trang sửa": "Task board, tree and editing",
+  "Bảng": "Board",
+  "Bảng task theo nhánh": "Task board by branch",
   "Cây": "Tree",
   "Toàn bộ nhánh và task": "All branches and tasks",
-  "Dự án": "Board",
-  "Bảng task theo nhánh": "Task board by branch",
   "Tiến độ": "Progress",
   "Task theo deadline và lịch": "Tasks by deadline, and calendar",
   "News": "News",
   "Paper mới mỗi ngày và bài cần đọc": "New papers every day, and your reading list",
   "Sửa": "Edit",
   "Sửa đồ thị": "Edit the graph",
-  "Cài đặt": "Settings",
-  "Ngôn ngữ, nền, AI và đồng bộ": "Language, theme, AI and sync",
+  "Settings": "Settings",
+  "Ngôn ngữ, AI, tài khoản và dữ liệu": "Language, AI, account and data",
+  // layout/SideNav.tsx
+  "Thu gọn": "Collapse",
+  "Thu gọn cột bên": "Collapse the side column",
+  "Mở rộng cột bên": "Expand the side column",
   // types.ts: giá trị đã lưu, chỉ dịch lúc hiện
   "Chưa làm": "To do",
   "Đang làm": "Doing",
@@ -103,7 +109,7 @@ addWords({
   "{0} xếp mục này vào đây.": "{0} placed this item here.",
   "lỗi không rõ": "unknown error",
   // layout
-  "Kenyawashed, về bản đồ": "Kenyawashed, back to the map",
+  "Kenyawashed, về Dashboard": "Kenyawashed, back to the Dashboard",
   "Các trang": "Pages",
   ", {0} bài chưa đọc": ", {0} unread",
   "Đổi sang nền sáng": "Switch to light theme",

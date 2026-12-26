@@ -1,0 +1,210 @@
+/* Cột bên: 236px, thu gọn còn 56px. Chữ của cột gọn vẫn còn cho trình đọc màn hình. */
+
+.sn {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+}
+
+.sn.is-open {
+  grid-template-columns: 236px minmax(0, 1fr);
+}
+
+.sn-side {
+  position: sticky;
+  top: var(--hh);
+  z-index: 1; /* che dãy núi lưới sau tiêu đề trang */
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - var(--hh));
+  padding: 20px 0 12px;
+  overflow: hidden auto;
+  border-right: 1px solid var(--line);
+  background: var(--bg);
+}
+
+/* Trong cửa sổ tự vẽ thanh tiêu đề, <main> mới là chỗ cuộn và nó bắt đầu ngay dưới top bar. */
+:root[data-frame] .sn-side {
+  top: 0;
+}
+
+.sn-group + .sn-group {
+  margin-top: 20px;
+}
+
+.sn-title {
+  padding: 0 20px 8px;
+  color: var(--mute);
+  font-size: 12px;
+}
+
+.sn-item {
+  position: relative;
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-height: 38px;
+  padding: 0 20px;
+  border: 0;
+  color: var(--mute);
+  font-size: 14px;
+  text-align: left;
+}
+
+.sn-item svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.sn-item > span:first-of-type {
+  flex: 1;
+  overflow: hidden;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sn-item:hover,
+.sn-item[aria-current] {
+  color: var(--ink);
+}
+
+.sn-item.is-quiet[aria-current] {
+  font-weight: 600;
+}
+
+.sn-item[aria-current]:not(.is-quiet) {
+  background: var(--surface2);
+}
+
+.sn-item[aria-current]:not(.is-quiet)::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: var(--gold-fill);
+}
+
+.sn-item:focus-visible {
+  outline-offset: -3px;
+}
+
+.sn-item.is-apart {
+  margin-top: 20px;
+}
+
+/* Việc phụ ở cuối cột, ví dụ "Về trang đầu": có khung để không lẫn với các mục. */
+.is-open .sn-foot > .sn-item:not(.sn-fold) {
+  width: auto;
+  margin: 0 20px;
+  padding: 0 11px;
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+}
+
+.is-open .sn-foot > .sn-item:not(.sn-fold):hover {
+  border-color: var(--ink);
+}
+
+.sn-count {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.sn-foot {
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 20px;
+}
+
+.sn:not(.is-open) .sn-item {
+  justify-content: center;
+  padding: 0;
+}
+
+.sn:not(.is-open) .sn-item > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.sn:not(.is-open) .sn-title {
+  height: 1px;
+  margin: 0 14px 12px;
+  padding: 0;
+  overflow: hidden;
+  background: var(--line);
+  color: transparent;
+}
+
+/* Hẹp: mỗi nhóm thành một hàng tab ngang, cuộn được. */
+@media (max-width: 1000px) {
+  .sn,
+  .sn.is-open {
+    display: block;
+  }
+
+  .sn-side,
+  :root[data-frame] .sn-side {
+    position: relative;
+    top: auto;
+    display: block;
+    height: auto;
+    padding: 0;
+    overflow: visible;
+    border-right: 0;
+  }
+
+  .sn-group {
+    display: flex;
+    gap: 24px;
+    padding: 0 20px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--line);
+    scrollbar-width: none;
+  }
+
+  .sn-group + .sn-group {
+    margin-top: 0;
+  }
+
+  .sn-group.is-wide-only,
+  .sn-title,
+  .sn:not(.is-open) .sn-title,
+  .sn-foot {
+    display: none;
+  }
+
+  .sn .sn-item,
+  .sn:not(.is-open) .sn-item {
+    flex: none;
+    width: auto;
+    min-height: 46px;
+    padding: 0;
+  }
+
+  .sn:not(.is-open) .sn-item > span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+
+  .sn-item.is-apart {
+    margin-top: 0;
+  }
+
+  .sn .sn-item[aria-current]:not(.is-quiet) {
+    background: none;
+  }
+
+  .sn .sn-item[aria-current]:not(.is-quiet)::before {
+    inset: auto 0 0;
+    width: auto;
+    height: 2px;
+  }
+}
