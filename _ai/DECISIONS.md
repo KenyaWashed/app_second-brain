@@ -2,6 +2,17 @@
 
 Mới nhất ở trên cùng. Mỗi mục ghi ngắn: chọn gì, vì sao, ngày nào. Quyết định bị thay thì sửa mục cũ thành "đã thay bằng ..." chứ không xoá.
 
+## Dashboard, cột bên, trợ lý, hỏi bộ não và bộ não mẫu
+
+- Chọn: top bar còn năm tab (Dashboard, Dự án, Tiến độ, News, Settings). Cây và Sửa nằm trong cột bên của Dự án. Mã trang trong `ViewName` không đổi. Bản thiết kế: `docs/superpowers/specs/2026-12-26-dashboard-design.md`, chủ app duyệt ngày 2026-12-26.
+- Trường mới, đều không bắt buộc, bản app cũ bỏ qua được: `Settings.brainName` (tên bộ não), `Settings.seeded` (đã nạp mẫu hoặc đã từng có dữ liệu), `Settings.assistant` (công tắc của trợ lý), `Item.sample` (mục mẫu chưa ai sửa).
+- Khoá localStorage mới: `kw-side-v1` (cột bên mở hay thu gọn), `kw-assistant-v1` (trợ lý mở hay đóng, chuyến đã đặt, lời nhắc để sau).
+- Tìm trong bộ não bằng chữ, trên máy, không dùng embedding. AI chỉ nhận các mục tìm được. Vì sao: vài trăm mục thì tìm theo chữ đã đủ, không tốn token, chưa nối AI vẫn chạy.
+- Trợ lý tính bằng luật viết sẵn, không gọi AI. Vì sao: không tốn token mỗi ngày và không bịa.
+- Khung vàng quanh mục được dùng làm nguồn trả lời tính là "thứ đang chọn", nên được dùng màu vàng.
+- Bỏ chế độ chat tự do với một model ở Dashboard. Ô đó giờ chỉ để hỏi bộ não.
+- Ngày: 2026-12-26
+
 ## Project, Task, lưu trữ, trang Cài đặt và tiếng Anh
 
 - Chọn: trên giao diện, nhóm gọi là "project" và việc gọi là "task". Dữ liệu không đổi: `kind: "group"`, loại `"Việc"`, không đổi bảng, cột hay lệnh Tauri nào.

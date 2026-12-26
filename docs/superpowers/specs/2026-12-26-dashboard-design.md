@@ -1,6 +1,6 @@
 # Thiết kế: Dashboard, gộp tab, hỏi bộ não, trợ lý và bộ não mẫu
 
-Ngày: 2026-12-26. Trạng thái: chờ chủ app duyệt. Hình đã duyệt ngày 2026-12-26, nằm trong `2026-12-26-dashboard-hinh/`.
+Ngày: 2026-12-26. Trạng thái: chủ app đã duyệt ngày 2026-12-26. Hình đã duyệt ngày 2026-12-26, nằm trong `2026-12-26-dashboard-hinh/`.
 
 Hình là mẫu về bố cục. Chỗ nào chữ trong file này khác hình thì theo chữ, các chỗ đó được ghi rõ.
 
