@@ -21,7 +21,7 @@
 
 - `npx tsc --noEmit`: không lỗi. `npm test`: 465 test đạt. `cargo test`: 80 test đạt.
 - App thật trên dữ liệu tạm: trang đầu, đặt tên, Dashboard có mẫu, hỏi khi chưa nối AI, xoá mẫu, tắt rồi mở lại vẫn trống. Thông báo Windows hiện sau khi bật, mở lại app không báo lần hai.
-- Một agent phụ đã đánh giá cả nhánh, mọi nhận xét đã sửa, xem `review.md` của năm task. Phần sửa sau đánh giá mới thử trong Chrome ẩn, chưa build lại file .exe.
+- Một agent phụ đã đánh giá cả nhánh, mọi nhận xét đã sửa, xem `review.md` của năm task. Phần sửa sau đánh giá đã thử lại trên app thật: thêm ghi chú, hoàn tác, xoá mẫu, mở lại.
 - Ảnh Chrome ẩn ở 1440, 1360, 1100 và 390px, cả hai ngôn ngữ. Câu trả lời của AI trong ảnh là giả lập.
 
 ## Chưa kiểm tra
@@ -39,5 +39,5 @@
 
 ## Việc tiếp theo
 
-- Thay file .exe cho chủ app khi chủ app đồng ý.
+- Thay file .exe cho chủ app khi chủ app đồng ý. Bản mới đã build: `D:\kenyawashed\cache\target\release\kenyawashed.exe`, sha256 bắt đầu bằng `d2a7a15cce964565`.
 - Gemini hoặc ChatGPT đánh giá các task. Hết `[BLOCKER]` thì Claude chuyển thư mục task vào `_ai/archive/`.
