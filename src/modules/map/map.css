@@ -1,6 +1,12 @@
-/* Trang Bản đồ. Cảnh 3D phủ cả cửa sổ, nằm sau top bar trong suốt. Trang này luôn tối. */
+/* Trang Dashboard. Cảnh 3D phủ cả cửa sổ, nằm sau top bar trong suốt. Trang này luôn tối. */
 
+/* --left-w, --right-w: bề rộng hai cột bên. --at-left, --at-right: phần chúng chiếm của bản đồ, bằng 0 khi chúng là ngăn đè.
+   Các mốc 1100px và 1360px phải khớp với useSides.ts. */
 .map-page {
+  --left-w: min(360px, 100vw - 34px); /* ngăn đè, chừa chỗ cho tay nắm */
+  --right-w: var(--left-w);
+  --at-left: 0px;
+  --at-right: 0px;
   position: relative;
   isolation: isolate;
   height: 100vh;
@@ -229,18 +235,35 @@
   white-space: pre;
 }
 
-/* ---- Lớp giao diện ở đáy: chú thích bên trái, ô ghi và thanh tên nhánh ở giữa. ---- */
+@media (min-width: 1100px) {
+  .map-page {
+    --left-w: 300px;
+    --right-w: 340px;
+    --at-right: var(--right-w); /* cột phải luôn có, ít nhất là ô token */
+  }
+
+  .map-page:has(.map-assistant) {
+    --at-left: var(--left-w);
+  }
+}
+
+@media (min-width: 1440px) {
+  .map-page {
+    --left-w: 320px;
+    --right-w: 360px;
+  }
+}
+
+/* ---- Lớp giao diện: chú thích dưới top bar, hai cột bên, ô ghi và thanh tên nhánh ở đáy. ---- */
 
 .map-hud {
   position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
+  inset: 0;
   z-index: 4;
   display: grid;
-  grid-template-columns: minmax(150px, 1fr) minmax(0, 1060px) minmax(0, 1fr);
-  align-items: end;
-  padding: 0 36px 24px;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: end;
+  padding: 0 calc(var(--at-right) + 30px) 24px calc(var(--at-left) + 30px);
   pointer-events: none;
 }
 
@@ -254,15 +277,18 @@
 }
 
 .map-legend {
-  display: grid;
-  justify-items: start;
+  position: absolute;
+  top: var(--hh);
+  right: var(--at-right);
+  left: var(--at-left);
+  display: flex;
+  justify-content: center;
 }
 
 .map-legend button {
-  justify-content: flex-start;
-  gap: 11px;
-  min-height: 32px;
-  padding: 0 10px 0 0;
+  gap: 9px;
+  min-height: 40px;
+  padding: 0 12px;
   border: 0;
   color: var(--ink);
 }
@@ -302,7 +328,6 @@
 }
 
 .map-dock {
-  grid-column: 2;
   display: grid;
   grid-template-columns: minmax(0, 1fr); /* không có dòng này thì một link dài đẩy cả ô ghi ra ngoài cửa sổ */
   justify-items: center;
@@ -319,7 +344,7 @@
 .map-composer {
   width: 100%;
   max-width: 680px;
-  max-height: calc(max(100dvh, 440px) - var(--hh) - 110px);
+  max-height: calc(max(100dvh, 440px) - var(--hh) - 150px);
 }
 
 .map-live {
@@ -562,7 +587,7 @@
   flex: 1;
 }
 
-/* ---- Bảng của nhóm đang mở: bên phải bản đồ, từ dưới top bar tới trên ô ghi ---- */
+/* ---- Bảng của nhóm đang mở. Từ 1100px nó thay chỗ ghi chú ở cột phải, hẹp hơn thì đứng trên bản đồ, dừng trên ô ghi ---- */
 
 .map-side {
   --page: max(100dvh, 440px);
@@ -802,9 +827,8 @@
   margin-left: -12px;
 }
 
-/* Thẻ của ô ghi và bảng của nhóm không đứng cạnh nhau được thì chỉ hiện thứ vừa dùng sau cùng. Thứ kia vẫn còn đó.
-   Từ 1432px ô ghi mới đứng giữa cửa sổ và cách hẳn bảng ra. */
-@media (max-width: 1431px) {
+/* Thẻ của ô ghi và bảng của nhóm không đứng cạnh nhau được thì chỉ hiện thứ vừa dùng sau cùng. Thứ kia vẫn còn đó. */
+@media (max-width: 1099px) {
   .map-hud.is-card-first:has(.map-card) .map-side,
   .map-hud:not(.is-card-first):has(.map-side) .map-card {
     display: none;
@@ -816,23 +840,11 @@
   }
 }
 
-/* Bảng của nhóm đang mở thì ô ghi về bề rộng cũ, để hai thứ đứng cạnh nhau được. */
-.map-hud:has(.map-side) .map-composer {
-  max-width: 560px;
-}
-
-/* Vừa đủ rộng để đứng cạnh nhau thì bảng hẹp lại một chút, chừa 16px giữa nó và ô ghi (rộng 560px, đứng giữa). */
-@media (min-width: 1432px) {
-  .map-side {
-    width: min(400px, 50vw - 332px);
-  }
-}
-
 /* Các nhóm của khung đang đứng, chỉ hiện khi đi tới bằng phím Tab. */
 .map-groups {
   position: absolute;
-  top: calc(100% - max(100dvh, 440px) + var(--hh) + 14px);
-  left: 36px;
+  top: calc(var(--hh) + 48px);
+  left: calc(var(--at-left) + 48px);
   display: grid;
   max-height: 50dvh;
   overflow: auto;
@@ -877,7 +889,8 @@
 
 .map-stops .map-stop {
   flex: 1 1 0;
-  padding: 0 7px;
+  padding: 0 3px;
+  font-size: 12.5px;
 }
 
 .map-stops .map-stop[aria-current] {
@@ -963,42 +976,28 @@
 .map-error {
   position: absolute;
   top: 34%;
-  left: 50%;
+  left: calc(50% + (var(--at-left) - var(--at-right)) / 2);
   z-index: 2;
   display: flex;
   gap: 12px;
-  width: min(520px, calc(100% - 40px));
+  width: min(520px, calc(100% - var(--at-left) - var(--at-right) - 40px));
   padding: 18px 20px;
   border: 1px solid var(--line-strong);
   background: var(--surface);
   transform: translateX(-50%);
 }
 
-/* Hẹp: chú thích thành một hàng dấu nằm trên ô ghi. */
 @media (max-width: 900px) {
   .map-hud {
-    grid-template-columns: minmax(0, 1fr);
     gap: 6px;
     padding: 0 16px 10px;
   }
 
-  .map-legend {
-    display: flex;
-    justify-content: center;
-  }
-
-  .map-hud:has(.map-card) .map-legend {
-    display: none;
-  }
-
   .map-legend button {
-    justify-content: center;
     min-height: 44px;
-    padding: 0 12px;
   }
 
   .map-dock {
-    grid-column: 1;
     gap: 6px;
   }
 
@@ -1007,7 +1006,7 @@
   }
 }
 
-/* Hẹp mà cao, như điện thoại: bảng của nhóm nằm ngay trên ô ghi, thay cho chú thích. */
+/* Hẹp mà cao, như điện thoại: bảng của nhóm nằm ngay trên ô ghi. */
 @media (max-width: 900px) {
   .map-side {
     right: 16px;
@@ -1020,10 +1019,6 @@
     position: static;
     width: auto;
     max-height: 44dvh;
-  }
-
-  .map-hud:has(.map-side) .map-legend {
-    display: none;
   }
 }
 
@@ -1081,40 +1076,127 @@
   }
 }
 
-/* ---- Thanh ghi chú: dính mép phải, cao từ top bar tới trên ô ghi. Mở nhóm thì thanh này nhường chỗ ---- */
+/* ---- Hai cột bên: trợ lý ở trái, ghi chú ở phải. Hẹp thì là ngăn đè lên bản đồ ---- */
 
-.map-notes,
-.map-notes-tab {
-  --page: max(100dvh, 440px);
-  --notes-w: clamp(280px, 26vw, 360px);
-  --notes-h: calc(var(--page) - var(--hh) - var(--map-rest, 150px) - 14px);
+.map-assistant,
+.map-notes {
   position: absolute;
-  top: calc(100% - var(--page) + var(--hh));
+  top: var(--hh);
+  bottom: 0;
+  z-index: 3;
+  border: 0 solid var(--line-strong);
+  background: var(--bg);
   pointer-events: auto;
+}
+
+.map-assistant {
+  left: 0;
+  width: var(--left-w);
+  border-right-width: 1px;
+  animation: mapFromLeft 0.22s ease both;
 }
 
 .map-notes {
   right: 0;
+  width: var(--right-w);
   display: flex;
   flex-direction: column;
-  width: var(--notes-w);
-  height: var(--notes-h);
-  overflow: hidden; /* chỗ còn lại thấp quá thì cắt bớt, không tràn xuống ô ghi */
-  border: solid var(--line-strong);
-  border-width: 0 0 1px 1px;
-  background: var(--bg);
-  animation: mapNotesIn 0.22s ease both;
+  overflow: hidden;
+  border-left-width: 1px;
+  animation: mapFromRight 0.22s ease both;
 }
 
-@keyframes mapNotesIn {
+@keyframes mapFromLeft {
+  from { transform: translateX(-24px); opacity: 0; }
+}
+
+@keyframes mapFromRight {
   from { transform: translateX(24px); opacity: 0; }
+}
+
+/* Hẹp thì khung này coi như không có: bảng của nhóm và ngăn ghi chú tự đứng. */
+.map-right {
+  display: contents;
+}
+
+@media (min-width: 1100px) {
+  .map-right {
+    position: absolute;
+    top: var(--hh);
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    width: var(--right-w);
+  }
+
+  .map-right > .map-notes,
+  .map-right > .map-side {
+    position: relative;
+    inset: auto;
+    flex: 1;
+    width: auto;
+    min-height: 0;
+    max-height: none;
+    border-width: 0 0 0 1px;
+  }
+}
+
+/* Tay nắm: một dải đứng ở mép cửa sổ. Cột mở thì nó đứng ở mép trong của cột. */
+.map-tab {
+  position: absolute;
+  top: calc(var(--hh) + 56px);
+  z-index: 2;
+  flex-direction: column;
+  gap: 10px;
+  width: 34px;
+  height: 132px;
+  min-height: 0;
+  padding: 10px 0;
+  background: var(--bg);
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.map-tab.is-left {
+  left: 0;
+  border-left: 0;
+}
+
+.map-tab.is-right {
+  right: 0;
+  border-right: 0;
+}
+
+.map-tab.is-open {
+  z-index: 3; /* che tay nắm của bên kia khi ngăn phủ gần hết màn hình */
+}
+
+.map-tab.is-left.is-open {
+  left: var(--left-w);
+}
+
+.map-tab.is-right.is-open {
+  right: var(--right-w);
+}
+
+.map-tab span {
+  writing-mode: vertical-rl;
+}
+
+.map-tab:hover {
+  color: var(--ink);
 }
 
 .map-notes-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 8px 10px 16px;
+  min-height: 44px;
+  padding: 0 16px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -1124,7 +1206,6 @@
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--mute);
 }
 
 .map-notes-text {
@@ -1253,53 +1334,18 @@
   color: var(--ink);
 }
 
-/* Tay nắm: một dải đứng ở mép phải. Thanh mở thì nó đứng ở mép trái của thanh, cùng bên. */
-.map-notes-tab {
-  right: 0;
-  flex-direction: column;
-  gap: 10px;
-  width: 34px;
-  min-height: 0;
-  height: min(132px, var(--notes-h));
-  margin-top: 14px;
-  padding: 10px 0;
-  border-right: 0;
-  background: var(--bg);
-  color: var(--mute);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  transition: right 0.22s ease, color 0.15s ease;
-}
-
-.map-notes-tab.is-open {
-  right: var(--notes-w);
-}
-
-.map-notes-tab span {
-  writing-mode: vertical-rl;
-}
-
-.map-notes-tab:hover {
-  color: var(--ink);
-}
-
-/* ---- Ô đếm token: một ô riêng ở góc dưới phải, ngay dưới thanh ghi chú ---- */
+/* ---- Ô đếm token ở góc dưới phải, dưới cùng cột phải ---- */
 
 .map-tokens {
-  --page: max(100dvh, 440px);
-  position: absolute;
-  top: calc(100% - var(--map-rest, 150px));
-  right: 0;
   display: grid;
+  flex: none;
   gap: 4px;
-  width: clamp(280px, 26vw, 360px);
-  max-height: calc(var(--map-rest, 150px) - 62px); /* dừng trên thanh tên nhánh */
+  max-height: 40%;
+  margin-top: auto; /* ghi chú đóng thì ô này vẫn ở đáy */
   padding: 10px 16px;
   overflow: hidden auto;
   border: solid var(--line-strong);
-  border-width: 1px 0 1px 1px;
+  border-width: 1px 0 0 1px;
   background: var(--bg);
   font-size: 12.5px;
   pointer-events: auto;
@@ -1361,25 +1407,7 @@
   color: var(--ink);
 }
 
-/* Có cột bên phải (thanh ghi chú, ô token) thì ô ghi và thanh tên nhánh đứng giữa phần còn trống bên trái cột đó,
-   không chui xuống dưới ô token. Thanh tên nhánh tự đo chỗ của nó, chật thì thu về một tên. */
-@media (min-width: 1100px) {
-  .map-hud:has(.map-tokens) {
-    --map-col: calc(clamp(280px, 26vw, 360px) + 20px);
-    grid-template-columns: 150px minmax(0, 1fr); /* không chia đều hai bên nữa: bên phải đã có cột */
-    padding-right: var(--map-col);
-  }
-
-  /* Dưới ô token không còn thanh tên nhánh nên nó được cao tới sát đáy. */
-  .map-tokens {
-    max-height: calc(var(--map-rest, 150px) - 24px);
-  }
-}
-
-/* Cửa sổ hẹp thì không đủ chỗ cho cả bản đồ lẫn ô ghi chú: ẩn ô này, vẫn ghi nhanh được ở ô ghi phía dưới. */
 @media (max-width: 1099px) {
-  .map-notes,
-  .map-notes-tab,
   .map-tokens {
     display: none;
   }

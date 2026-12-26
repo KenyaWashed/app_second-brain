@@ -7,13 +7,13 @@ Thư mục `src/core/`, cùng `src/App.tsx` và `src/main.tsx`. Mọi module đ�
 - `types.ts`: `Branch`, `Group`, `BrainNode`, `NewsItem` (gộp lại là `Item`), `Brain`, `Settings`, `RouteResult`. Bảng `BRANCH_SHAPES`, `STATUS_LABEL`, `TOPICS`. Thêm `Paper`, `PaperAsk`, `PaperPrefs` của bảng tin paper: paper không phải `Item`.
 - `store.tsx`: `StoreProvider`, `useStore()`, `newId(prefix)`. Giữ dữ liệu trong bộ nhớ và nhớ đúng một bước hoàn tác. `createQueue` xếp các lần lưu theo thứ tự, `changesBetween` tìm phần khác nhau để hoàn tác chỉ ghi lại đúng phần đó.
 - `backend.ts`: mọi lệnh gọi xuống Rust. `isTauri()` cho biết đang chạy trong app hay trong trình duyệt. `loadPapers`, `fetchPapers`, `savePapers` là của bảng tin paper.
-- `dates.ts`: mọi phép tính ngày của deadline và lịch: `dayKey`, `dueOf`, `addDays`, `monthWeeks` (tuần bắt đầu từ thứ Hai), `groupByDue`, `byDue`, `longDay`, `dayText`, `dueNotice`. Ngày là chuỗi `2026-12-30` theo lịch của máy.
+- `dates.ts`: mọi phép tính ngày của deadline và lịch: `dayKey`, `dueOf`, `addDays`, `monthWeeks` (tuần bắt đầu từ thứ Hai), `groupByDue`, `byDue`, `longDay`, `dayText`, `dueNotice`, `dueFromText` (ngày viết trong một dòng ghi chú). Ngày là chuỗi `2026-12-30` theo lịch của máy.
 - `useToday.ts`: ngày hôm nay, tự đổi lúc nửa đêm và khi cửa sổ được mở lại.
 - `connections.ts`: các cách nối AI mà bản này có (đọc `edition.json`), `providerOrder` (thứ tự hỏi), `readyProviders`, `hasAi`, `effortOf` (mức suy nghĩ đang dùng của một AI), `modelOf` (model đang chọn của một cách nối, đã bỏ đuôi mức suy nghĩ do bản cũ lưu).
 - `routing.ts`: `routeByKeywords`, `guessFromLink`, `routeWithAi`, `askAboutBrain`, `errorText`.
 - `brainName.ts`: tên bộ não. Hiện tên thì luôn qua `brainNameOf(settings)`.
 - `seed.ts`: bộ não mẫu cho người mới. `buildSeedItems` dựng một bộ ngẫu nhiên, `shouldSeed` quyết định có tự nạp không, `clearSamples` xoá mẫu mà giữ mục của người dùng.
-- `helpers.ts`: `branchShape`, `leafKind`, `branchPercent`, `branchProgress`, `itemsFromRoute`, `archivedGroupIds` (project đã đóng), `safeUrl`...
+- `helpers.ts`: `branchShape`, `leafKind`, `branchPercent`, `branchProgress`, `itemsFromRoute`, `archivedGroupIds` (project đã đóng), `safeUrl`, `assistantPrefs`...
 - `nav.ts`: năm tab của top bar (`NAV`: Dashboard, Dự án, Tiến độ, News, Settings) và ba trang trong tab Dự án (`PROJECT_PAGES`: Bảng, Cây, Sửa). `tabOf(view)` cho biết một trang thuộc tab nào. Mã trang không đổi theo tên: Dashboard là `map`, Settings là `ai`.
 - `i18n.ts`: hai ngôn ngữ của giao diện. `t("chữ tiếng Việt", ...giá trị)`, `addWords`, `setLang`, `getLang`, `typeLabel`. `en.ts`: bản tiếng Anh của core.
 - `layout/SideNav.tsx`: cột bên của Dự án và Settings (tiền tố `sn-`). Cửa sổ hẹp thì cột thành các hàng tab ngang.

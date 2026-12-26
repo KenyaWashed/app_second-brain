@@ -20,6 +20,7 @@ import DueField from "../../core/ui/Due";
 interface Props {
   text: string;
   onText: (text: string) => void;
+  onKeyDown: (e: KeyboardEvent) => void;
   fallbackBranchId: string;
 }
 
@@ -52,8 +53,11 @@ export function rememberSeen(lines: string[], saved: Record<string, RouteResult>
   for (const [line, route] of Object.entries(saved)) if (!hints.has(line)) hints.set(line, { kind: "done", route });
 }
 
+let isOpen = true; // MapView báo qua saveNotes, để lượt đọc xong sau khi đóng cột không ghi nhầm là đang mở
+
 /** Lưu chữ đang ghi, trạng thái mở hay thu gọn, và các dòng đã đọc. Ghi hỏng thì thôi, chữ vẫn còn trên màn hình. */
-export function saveNotes(text: string, open: boolean): void {
+export function saveNotes(text: string, open = isOpen): void {
+  isOpen = open;
   try {
     const done = [...hints].flatMap(([line, hint]): [string, RouteResult][] => (hint.kind === "done" ? [[line, hint.route]] : []));
     localStorage.setItem(NOTES_KEY, JSON.stringify({ text, open, seen: seenToKeep(text, seen), hints: hintsToKeep(text, done), size }));
@@ -98,11 +102,11 @@ async function scan(all: boolean, again: boolean): Promise<void> {
     todo = stopped() ? [] : next(); // dòng viết thêm trong lúc đang đọc
   }
   reading = false;
-  if (live) saveNotes(live.text, true);
+  if (live) saveNotes(live.text);
   changed();
 }
 
-const NotesPanel = forwardRef<HTMLElement, Props>(function NotesPanel({ text, onText, fallbackBranchId }, ref) {
+const NotesPanel = forwardRef<HTMLElement, Props>(function NotesPanel({ text, onText, onKeyDown, fallbackBranchId }, ref) {
   const { brain, settings, hasKey, upsert } = useStore();
   useSyncExternalStore(watch, () => version);
   const saving = useRef(false);
@@ -133,7 +137,7 @@ const NotesPanel = forwardRef<HTMLElement, Props>(function NotesPanel({ text, on
   // Kéo thanh ngăn để chia chỗ giữa ô chữ và danh sách gợi ý. Bàn phím: mũi tên lên, xuống.
   const resize = (next: number, done: boolean) => {
     size = fitSize(next);
-    if (done) saveNotes(text, true);
+    if (done) saveNotes(text);
     changed();
   };
   const onGripDown = (e: PointerEvent<HTMLDivElement>) => {
@@ -169,14 +173,14 @@ const NotesPanel = forwardRef<HTMLElement, Props>(function NotesPanel({ text, on
   const skip = (line: string) => {
     hints.delete(line);
     seen.add(line);
-    saveNotes(text, true);
+    saveNotes(text);
     changed();
   };
 
   /** Người dùng sửa deadline (DL) AI gợi ý cho dòng này: đổi ngày, bỏ hẳn, hoặc tự đặt khi AI chưa gợi ý. */
   const setDue = (line: string, route: RouteResult, due: string | undefined) => {
     hints.set(line, { kind: "done", route: { ...route, due } });
-    saveNotes(text, true);
+    saveNotes(text);
     changed();
   };
 
@@ -217,7 +221,7 @@ const NotesPanel = forwardRef<HTMLElement, Props>(function NotesPanel({ text, on
     : canUseAi ? t("AI tự đọc khi bạn ngừng gõ.") : t("Chưa nối AI, đang đoán bằng từ khoá.");
 
   return (
-    <aside className="map-notes" id="map-notes" ref={ref} aria-label={t("Ghi chú nhanh")}>
+    <aside className="map-notes" id="map-notes" ref={ref} aria-label={t("Ghi chú nhanh")} onKeyDown={onKeyDown}>
       <header className="map-notes-head">
         <h2>{t("Ghi chú")}</h2>
       </header>

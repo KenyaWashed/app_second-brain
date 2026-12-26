@@ -1,7 +1,7 @@
 // Các hàm nhỏ dùng ở nhiều màn hình.
 
 import { newId } from "./store";
-import type { Brain, Branch, BrainNode, Group, Item, LeafKind, NewsItem, RouteResult, Shape } from "./types";
+import type { AssistantPrefs, Brain, Branch, BrainNode, Group, Item, LeafKind, NewsItem, RouteResult, Settings, Shape } from "./types";
 import { BRANCH_SHAPES, NEWS_SHAPE } from "./types";
 
 /** Hình của một nhánh theo chỉ số đã chọn. */
@@ -103,6 +103,11 @@ export function archivedGroupIds(brain: Brain): Set<string> {
     if (n.status !== 2) open.add(n.groupId);
   }
   return new Set(brain.groups.filter((g) => used.has(g.id) && !open.has(g.id)).map((g) => g.id));
+}
+
+/** Công tắc của trợ lý. Bản cài đặt cũ không có thì mọi thứ đang bật. */
+export function assistantPrefs(settings: Pick<Settings, "assistant">): AssistantPrefs {
+  return { days: true, late: true, trips: true, ...settings.assistant };
 }
 
 /** Chỉ giữ link http/https để tránh link lạ như javascript:. */

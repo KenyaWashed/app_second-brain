@@ -22,6 +22,7 @@ export type IconName =
   | "archive"
   | "user"
   | "bell"
+  | "ticket"
   | "arrowLeft"
   | "arrowRight"
   | "arrowUp"
@@ -115,6 +116,7 @@ const ICONS: Record<IconName, ReactNode> = {
   archive: <path d="M3.5 5h17v4h-17zM5 9v10h14V9M10 13h4" />,
   user: <path d="M8.5 8a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0M5 20c0-4 3-6 7-6s7 2 7 6" />,
   bell: <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10.5 21h3" />,
+  ticket: <path d="M3.5 7h17v3.5a1.5 1.5 0 0 0 0 3V17h-17v-3.5a1.5 1.5 0 0 0 0-3zM14.5 7v10" />,
   arrowLeft: <path d="M19 12H5M11 6l-6 6 6 6" />,
   arrowRight: <path d="M5 12h14M13 6l6 6-6 6" />,
   arrowUp: <path d="M12 19V5M6 11l6-6 6 6" />,

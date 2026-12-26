@@ -5,7 +5,7 @@
 
 import { aiChat } from "../../core/backend";
 import { providerOrder } from "../../core/connections";
-import { addDays, daysBetween, dueOf, readDay } from "../../core/dates";
+import { daysBetween, dueFromText, dueOf, readDay } from "../../core/dates";
 import { describeTree, errorText, routeByKeywords } from "../../core/routing";
 import type { Brain, RouteResult, Settings } from "../../core/types";
 
@@ -42,20 +42,6 @@ export function planPrompt(lines: string[], brain: Brain, today: string): string
     "Notes:",
     ...lines.map((line, i) => `${i + 1}. «${line.replace(/[«»]/g, "")}»`),
   ].join("\n");
-}
-
-/** Deadline viết ngay trong dòng ghi chú: "hôm nay", "mai", "ngày kia", "25/12". Dùng khi không có AI, hoặc AI không trả lời. */
-export function dueFromText(line: string, today: string): string | undefined {
-  const text = line.toLowerCase();
-  if (/\bhôm nay\b|\bnay\b/.test(text)) return today;
-  if (/\bngày mai\b|\bmai\b/.test(text)) return addDays(today, 1);
-  if (/\bngày kia\b|\bmốt\b/.test(text)) return addDays(today, 2);
-  const date = text.match(/\b(\d{1,2})\/(\d{1,2})\b/);
-  if (!date) return undefined;
-  const year = Number(today.slice(0, 4)), pad = (n: string) => n.padStart(2, "0");
-  const day = readDay(`${year}-${pad(date[2])}-${pad(date[1])}`);
-  // Ngày đã qua trong năm nay thì là của năm sau.
-  return day && daysBetween(today, day) < 0 ? readDay(`${year + 1}-${pad(date[2])}-${pad(date[1])}`) : day;
 }
 
 /** Các khối {...} trong câu trả lời, kể cả khi AI bọc thêm chữ hay câu trả lời bị cắt giữa chừng. */

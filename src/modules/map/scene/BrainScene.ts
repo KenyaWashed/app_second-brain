@@ -99,7 +99,7 @@ export class BrainScene {
   private hover: MapNode | null = null;
   private shownTip: MapNode | null = null;
   private picked: string | null = null; // việc đang chọn trong nhóm đang mở
-  private insets = { top: 60, bottom: 150, rest: 150, right: 0 };
+  private insets = { top: 60, bottom: 150, rest: 150, right: 0, left: 0 };
 
   // Đo tốc độ để tự hạ độ phân giải.
   private ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -362,12 +362,12 @@ export class BrainScene {
     this.invalidate();
   }
 
-  /** Phần cửa sổ bị top bar, ô ghi và bảng của nhóm che. `rest` là phần dưới lúc ô ghi thu gọn. */
-  setInsets(top: number, bottom: number, rest: number, right = 0): void {
+  /** Phần cửa sổ bị top bar, ô ghi và hai cột bên che. `rest` là phần dưới lúc ô ghi thu gọn. */
+  setInsets(top: number, bottom: number, rest: number, right = 0, left = 0): void {
     const old = this.insets;
-    if (top === old.top && bottom === old.bottom && rest === old.rest && right === old.right) return;
-    this.insets = { top, bottom, rest, right };
-    this.rig.layout(this.screen.width, this.screen.height, top, bottom, rest, right);
+    if (top === old.top && bottom === old.bottom && rest === old.rest && right === old.right && left === old.left) return;
+    this.insets = { top, bottom, rest, right, left };
+    this.rig.layout(this.screen.width, this.screen.height, top, bottom, rest, right, left);
     this.invalidate();
   }
 
@@ -417,7 +417,7 @@ export class BrainScene {
     this.screen.height = height;
     this.renderer.setPixelRatio(this.ratio);
     this.renderer.setSize(width, height, false);
-    this.rig.layout(width, height, this.insets.top, this.insets.bottom, this.insets.rest, this.insets.right);
+    this.rig.layout(width, height, this.insets.top, this.insets.bottom, this.insets.rest, this.insets.right, this.insets.left);
     // Vẽ ngay, vì đổi cỡ canvas làm ảnh cũ mất: đợi khung hình sau thì sẽ nháy đen.
     if (this.world.frames.length) this.draw(this.still ? Infinity : 0);
     this.invalidate();

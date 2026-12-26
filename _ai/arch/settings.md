@@ -5,7 +5,7 @@ Thư mục `src/modules/settings/`. Class CSS có tiền tố `set-`. Phần Rus
 ## File
 
 - `SettingsView.tsx`: cột bên và danh sách mục (`SECTIONS`). Thêm mục mới: thêm một dòng vào đó và một file `...Section.tsx`.
-- `GeneralSection.tsx`: ngôn ngữ, nền. `AiSection.tsx`: nối AI, thứ tự hỏi, phần "Nâng cao" gồm `ClaudeKey.tsx` và `CustomModels.tsx`. `AccountSection.tsx`: đồng bộ, nút về trang đầu. `DataSection.tsx`: thư mục dữ liệu, đường sang trang Sửa.
+- `GeneralSection.tsx`: ngôn ngữ, nền. `AiSection.tsx`: nối AI, thứ tự hỏi, phần "Nâng cao" gồm `ClaudeKey.tsx` và `CustomModels.tsx`. `AccountSection.tsx`: đồng bộ, nút về trang đầu. `AssistantSection.tsx`: công tắc của trợ lý. `DataSection.tsx`: thư mục dữ liệu, đường sang trang Sửa.
 - `Section.tsx`: khung hai cột của một mục. `useChange.ts`: đổi cài đặt và báo kết quả tại chỗ.
 - `settings.css`: toàn bộ CSS của trang.
 - `en.ts`: bản tiếng Anh của trang.

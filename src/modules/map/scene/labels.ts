@@ -60,6 +60,7 @@ export interface LabelFrame {
   top: number;
   bottom: number;
   right: number;
+  left: number;
 }
 
 // Chữ được dựng ở cỡ lớn nhất rồi chỉ thu nhỏ lại, để không bao giờ bị nhoè khi máy quay tới gần.
@@ -264,7 +265,7 @@ export class Labels {
         // Khung đang quá nhỏ trên màn hình thì chỉ giữ tên khung. Trạm AI ít nhóm và tên ngắn nên còn đủ chỗ lâu hơn.
         fits = 2 * FRAME_W * perUnit > (n.frame.data.kind === "ai" ? 110 : 205);
       } else { sx -= bw / 2; sy -= bh / 2; }
-      if (focused) { sx = clamp(sx, 12, Math.max(12, o.width - bw - 12)); sy = Math.max(sy, o.top + 4); }
+      if (focused) { sx = clamp(sx, o.left + 12, Math.max(o.left + 12, o.width - o.right - bw - 12)); sy = Math.max(sy, o.top + 4); }
       else if (n?.level === 1 && n.sx > 0 && n.sx < o.width) { // màn hình hẹp: khung còn thấy được thì tên không bị cắt ở mép
         const free = 1 - this.zoomed;
         sx -= Math.max(0, sx + bw + 10 - o.width) * free;
@@ -311,7 +312,7 @@ export class Labels {
     for (const l of this.leaves) {
       const n = l.node, spot = n.spot, left = spot?.side === -1;
       const x = left ? n.sx - o.dot - l.w : n.sx + o.dot, y = n.sy - l.h / 2;
-      const inside = x > 6 && x + l.w < o.width - o.right - 6 && y > o.top - 4 && y + l.h < o.height - o.bottom + 4;
+      const inside = x > o.left + 6 && x + l.w < o.width - o.right - 6 && y > o.top - 4 && y + l.h < o.height - o.bottom + 4;
       l.visible = n.group === o.opened && n.group.open > 0.5 && !!spot?.named && this.room >= LEAST_ROOM && inside && o.now > n.born && !this.hits(x, y, l.w, l.h);
       if (l.visible) this.take(x, y, l.w, l.h);
       l.opacity = damp(l.opacity, l.visible ? 1 : 0, 9, o.dt);

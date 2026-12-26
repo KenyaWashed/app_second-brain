@@ -18,7 +18,7 @@ interface Props {
   onGo: (id: string | null) => void;
 }
 
-const MIN_STOP = 88; // hẹp hơn chừng này cho mỗi tên thì dùng dạng gọn
+const MIN_STOP = 72; // hẹp hơn chừng này cho mỗi tên thì dùng dạng gọn
 const MAX_STOP = 116;
 
 export default function Ruler({ stops, current, onGo }: Props) {

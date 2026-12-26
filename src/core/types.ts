@@ -135,6 +135,13 @@ export type ConnectionId = "chatgpt" | "claude_code" | "antigravity" | "openrout
 /** Mức suy nghĩ của AI. Nghĩ kỹ hơn thì chậm hơn và tốn token hơn. */
 export type Effort = "low" | "medium" | "high";
 
+/** Công tắc của trợ lý ở Dashboard. */
+export interface AssistantPrefs {
+  days: boolean; // task hôm nay, ngày mai và trong 7 ngày tới
+  late: boolean; // task quá hạn
+  trips: boolean; // nhắc đặt vé
+}
+
 /** Cài đặt app. Key API không nằm ở đây, chúng nằm riêng trong bảng secrets ở máy. */
 export interface Settings {
   claudeModel: string;
@@ -160,6 +167,8 @@ export interface Settings {
   seeded?: boolean;
   /** Bảng tin paper. Bản cài đặt cũ không có, đọc qua paperPrefs trong src/modules/news/papers.ts. */
   papers?: Partial<PaperPrefs>;
+  /** Công tắc của trợ lý. Đọc qua assistantPrefs trong helpers.ts. */
+  assistant?: Partial<AssistantPrefs>;
 }
 
 /** Kết quả AI hoặc từ khoá đoán xem một mục nên nằm ở đâu. */

@@ -10,6 +10,8 @@ import { useStore } from "./core/store";
 import { NAME_PLAIN } from "./core/brainName";
 import { isTauri, syncNow } from "./core/backend";
 import { tabOf, type ViewName } from "./core/nav";
+import AssistantPanel from "./modules/assistant/AssistantPanel";
+import { useMemory } from "./modules/assistant/memory";
 import MapBackdrop from "./modules/map/MapBackdrop";
 import MapView from "./modules/map/MapView";
 import TreeView from "./modules/tree/TreeView";
@@ -36,6 +38,7 @@ export default function App() {
   const [settingsAt, setSettingsAt] = useState<SettingsSection>("general");
   // Đăng nhập và nối AI chỉ chạy trong app cài trên máy, nên bản trình duyệt không tự mở trang giới thiệu.
   const [welcome, setWelcome] = useState(() => isTauri() && !settings.welcomed);
+  const [assistant, setAssistant] = useMemory();
   const mainRef = useRef<HTMLElement>(null);
 
   // Nhánh đang chọn bị xoá thì chọn nhánh đầu tiên.
@@ -138,7 +141,19 @@ export default function App() {
       <Topbar view={view} menuOpen={contentsOpen} onView={goTo} onMenu={() => setContentsOpen((v) => !v)} onOpenItem={openItem} />
       <main ref={mainRef}>
         {view !== "map" && <Ridge />}
-        {view === "map" && <MapView selectedBranch={selectedBranch} onSelectBranch={setSelectedBranch} onOpenItem={openItem} onOpenSettings={openAiSettings} onEdit={() => goTo("edit")} paused={!!readerId || contentsOpen} />}
+        {view === "map" && (
+          <MapView
+            selectedBranch={selectedBranch}
+            onSelectBranch={setSelectedBranch}
+            onOpenItem={openItem}
+            onOpenSettings={openAiSettings}
+            onEdit={() => goTo("edit")}
+            assistant={(noteLines) => <AssistantPanel noteLines={noteLines} memory={assistant} onMemory={setAssistant} onOpenItem={openItem} />}
+            assistantOpen={assistant.open}
+            onAssistantOpen={(open) => setAssistant({ open })}
+            paused={!!readerId || contentsOpen}
+          />
+        )}
         {tabOf(view) === "proj" && (
           <ProjectsShell view={view} branchId={view === "proj" ? selectedBranch : view === "edit" ? editId : null} archive={archive} onView={goTo} onBranch={view === "edit" ? setEditId : openBranchBoard} onArchive={openArchive}>
             {view === "proj" && <ProjectsView branchId={selectedBranch} archive={archive} onOpenItem={openItem} />}

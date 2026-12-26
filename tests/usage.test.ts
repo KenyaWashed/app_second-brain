@@ -3,8 +3,9 @@
 import { describe, expect, it } from "vitest";
 import { fixtureItems } from "./fixtures/brain";
 import type { Brain } from "../src/core/types";
+import { dueFromText } from "../src/core/dates";
 import { addUsage, guessTokens, inMillions, readUsage } from "../src/core/usage";
-import { busyDays, dueFromText, planByKeywords, planPrompt, readPlan } from "../src/modules/map/notesAi";
+import { busyDays, planByKeywords, planPrompt, readPlan } from "../src/modules/map/notesAi";
 import { hintsToKeep, readNotes } from "../src/modules/map/notes";
 
 const TODAY = "2026-12-25";

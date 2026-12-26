@@ -1,15 +1,15 @@
-/* Thông báo hoàn tác. --side là bề rộng của bảng đang đứng bên phải (trang Bản đồ), để thông báo nằm giữa phần còn trống. */
+/* Thông báo hoàn tác. --side và --side-left là bề rộng cột phải và cột trái của Dashboard, để thông báo nằm giữa phần còn trống. */
 
 .toast {
   position: fixed;
   bottom: 24px;
-  left: calc(50% - var(--side, 0px) / 2);
+  left: calc(50% + (var(--side-left, 0px) - var(--side, 0px)) / 2);
   z-index: 80;
   display: flex;
   align-items: center;
   gap: 14px;
   width: max-content;
-  max-width: min(560px, calc(100vw - 32px - var(--side, 0px)));
+  max-width: min(560px, calc(100vw - 32px - var(--side, 0px) - var(--side-left, 0px)));
   padding: 8px 8px 8px 16px;
   border: 1px solid var(--line-strong);
   background: var(--surface);
@@ -28,7 +28,7 @@
 }
 
 .toast.at-top {
-  top: calc(var(--hh) + 12px);
+  top: calc(var(--hh) + 48px); /* dưới hàng chú thích của Dashboard */
   bottom: auto;
 }
 

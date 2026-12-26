@@ -139,8 +139,8 @@ export class Input {
   private onKey = (e: KeyboardEvent): void => {
     if (this.events.skip()) return;
     if (this.paused || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || typing(e.target)) return;
-    // Đang đứng trong bảng của nhóm hay danh sách nhóm thì mũi tên không kéo người dùng sang nhánh khác.
-    if (e.key.startsWith("Arrow") && e.target instanceof Element && e.target.closest(".map-side, .map-groups, .map-notes")) return;
+    // Đang đứng trong bảng của nhóm, danh sách nhóm hay hai cột bên thì mũi tên không kéo người dùng sang nhánh khác.
+    if (e.key.startsWith("Arrow") && e.target instanceof Element && e.target.closest(".map-side, .map-groups, .map-notes, .map-assistant")) return;
     if (e.key === "ArrowRight") this.events.step(1);
     else if (e.key === "ArrowLeft") this.events.step(-1);
     else if (e.key === "Escape") this.events.back();

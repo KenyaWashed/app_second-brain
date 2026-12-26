@@ -1,0 +1,178 @@
+/* Trợ lý. Chỗ đứng và bề rộng do trang Dashboard đặt (.map-assistant trong map.css), ở đây chỉ có phần bên trong. */
+
+.as {
+  height: 100%;
+  overflow-y: auto;
+  outline: none;
+}
+
+.as ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.as-head,
+.as-block h3,
+.as-hidden summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.as-head {
+  min-height: 44px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.as-head h2 {
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.as-head time {
+  color: var(--mute);
+  font-size: 12px;
+}
+
+.as-sum {
+  padding: 14px 16px;
+  font-size: 15px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.as-block,
+.as-hidden,
+.as-fail {
+  padding: 14px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.as-block h3,
+.as-hidden summary {
+  color: var(--mute);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.as-block h3 span,
+.as-hidden summary span {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+/* Dấu ở cột trái, tên và mọi thứ khác ở cột phải. */
+.as-row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  margin-top: 12px;
+}
+
+.as-row > * {
+  grid-column: 2;
+}
+
+.as-row > svg,
+.as-mark {
+  grid-column: 1;
+  margin-top: 2px;
+}
+
+/* Vùng bấm rộng hơn hình để dễ trúng, phần thừa tràn ra lề. */
+.as-mark {
+  width: 32px;
+  min-height: 32px;
+  margin: -6px 0 -6px -9px;
+  padding: 0;
+  border: 0;
+}
+
+.as-mark:hover svg {
+  outline: 1px solid var(--line-strong);
+  outline-offset: 3px;
+}
+
+.as-name {
+  grid-row: 1;
+  justify-content: flex-start;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+button.as-name:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.as-row p {
+  color: var(--mute);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+.as-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.as-acts button,
+.as-hidden button {
+  min-height: 30px;
+  padding: 0 8px; /* ba nút của lời nhắc đặt vé vừa một hàng ở cột rộng 300px */
+  font-size: 12.5px;
+}
+
+.as-hidden summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.as-hidden summary::-webkit-details-marker {
+  display: none;
+}
+
+.as-hidden summary:hover {
+  color: var(--ink);
+}
+
+.as-hidden li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.as-hidden button {
+  flex: none;
+}
+
+.as-hidden i {
+  display: block;
+  color: var(--mute);
+  font-size: 12px;
+  font-style: normal;
+}
+
+@media (max-width: 640px) {
+  .as-acts button,
+  .as-hidden button {
+    min-height: 40px;
+  }
+}

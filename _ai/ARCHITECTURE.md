@@ -37,6 +37,7 @@ src/core/
   styles/                      màu, kiểu gốc, thành phần CSS dùng chung
 src/modules/
   map/                         trang Dashboard (bản đồ 3D), ô ghi, thanh tên nhánh
+  assistant/                   trợ lý ở cột trái Dashboard: task đến hạn, nhắc đặt vé
   tree/                        trang Cây
   projects/                    tab Dự án: cột bên và trang Bảng
   progress/                    trang Tiến độ: lịch tháng và việc theo deadline
@@ -86,6 +87,7 @@ setup.bat, setup.ps1           cài công cụ và build trên Windows
 |---|---|
 | `src/core/`, `src/App.tsx` | `_ai/arch/core.md` |
 | `src/modules/map/` | `_ai/arch/map.md` |
+| `src/modules/assistant/` | `_ai/arch/assistant.md` |
 | `src/modules/tree/` | `_ai/arch/tree.md` |
 | `src/modules/projects/` | `_ai/arch/projects.md` |
 | `src/modules/progress/` | `_ai/arch/progress.md` |

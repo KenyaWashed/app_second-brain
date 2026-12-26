@@ -1,9 +1,10 @@
-// Trang Bản đồ: cảnh 3D phủ cả cửa sổ, bên trên là chú thích kiêm công tắc lớp, ô ghi và thanh tên nhánh.
+// Trang Dashboard: cảnh 3D phủ cả cửa sổ. Đè lên trên là trợ lý ở cột trái, ghi chú hoặc bảng của project ở cột phải,
+// chú thích kiêm công tắc lớp dưới top bar, ô ghi và thanh tên nhánh ở đáy.
 
-import { useEffect, useRef, useState, type FocusEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent, type ReactNode } from "react";
 import Composer from "./Composer";
 import GroupPanel from "./GroupPanel";
-import { NOTES_KEY, readNotes } from "./notes";
+import { noteLines, NOTES_KEY, readNotes } from "./notes";
 import NotesPanel, { rememberSeen, saveNotes } from "./NotesPanel";
 import Ruler, { type Stop } from "./Ruler";
 import SampleNotice from "./SampleNotice";
@@ -11,6 +12,7 @@ import { BrainScene, type SceneStats } from "./scene/BrainScene";
 import { MAP_LAYERS, type Layers } from "./scene/graph";
 import UsageBox from "./UsageBox";
 import { useGraph } from "./useGraph";
+import { useSides } from "./useSides";
 import Icon from "../../core/ui/Icon";
 import { BranchMark, StatusMark } from "../../core/ui/Marks";
 import { brainNameOf } from "../../core/brainName";
@@ -27,6 +29,9 @@ interface Props {
   onOpenItem: (id: string) => void;
   onOpenSettings: () => void;
   onEdit: () => void;
+  assistant: (noteLines: string[]) => ReactNode; // App ghép vào, vì trợ lý là module khác
+  assistantOpen: boolean;
+  onAssistantOpen: (open: boolean) => void;
   paused: boolean; // có ngăn đang mở đè lên bản đồ
 }
 
@@ -56,11 +61,12 @@ const LAYERS: [keyof Layers, string][] = [
 
 const COMPOSER_REST = 64; // chiều cao ô ghi lúc thu gọn, khớp với map.css
 
-export default function MapView({ selectedBranch, onSelectBranch, onOpenItem, onOpenSettings, onEdit, paused }: Props) {
+export default function MapView({ selectedBranch, onSelectBranch, onOpenItem, onOpenSettings, onEdit, assistant, assistantOpen, onAssistantOpen, paused }: Props) {
   const { brain, settings, hasKey } = useStore();
   const pageRef = useRef<HTMLElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
   const legendRef = useRef<HTMLDivElement>(null);
+  const assistantRef = useRef<HTMLElement>(null);
   const dockRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLElement>(null);
@@ -84,10 +90,20 @@ export default function MapView({ selectedBranch, onSelectBranch, onOpenItem, on
     return { text: saved.text, open: saved.open };
   });
   useEffect(() => saveNotes(notes.text, notes.open), [notes]);
-  // Mở hay thu gọn bằng bàn phím thì con trỏ đi theo: mở thì vào ô chữ, thu gọn thì về nút "Ghi chú".
-  const toggleNotes = (open: boolean) => {
-    setNotes((n) => ({ ...n, open }));
-    if (open) requestAnimationFrame(() => pageRef.current?.querySelector<HTMLElement>(".map-notes-text")?.focus()); // đóng thì con trỏ vẫn ở tay nắm
+  const lines = useMemo(() => noteLines(notes.text), [notes.text]);
+  const sides = useSides({ assistant: assistantOpen, notes: notes.open }, (side, open) => (side === "notes" ? setNotes((n) => ({ ...n, open })) : onAssistantOpen(open)));
+  // Mở bằng tay nắm thì con trỏ đi theo vào trong. Đóng thì con trỏ vẫn ở tay nắm.
+  const toggleSide = (side: "assistant" | "notes") => {
+    const open = !sides.shown[side];
+    sides.toggle(side, open);
+    if (open) requestAnimationFrame(() => pageRef.current?.querySelector<HTMLElement>(side === "notes" ? ".map-notes-text" : ".map-assistant > *")?.focus());
+  };
+  // Cửa sổ hẹp thì hai cột là ngăn đè lên bản đồ, Escape đóng ngăn trước khi lùi trên bản đồ.
+  const closeDrawer = (e: KeyboardEvent, side: "assistant" | "notes") => {
+    if (e.key !== "Escape" || !sides.over) return;
+    e.stopPropagation();
+    sides.toggle(side, false);
+    pageRef.current?.querySelector<HTMLElement>(`[aria-controls="map-${side}"]`)?.focus();
   };
 
   const graph = useGraph(layers);
@@ -146,32 +162,35 @@ export default function MapView({ selectedBranch, onSelectBranch, onOpenItem, on
   useEffect(() => sceneRef.current?.setName(name), [name]);
   useEffect(() => sceneRef.current?.setPaused(paused), [paused]);
 
-  // Báo cho cảnh biết phần dưới và bên phải bị che bao nhiêu, để hình luôn nằm giữa phần còn trống.
+  // Báo cho cảnh biết bốn phía bị che bao nhiêu, để hình luôn nằm giữa phần còn trống.
   useEffect(() => {
-    // Bảng của nhóm và ô ghi chú không bao giờ hiện cùng lúc, cái nào đang hiện thì bản đồ né cái đó.
-    const page = pageRef.current, dock = dockRef.current, composer = composerRef.current, legend = legendRef.current, side = panelRef.current ?? notesRef.current;
+    // Bảng của nhóm và ô ghi chú không bao giờ hiện cùng lúc. Ngăn đè của cửa sổ hẹp thì bản đồ không né.
+    const page = pageRef.current, dock = dockRef.current, composer = composerRef.current;
+    const side = panelRef.current ?? (sides.over ? null : notesRef.current), helper = sides.over ? null : assistantRef.current;
     if (!page || !dock || !composer) return;
     const measure = () => {
-      const { bottom, right } = page.getBoundingClientRect(), box = composer.getBoundingClientRect(), dockTop = dock.getBoundingClientRect().top;
-      // Màn hình rộng: bảng của nhóm đứng bên phải. Hẹp: nó và chú thích nằm trên ô ghi, thứ nào đang ẩn thì cao 0.
-      const beside = side !== null && getComputedStyle(side).position === "absolute";
-      const stacked = [legend, beside ? null : side].flatMap((el) => el?.getBoundingClientRect() ?? []).filter((b) => b.height > 0 && b.bottom <= dockTop + 1);
-      const covered = bottom - Math.min(dockTop, ...stacked.map((b) => b.top));
+      const area = page.getBoundingClientRect(), dockTop = dock.getBoundingClientRect().top;
+      // Điện thoại: bảng của nhóm nằm trên ô ghi thay vì đứng bên phải.
+      const beside = side !== null && getComputedStyle(side).position !== "static";
+      const covered = area.bottom - (side && !beside ? side.getBoundingClientRect().top : dockTop);
       const rest = covered - composer.offsetHeight + COMPOSER_REST;
-      const top = parseFloat(getComputedStyle(page).getPropertyValue("--hh")) || 60;
-      const left = beside && side.offsetWidth ? side.getBoundingClientRect().left : right;
-      page.style.setProperty("--map-rest", (box.right > left ? covered : rest) + "px"); // bảng của nhóm dừng lại trên ô ghi, kể cả lúc ô ghi mở cao
-      document.documentElement.style.setProperty("--side", right - left + "px"); // thông báo tránh bảng ra, xem toast.css
-      sceneRef.current?.setInsets(top, covered, rest, right - left);
+      const top = (legendRef.current?.getBoundingClientRect().bottom ?? area.top + 60) - area.top;
+      const right = beside && side.offsetWidth ? area.right - side.getBoundingClientRect().left : 0, left = helper?.offsetWidth ?? 0;
+      page.style.setProperty("--map-rest", covered + "px"); // cửa sổ hẹp: bảng của nhóm dừng lại trên ô ghi
+      // Thông báo nằm giữa phần còn trống, xem toast.css.
+      document.documentElement.style.setProperty("--side", right + "px");
+      document.documentElement.style.setProperty("--side-left", left + "px");
+      sceneRef.current?.setInsets(top, covered, rest, right, left);
     };
     const observer = new ResizeObserver(measure);
-    for (const el of [page, dock, composer, side]) if (el) observer.observe(el);
+    for (const el of [page, dock, composer, side, helper]) if (el) observer.observe(el);
     measure();
     return () => {
       observer.disconnect();
       document.documentElement.style.removeProperty("--side");
+      document.documentElement.style.removeProperty("--side-left");
     };
-  }, [webglError, panel, notes.open]);
+  }, [webglError, panel, sides.over, sides.shown.notes, sides.shown.assistant]);
 
   // Ghi lại nút đang đứng. Bấm chuột thì không cần: chỉ người dùng bàn phím mới lạc khi nút đó biến mất.
   const onFocusIn = (e: FocusEvent<HTMLElement>) => {
@@ -235,19 +254,25 @@ export default function MapView({ selectedBranch, onSelectBranch, onOpenItem, on
             ))}
           </div>
         )}
-        {openFrame && openGroup && (
-          <GroupPanel key={openGroup.id} ref={panelRef} frame={openFrame} group={openGroup} picked={opened?.leaf ?? null} onPick={(id) => sceneRef.current?.select(id)} onClose={() => sceneRef.current?.goTo(openFrame.id)} onOpenItem={onOpenItem} />
+        {/* Mỗi cột dính một mép cửa sổ. Tay nắm đứng cùng bên, bấm để kéo ra hay đẩy vào. */}
+        <button type="button" className={"map-tab is-left" + (sides.shown.assistant ? " is-open" : "")} aria-expanded={sides.shown.assistant} aria-controls="map-assistant" onClick={() => toggleSide("assistant")} title={sides.shown.assistant ? t("Đóng trợ lý") : t("Mở trợ lý")}>
+          <Icon name={sides.shown.assistant ? "arrowLeft" : "arrowRight"} /><span>{t("Trợ lý")}</span>
+        </button>
+        {sides.shown.assistant && <aside className="map-assistant" id="map-assistant" ref={assistantRef} aria-label={t("Trợ lý")} onKeyDown={(e) => closeDrawer(e, "assistant")}>{assistant(lines)}</aside>}
+        {!openGroup && (
+          <button type="button" className={"map-tab is-right" + (sides.shown.notes ? " is-open" : "")} aria-expanded={sides.shown.notes} aria-controls="map-notes" onClick={() => toggleSide("notes")} title={sides.shown.notes ? t("Đóng thanh ghi chú") : t("Mở thanh ghi chú")}>
+            <Icon name={sides.shown.notes ? "arrowRight" : "arrowLeft"} /><span>{t("Ghi chú")}</span>
+          </button>
         )}
-        {/* Thanh ghi chú dính mép phải. Tay nắm đứng cùng bên, bấm để kéo ra hay đẩy vào. */}
-        {!openGroup && !webglError && (
-          <>
-            <button type="button" className={"map-notes-tab" + (notes.open ? " is-open" : "")} aria-expanded={notes.open} aria-controls="map-notes" onClick={() => toggleNotes(!notes.open)} title={notes.open ? t("Đóng thanh ghi chú") : t("Mở thanh ghi chú")}>
-              <Icon name={notes.open ? "arrowRight" : "arrowLeft"} className="h-4 w-4" /><span>{t("Ghi chú")}</span>
-            </button>
-            <UsageBox />
-            {notes.open && <NotesPanel ref={notesRef} text={notes.text} onText={(text) => setNotes((n) => ({ ...n, text }))} fallbackBranchId={selectedBranch} />}
-          </>
-        )}
+        {/* Mở một project thì bảng của nó thay chỗ ghi chú. */}
+        <div className="map-right">
+          {openFrame && openGroup ? (
+            <GroupPanel key={openGroup.id} ref={panelRef} frame={openFrame} group={openGroup} picked={opened?.leaf ?? null} onPick={(id) => sceneRef.current?.select(id)} onClose={() => sceneRef.current?.goTo(openFrame.id)} onOpenItem={onOpenItem} />
+          ) : sides.shown.notes && (
+            <NotesPanel ref={notesRef} text={notes.text} onText={(text) => setNotes((n) => ({ ...n, text }))} onKeyDown={(e) => closeDrawer(e, "notes")} fallbackBranchId={selectedBranch} />
+          )}
+          <UsageBox />
+        </div>
         <div className="map-dock" ref={dockRef}>
           <SampleNotice />
           {brain.branches.length === 0 && <p className="map-empty">{t("Chưa có nhánh nào.")} <button type="button" onClick={onEdit}><Icon name="plus" />{t("Tạo nhánh đầu tiên")}</button></p>}

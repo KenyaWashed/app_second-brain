@@ -4,7 +4,8 @@ Thư mục `src/modules/map/`. Class CSS có tiền tố `map-`.
 
 ## File
 
-- `MapView.tsx`: ghép cảnh 3D, chú thích, ô ghi, thanh tên nhánh. Tạo cảnh một lần, dọn khi rời trang.
+- `MapView.tsx`: ghép cảnh 3D, chú thích, hai cột bên, ô ghi, thanh tên nhánh. Tạo cảnh một lần, dọn khi rời trang. Trợ lý là module khác nên tới qua prop `assistant`.
+- `useSides.ts`: hai cột bên mở hay đóng theo bề rộng cửa sổ.
 - `Composer.tsx`: ô ghi. Ba chế độ: xếp vào bộ não, hỏi AI về bộ não, chat với một model. Có thẻ nháp để sửa trước khi lưu.
 - `GroupPanel.tsx`: bảng của nhóm đang mở. Mỗi việc một dòng, việc đang chọn mở ra tóm tắt, thẻ, link, nút đổi trạng thái và ô deadline (News thì là nút đánh dấu đã đọc). Đổi sang Xong thì việc rời bản đồ và rời bảng, thông báo nói rõ điều đó.
 - `MapBackdrop.tsx`: chỉ cảnh 3D, làm hình cho trang giới thiệu. Luôn vẽ một bộ não mẫu mới, không đọc dữ liệu trong máy.
@@ -30,7 +31,7 @@ Trong `scene/`:
 
 - `useGraph` gọi `buildGraph(brain, layers, aiNames)`, `MapView` đưa kết quả vào `scene.setGraph(graph)`. Cảnh báo lại qua `onFocus`, `onGroup`, `onOpen`, `onOpenAi`.
 - Có ba mức xem: toàn cảnh, một khung, một nhóm. Cảnh giữ nhóm nào đang mở và báo `onGroup(nhóm, việc)`; `MapView` chỉ chép lại để vẽ bảng. Escape hoặc bấm chỗ trống thì lùi một mức.
-- `MapView` đo bảng rồi gọi `setInsets(trên, dưới, đáy, phải)`, để máy quay đặt vòng việc vào phần còn trống.
+- `MapView` đo các phần đang che rồi gọi `setInsets(trên, dưới, đáy, phải, trái)`, để máy quay đặt vòng việc vào phần còn trống.
 - Khung gồm mỗi nhánh một khung, thêm News (chỉ bài chưa đọc) và Trạm AI (tên các model).
 - Việc đã xong không lên bản đồ: `MAP_LAYERS` trong `scene/graph.ts` tắt lớp `done`, cả Dashboard lẫn hình nền trang giới thiệu dùng nó. Mỗi nhóm nhớ số việc đang ẩn (`GraphGroup.done`) để bảng của nhóm ghi "N đã xong đang ẩn". Phần trăm của nhánh vẫn tính cả việc đã xong.
 - Việc không có nhóm, hoặc nhóm đã bị xoá, vào nhóm giả "Chưa vào project".
@@ -42,15 +43,16 @@ Trong `scene/`:
 - Cả bản đồ vẽ trong 8 lệnh vẽ (số đo lúc làm). Thêm hình mới thì thêm vào lô có sẵn, đừng tạo vật thể riêng cho từng việc.
 - Thứ tự nét trong `buildLines` phải khớp với `moveLinks`. Đổi một bên thì đổi cả bên kia.
 - `GroupPanel` và `world.ts` phải cùng xếp việc bằng `openOrder`, nếu không thứ tự ở bảng lệch với vòng việc trên bản đồ.
-- Thẻ trả lời và bảng nhóm không đủ chỗ đứng cạnh nhau (cửa sổ hẹp hơn 1432px) thì chỉ hiện cái vừa dùng sau cùng: `cardFirst` trong `MapView.tsx`, class `is-card-first`. Vào ô ghi là thẻ hiện lại, nên Escape ở ô ghi không bao giờ bỏ một thẻ đang ẩn.
-- `MapView` đặt `--side` lên thẻ `html` khi bảng mở, để thông báo ở `core` né bảng ra. Rời trang hay đóng bảng thì phải bỏ đi.
+- Thẻ trả lời và bảng nhóm không đủ chỗ đứng cạnh nhau (cửa sổ hẹp hơn 1100px) thì chỉ hiện cái vừa dùng sau cùng: `cardFirst` trong `MapView.tsx`, class `is-card-first`. Vào ô ghi là thẻ hiện lại, nên Escape ở ô ghi không bao giờ bỏ một thẻ đang ẩn.
+- `MapView` đặt `--side` và `--side-left` lên thẻ `html`, để thông báo ở `core` nằm giữa hai cột. Rời trang thì phải bỏ đi.
 - `<nav class="map-groups">` là danh sách nhóm chỉ hiện khi bấm Tab tới, để mở nhóm được bằng bàn phím. Nút bàn phím đang đứng bị gỡ khỏi bảng thì `standing` trong `MapView.tsx` đưa nó tới chỗ gần nhất.
 - Cú bấm thứ hai của một lần bấm đúp bị bỏ qua trong `input.ts`, kể cả khi nó rơi vào bảng hoặc ngăn đọc vừa hiện ra dưới con trỏ. Bỏ điều này thì bấm đúp sẽ mở nhóm rồi đóng ngay.
 - Hình dấu trong `marks.ts` phải giống `StatusMark` trong `src/core/ui/Marks.tsx`, vì chú thích dùng `StatusMark`.
 - Chú thích không có nút "Đã xong". Cảnh vẫn biết vẽ dấu đã xong (`buildGraph` nhận lớp nào cũng được, test vẫn thử), nhưng không nơi nào trong app bật lớp đó. Muốn có lại nút bật thì thêm vào `LAYERS` trong `MapView.tsx`.
 - Nhóm giả "Chưa vào project" chỉ có khi còn việc lẻ đang hiện. Việc lẻ đã xong không tự dựng ra một nhóm trống.
-- Thanh ghi chú dính mép phải, đóng mở bằng tay nắm `.map-notes-tab` đứng cùng bên (tay nắm do `MapView` vẽ, nên thanh đóng thì nó vẫn còn). Thanh ghi chú và bảng của nhóm không bao giờ hiện cùng lúc. `MapView` đo cái đang hiện rồi báo `setInsets`, máy quay (`camera.ts`) xích cả vòng khung sang trái ở mọi mức xem. Cửa sổ hẹp hơn 1100px thì CSS ẩn ô ghi chú, bề rộng đo được là 0 nên bản đồ không xích.
-- Ô ghi rộng tối đa 680px, cao 64px lúc thu gọn (`COMPOSER_REST` trong `MapView.tsx` phải khớp với CSS). Có cột bên phải (ô token, thanh ghi chú) thì `.map-hud` chừa phần đó ra bằng `padding-right`, ô ghi và thanh tên nhánh đứng giữa phần còn lại, ô token cao tới sát đáy. Mở bảng của nhóm thì ô ghi về 560px.
+- Hai cột bên: trợ lý ở trái, ghi chú ở phải, đóng mở bằng tay nắm `.map-tab`. Từ 1360px cùng mở được, từ 1100px mỗi lúc một bên, hẹp hơn thì là ngăn đè lên bản đồ và vào trang luôn đóng. Các mốc nằm ở cả `useSides.ts` lẫn `map.css`, đổi thì đổi cả hai. Bề rộng cột là `--left-w`, `--right-w`, phần chúng chiếm của bản đồ là `--at-left`, `--at-right`.
+- Từ 1100px, mở một project thì bảng của nó thay chỗ ghi chú trong `.map-right`, ô token luôn ở đáy cột đó. Hẹp hơn thì `.map-right` là `display: contents`, bảng tự đứng trên bản đồ.
+- Ô ghi rộng tối đa 680px, cao 64px lúc thu gọn (`COMPOSER_REST` trong `MapView.tsx` phải khớp với CSS), đứng giữa hai cột nhờ `padding` của `.map-hud`.
 - Gợi ý và việc đọc của ô ghi chú nằm ngoài component (`hints`, `seen`, `scan` trong `NotesPanel.tsx`), nên mở nhóm hay sang trang khác rồi quay lại không hỏi AI lại, và mỗi lúc chỉ có một lượt đọc. Chữ đang ghi và các dòng đã đọc nằm ở localStorage, khoá `kw-map-notes-v1`. Thanh ghi chú hỏi AI bằng `planNotes` (một câu cho tối đa 6 dòng), chưa nối AI thì `planByKeywords`. Gợi ý xong được lưu vào localStorage cùng ghi chú.
 - Thẻ nháp của ô ghi có ô deadline (`.map-due`). Lịch mở ra nằm trong thẻ, thẻ tự cuộn khi không đủ chỗ.
 - Khi một nhóm mở, mọi thứ khác mờ đi trong shader: mỗi hình mang số thứ tự nhóm của nó (`own`), hàm `calm` trong `shaders.ts` so với `uOpen`. Thêm loại hình mới thì phải ghi `own`.

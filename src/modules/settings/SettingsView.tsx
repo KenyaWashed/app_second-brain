@@ -6,17 +6,19 @@ import { isTauri } from "../../core/backend";
 import { t } from "../../core/i18n";
 import AccountSection from "./AccountSection";
 import AiSection from "./AiSection";
+import AssistantSection from "./AssistantSection";
 import DataSection from "./DataSection";
 import GeneralSection from "./GeneralSection";
 import "./en";
 import "./settings.css";
 
-export type SettingsSection = "general" | "ai" | "account" | "data";
+export type SettingsSection = "general" | "ai" | "account" | "assistant" | "data";
 
 const SECTIONS: { id: SettingsSection; label: string; icon: IconName; about: string }[] = [
   { id: "general", label: "Chung", icon: "sliders", about: "Mọi thay đổi được lưu ngay." },
   { id: "ai", label: "AI", icon: "cpu", about: "AI trả lời câu hỏi, đọc link và xếp chỗ cho ghi chú." },
   { id: "account", label: "Tài khoản", icon: "user", about: "Dùng app không cần tài khoản. Có tài khoản thì các máy giống nhau." },
+  { id: "assistant", label: "Trợ lý", icon: "bell", about: "Cột trái của Dashboard: task đến hạn và lời nhắc." },
   { id: "data", label: "Dữ liệu", icon: "database", about: "Mọi thứ bạn ghi nằm trên máy này." },
 ];
 
@@ -47,6 +49,7 @@ export default function SettingsView({ section, onSection, onWelcome, onEdit }: 
         {section === "general" && <GeneralSection />}
         {section === "ai" && <AiSection />}
         {section === "account" && <AccountSection onWelcome={onWelcome} />}
+        {section === "assistant" && <AssistantSection />}
         {section === "data" && <DataSection onEdit={onEdit} />}
       </section>
     </SideNav>

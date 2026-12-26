@@ -49,6 +49,26 @@ export function daysBetween(from: string, to: string): number {
   return Math.round((toUtc(to) - toUtc(from)) / DAY_MS);
 }
 
+/* ---------- Đọc ngày trong chữ người dùng ghi ---------- */
+
+/** Ngày viết dạng "25/12" trong một dòng. Ngày đã qua trong năm nay thì là của năm sau. */
+export function dateFromText(line: string, today: string): string | undefined {
+  const date = line.match(/\b(\d{1,2})\/(\d{1,2})\b/);
+  if (!date) return undefined;
+  const year = Number(today.slice(0, 4)), rest = `-${date[2].padStart(2, "0")}-${date[1].padStart(2, "0")}`;
+  const day = readDay(year + rest);
+  return day && day < today ? readDay(year + 1 + rest) : day;
+}
+
+/** Deadline viết ngay trong dòng ghi chú: "hôm nay", "mai", "ngày kia", "25/12". */
+export function dueFromText(line: string, today: string): string | undefined {
+  const text = line.toLowerCase();
+  if (/\bhôm nay\b|\bnay\b/.test(text)) return today;
+  if (/\bngày mai\b|\bmai\b/.test(text)) return addDays(today, 1);
+  if (/\bngày kia\b|\bmốt\b/.test(text)) return addDays(today, 2);
+  return dateFromText(text, today);
+}
+
 /* ---------- Lịch tháng. Một tháng viết dạng "2026-12" ---------- */
 
 export function monthOf(day: string): string {
@@ -94,6 +114,12 @@ export function longDay(day: string): string {
   const [y, m, d] = parts(day);
   if (getLang() === "en") return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   return `${WEEKDAYS[weekday(day)]}, ${d} tháng ${m}, ${y}`;
+}
+
+/** "Thứ Năm, 24/12" */
+export function weekdayText(day: string): string {
+  const [, m, d] = parts(day);
+  return `${t(WEEKDAYS[weekday(day)])}, ${d}/${m}`;
 }
 
 /** "T5, 24/12", thêm năm khi khác năm nay. */
