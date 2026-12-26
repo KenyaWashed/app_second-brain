@@ -105,7 +105,7 @@ export default function AssistantPanel({ noteLines, memory, onMemory, onOpenItem
         <h2>{t("Trợ lý")}</h2>
         <time dateTime={today} title={longDay(today)}>{weekdayText(today)}</time>
       </header>
-      <p className="as-sum">{summary(agenda)}</p>
+      <p className="as-sum">{summary(agenda, prefs.days)}</p>
       <Block title={t("Quá hạn")} count={agenda.late.length}>
         {agenda.late.map((n) => task(n, `${place(n)} · ${dueWord(dueOf(n)!, today)}`, (
           <>
@@ -145,8 +145,11 @@ function Block({ title, count, children }: { title: string; count: number; child
   );
 }
 
-function summary({ late, today, first }: Agenda): string {
-  const due = today.length ? t("Hôm nay có {0} task đến hạn.", today.length) : t("Hôm nay chưa có gì đến hạn.");
-  const behind = late.length ? " " + t("{0} task đang trễ.", late.length) : "";
-  return due + behind + (first ? " " + t("Nên làm trước: {0}.", first.text.replace(/\.$/, "")) : "");
+/** `days`: có nhắc task theo ngày không. Đã tắt thì không nói gì về hôm nay, vì có task hay không cũng không biết. */
+function summary({ late, today, first }: Agenda, days: boolean): string {
+  return [
+    days && (today.length ? t("Hôm nay có {0} task đến hạn.", today.length) : t("Hôm nay chưa có gì đến hạn.")),
+    late.length > 0 && t("{0} task đang trễ.", late.length),
+    first && t("Nên làm trước: {0}.", first.text.replace(/\.$/, "")),
+  ].filter(Boolean).join(" ");
 }

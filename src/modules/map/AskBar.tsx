@@ -11,7 +11,7 @@ import { itemShape, leafKind } from "../../core/helpers";
 import { t } from "../../core/i18n";
 import { cleanPaper } from "../../core/paper";
 import { errorText } from "../../core/routing";
-import { fitHits, searchBrain, type Hit, type Scope } from "../../core/search";
+import { fitHits, freshHits, searchBrain, type Hit, type Scope } from "../../core/search";
 import { useStore } from "../../core/store";
 import { NEWS_SHAPE, type Paper } from "../../core/types";
 import Icon from "../../core/ui/Icon";
@@ -113,8 +113,9 @@ export default function AskBar({ noteLines, onOpenItem, onOpenNote, onOpenSettin
     const today = dayKey(new Date());
     const papers = scope === "all" || scope === "paper" ? await readPapers() : [];
     if (late()) return;
-    const hits = fitHits(searchBrain(question, { brain, notes: noteLines, papers }, scope, today), keptHits);
-    const whole = hits.length < 2 && (scope === "all" || scope === "task");
+    const sources = { brain, notes: noteLines, papers };
+    const matches = searchBrain(question, sources, scope, today), hits = fitHits(matches, freshHits(keptHits, sources));
+    const whole = matches.length < 2 && (scope === "all" || scope === "task");
     const found = (why: string, connect: boolean) => keep({ card: { kind: "found", question, hits, why, connect } });
 
     if (!hits.length && !(whole && canUseAi)) return found(t("Không thấy mục nào khớp với câu này."), false);

@@ -4,7 +4,7 @@
 import { dueOf } from "./dates";
 import { cut, leafKind } from "./helpers";
 import { askFirstWorking, type Stopped } from "./routing";
-import type { Hit } from "./search";
+import { sameHit, type Hit } from "./search";
 import type { Brain, BrainNode, Settings } from "./types";
 
 const PREVIOUS_CHARS = 600;
@@ -37,7 +37,7 @@ export function askPrompt({ question, hits, today, previous, whole }: Ask): stri
 const renumber = (answer: string, before: Hit[], now: Hit[]): string =>
   splitAnswer(answer, before.length).map((part) => {
     if (typeof part === "string") return part;
-    const at = now.indexOf(before[part - 1]);
+    const at = now.findIndex((hit) => sameHit(hit, before[part - 1]));
     return at < 0 ? "" : `[${at + 1}]`;
   }).join("");
 

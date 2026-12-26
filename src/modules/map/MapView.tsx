@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEve
 import AskBar from "./AskBar";
 import GroupPanel from "./GroupPanel";
 import { lineRange, noteLines } from "./notes";
-import NotesPanel, { loadNotes, restoreNotes, saveNotes } from "./NotesPanel";
+import NotesPanel, { followPutBack, loadNotes, restoreNotes, saveNotes } from "./NotesPanel";
 import Ruler, { type Stop } from "./Ruler";
 import SampleNotice from "./SampleNotice";
 import { BrainScene, type SceneStats } from "./scene/BrainScene";
@@ -85,6 +85,7 @@ export default function MapView({ selectedBranch, onSelectBranch, onOpenItem, on
     return { text: saved.text, open: saved.open };
   });
   useEffect(() => saveNotes(notes.text, notes.open), [notes]);
+  useEffect(() => followPutBack((text) => setNotes((n) => ({ ...n, text }))), []);
   const lines = useMemo(() => noteLines(notes.text), [notes.text]);
   const sides = useSides({ assistant: assistantOpen, notes: notes.open }, (side, open) => (side === "notes" ? setNotes((n) => ({ ...n, open })) : onAssistantOpen(open)));
   // Mở bằng tay nắm thì con trỏ đi theo vào trong. Đóng thì con trỏ vẫn ở tay nắm.

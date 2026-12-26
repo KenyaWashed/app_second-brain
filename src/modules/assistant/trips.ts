@@ -1,9 +1,11 @@
 // Tìm chuyến đi cần đặt vé trong task và trong ghi chú, bằng luật viết sẵn. Có test: tests/assistant.test.ts.
 
 import { dateFromText, daysBetween, dueOf } from "../../core/dates";
+import { cut } from "../../core/helpers";
 import type { BrainNode } from "../../core/types";
 
 const DAYS_AHEAD = 45;
+const TITLE_CHARS = 120; // một dòng ghi chú có thể là cả đoạn văn
 
 // JavaScript không hiểu \b cạnh chữ có dấu, nên tự chặn bằng "không đứng sát một chữ cái khác".
 const TRIP_WORD = /(?<!\p{L})(?:vé|bay|chuyến|du lịch|khách sạn|đặt phòng|flight|trip|hotel)(?!\p{L})/iu;
@@ -26,7 +28,7 @@ function readTrip(title: string, text: string, source: string, day: string | und
   if (left < 1 || left > DAYS_AHEAD) return null;
   const clean = text.normalize("NFC");
   if (!TRIP_WORD.test(clean) && !GO_TO.test(clean)) return null;
-  const place = clean.match(PLACE)?.[1] ?? "";
+  const place = (clean.match(PLACE)?.[1] ?? "").replace(/\.+$/, ""); // dấu chấm hết câu không phải của tên, dấu trong "TP.HCM" thì phải
   return { key: `${(place || source.normalize("NFC")).toLowerCase()}|${day}`, title, place, day };
 }
 
@@ -40,7 +42,7 @@ export function findTrips(nodes: BrainNode[], lines: string[], today: string): T
     // AI có thể đã viết lại tên task, chữ gốc của dòng ghi chú khi đó nằm ở tóm tắt.
     if (n.status !== 2) add(readTrip(n.text, `${n.text}\n${n.summary ?? ""}`, n.summary || n.text, dueOf(n), today), n.id);
   }
-  for (const line of lines) add(readTrip(line, line, line, dateFromText(line, today), today));
+  for (const line of lines) add(readTrip(cut(line, TITLE_CHARS), line, line, dateFromText(line, today), today));
   return [...trips.values()].sort((a, b) => a.day.localeCompare(b.day));
 }
 

@@ -24,6 +24,7 @@ interface Props {
 }
 
 type Hint = { kind: "wait" } | { kind: "done"; route: RouteResult } | { kind: "error"; text: string } | { kind: "skip" }; // skip: AI coi dòng này là tiêu đề hay câu chào
+interface Picked { line: string; route: RouteResult }
 interface Live { text: string; brain: Brain; settings: Settings; hasKey: Record<string, boolean>; fallbackBranchId: string }
 
 // Gợi ý và việc đọc sống ngoài component: mở một nhóm (ô ghi chú nhường chỗ) hay sang trang khác rồi quay lại thì gợi ý vẫn còn,
@@ -56,16 +57,19 @@ export function loadNotes(): NotesState {
 
 /** MapView gọi một lần lúc mở trang, với những gì đã lưu từ lần mở app trước. */
 export function restoreNotes(saved: NotesState): void {
+  latest = saved.text;
   size = saved.size;
   for (const line of saved.seen) seen.add(line);
   for (const [line, route] of Object.entries(saved.hints)) if (!hints.has(line)) hints.set(line, { kind: "done", route });
   for (const line of saved.skipped) if (!hints.has(line)) hints.set(line, { kind: "skip" });
 }
 
+let latest = ""; // chữ mới nhất, kể cả khi trang bản đồ đã đóng
 let isOpen = true; // MapView báo qua saveNotes, để lượt đọc xong sau khi đóng cột không ghi nhầm là đang mở
 
 /** Lưu chữ đang ghi, trạng thái mở hay thu gọn, và các dòng đã đọc. Ghi hỏng thì thôi, chữ vẫn còn trên màn hình. */
 export function saveNotes(text: string, open = isOpen): void {
+  latest = text;
   isOpen = open;
   try {
     const done = [...hints].flatMap(([line, hint]): [string, RouteResult][] => (hint.kind === "done" ? [[line, hint.route]] : []));
@@ -75,6 +79,22 @@ export function saveNotes(text: string, open = isOpen): void {
   } catch (err) {
     console.warn("[notes] không lưu được ghi chú:", err);
   }
+}
+
+let onPutBack: ((text: string) => void) | null = null;
+
+/** MapView nghe để đổi chữ trong ô khi có dòng quay lại. */
+export function followPutBack(show: (text: string) => void): () => void {
+  onPutBack = show;
+  return () => { onPutBack = null; };
+}
+
+/** Hoàn tác việc thêm: các dòng và gợi ý của chúng về lại đầu ô ghi chú, dù người dùng đang ở trang nào. */
+function putBack(picked: Picked[]): void {
+  for (const { line, route } of picked) hints.set(line, { kind: "done", route });
+  saveNotes([...picked.map((p) => p.line), latest].filter(Boolean).join("\n"));
+  onPutBack?.(latest);
+  changed();
 }
 
 /** Đọc một loạt dòng và ghi gợi ý vào `hints`. Dòng nào hỏng thì chỉ dòng đó báo lỗi. */
@@ -208,8 +228,8 @@ const NotesPanel = forwardRef<HTMLElement, Props>(function NotesPanel({ text, on
     changed();
   };
 
-  /** Xếp các gợi ý vào bộ não trong một lần lưu (nên "Hoàn tác" trả lại cả loạt), rồi xoá các dòng đó khỏi ô ghi chú. */
-  const add = async (picked: { line: string; route: RouteResult }[]) => {
+  /** Xếp các gợi ý vào bộ não trong một lần lưu (nên "Hoàn tác" trả lại cả loạt, kể cả các dòng), rồi xoá các dòng đó khỏi ô ghi chú. */
+  const add = async (picked: Picked[]) => {
     if (saving.current || !picked.length) return;
     saving.current = true;
     try {
@@ -224,7 +244,7 @@ const NotesPanel = forwardRef<HTMLElement, Props>(function NotesPanel({ text, on
         seenBrain = { ...seenBrain, groups: [...seenBrain.groups, ...made.flatMap((it) => (it.kind === "group" ? [it] : []))] };
       }
       const first = picked[0].route.title;
-      await upsert(items, picked.length === 1 ? t("Đã thêm \"{0}\" vào {1}", first, places[0]) : t("Đã thêm {0} ghi chú vào bộ não", picked.length));
+      await upsert(items, picked.length === 1 ? t("Đã thêm \"{0}\" vào {1}", first, places[0]) : t("Đã thêm {0} ghi chú vào bộ não", picked.length), () => putBack(picked));
       let rest = live?.text ?? text; // chữ gõ thêm trong lúc đang lưu vẫn được giữ
       for (const { line } of picked) {
         hints.delete(line);

@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import type { Brain, RouteResult } from "../src/core/types";
 import { dropLine, fitSize, lineRange, linesToKeep, linesToScan, MOST_TEXT, noteLines, placeOf, readNotes, SCAN_MOST, SIZE, summaryOf } from "../src/modules/map/notes";
+import { planPrompt } from "../src/modules/map/notesAi";
 
 describe("tách ghi chú thành từng ý", () => {
   it("mỗi dòng một ý, bỏ dấu đầu dòng, dòng trống, dòng quá ngắn và dòng trùng", () => {
@@ -12,10 +13,14 @@ describe("tách ghi chú thành từng ý", () => {
     expect(noteLines("Dòng một ở Windows\r\nDòng hai ở Windows\r\n")).toEqual(["Dòng một ở Windows", "Dòng hai ở Windows"]);
   });
 
-  it("dòng rất dài chỉ giữ phần đầu, không để lại nửa ký tự", () => {
-    const [line] = noteLines("y".repeat(299) + "😀😀 phần sau");
-    expect(Array.from(line)).toHaveLength(300);
-    expect(JSON.stringify(line)).not.toMatch(/\\ud[89ab]/i);
+  it("dòng rất dài thì AI chỉ đọc phần đầu, còn mục được thêm giữ đủ chữ trước khi dòng bị xoá", () => {
+    const long = "y".repeat(299) + "😀😀 phần sau", text = `- ${long}\nÝ khác`;
+    const [line] = noteLines(text);
+    expect(line).toBe(long);
+    const prompt = planPrompt([line], { branches: [], groups: [], nodes: [], news: [] }, "2026-12-26");
+    expect(prompt).toContain("«" + "y".repeat(299) + "»"); // không để lại nửa emoji
+    expect(summaryOf(line, { target: "node", title: "Tên ngắn", type: "Việc", confidence: 70, why: "", by: "AI" })).toBe(long);
+    expect(dropLine(text, line)).toBe("Ý khác");
   });
 });
 

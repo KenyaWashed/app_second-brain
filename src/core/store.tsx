@@ -19,9 +19,10 @@ interface StoreValue {
   brain: Brain;
   settings: Settings;
   hasKey: Record<string, boolean>;
-  upsert: (changed: Item[], undoLabel?: string) => Promise<void>;
+  upsert: (changed: Item[], undoLabel?: string, onUndo?: () => void) => Promise<void>;
   remove: (ids: string[], undoLabel?: string) => Promise<void>;
   replaceAll: (next: Item[], undoLabel?: string) => Promise<void>;
+  rewrite: (change: (items: Item[]) => Item[], undoLabel?: string) => Promise<void>;
   reload: () => Promise<void>;
   undo: () => Promise<void>;
   dismissNotice: () => void;
@@ -82,6 +83,16 @@ export function changesBetween(current: Item[], target: Item[]): { save: Item[];
   };
 }
 
+/**
+ * Ghi xuống ổ đĩa đúng những chỗ khác nhau giữa hai bản. Không ghi lại cả kho: làm vậy thì mọi item thành "vừa sửa" và đè lên
+ * bản mới hơn ở máy khác, còn mục vừa đồng bộ về mà màn hình chưa thấy thì bị xoá.
+ */
+async function saveChanges(current: Item[], target: Item[]): Promise<void> {
+  const { save, gone } = changesBetween(current, target);
+  if (save.length) await saveItems(save, target);
+  if (gone.length) await deleteItems(gone, target);
+}
+
 /** Hàng đợi: việc sau chờ việc trước xong mới chạy. Đang rảnh thì chạy ngay, không trễ nhịp nào. */
 export function createQueue(): (job: () => Promise<void>) => Promise<void> {
   let last: Promise<void> | null = null;
@@ -101,7 +112,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<Settings | null>(null);
   const [hasKey, setHasKey] = useState<Record<string, boolean>>({});
   const [notice, setNotice] = useState<Notice>({ kind: "none", text: "", count: 0 });
-  const undoRef = useRef<Item[] | null>(null);
+  const undoRef = useRef<{ items: Item[]; onUndo?: () => void } | null>(null); // bản trước lần sửa gần nhất
   const itemsRef = useRef<Item[]>([]);
   const settingsRef = useRef<Settings | null>(null); // bản mới nhất, cho việc chờ lâu như đăng nhập
   const savedRef = useRef<Settings | null>(null); // bản đã lưu được gần nhất, để quay về khi lưu hỏng
@@ -123,7 +134,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   // Hiện bản mới trước cho nhanh, rồi lưu. Lưu hỏng thì trả danh sách về như cũ,
   // báo ở Toast, rồi ném lỗi để nơi gọi biết mà giữ lại chữ đang gõ.
   // Chỉ gọi bên trong inTurn, nên không có thay đổi nào khác chen vào giữa.
-  const commit = useCallback(async (next: Item[], save: () => Promise<void>, label?: string) => {
+  const commit = useCallback(async (next: Item[], save: () => Promise<void>, label?: string, onUndo?: () => void) => {
     const before = itemsRef.current;
     show(next);
     try {
@@ -135,7 +146,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       throw err;
     }
     if (!label) return;
-    undoRef.current = before;
+    undoRef.current = { items: before, onUndo };
     notify("undo", label);
   }, [show, notify]);
 
@@ -175,12 +186,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [reload]);
 
   // Thêm mới hoặc sửa item. Item trùng id thì thay, chưa có thì thêm vào cuối. Mục mẫu đã sửa là của người dùng.
-  const upsert = useCallback((edited: Item[], label?: string) => inTurn(async () => {
+  // `onUndo` chạy sau khi hoàn tác xong, để nơi gọi trả lại thứ nó đã bỏ đi (dòng ghi chú).
+  const upsert = useCallback((edited: Item[], label?: string, onUndo?: () => void) => inTurn(async () => {
     const changed = ownItems(edited);
     const byId = new Map(changed.map((it) => [it.id, it]));
     const next = itemsRef.current.map((it) => byId.get(it.id) ?? it);
     for (const it of changed) if (!itemsRef.current.some((x) => x.id === it.id)) next.push(it);
-    await commit(next, () => saveItems(changed, next), label);
+    await commit(next, () => saveItems(changed, next), label, onUndo);
   }), [inTurn, commit]);
 
   // Xoá item theo id.
@@ -193,18 +205,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   // Thay toàn bộ dữ liệu (nhập JSON, về dữ liệu mẫu).
   const replaceAll = useCallback((next: Item[], label?: string) => inTurn(() => commit(next, () => replaceAllItems(next), label)), [inTurn, commit]);
 
-  // Quay lại bản trước lần sửa gần nhất. Chỉ ghi những item khác bản đó: ghi lại cả kho
-  // thì mọi item đều thành "vừa sửa" và đè lên bản mới hơn ở máy khác khi đồng bộ.
+  // Sửa cả danh sách theo một luật (xoá mẫu). Luật nhận danh sách lúc tới lượt, không phải lúc bấm nút.
+  const rewrite = useCallback((change: (items: Item[]) => Item[], label?: string) => inTurn(async () => {
+    const now = itemsRef.current, next = change(now);
+    await commit(next, () => saveChanges(now, next), label);
+  }), [inTurn, commit]);
+
+  // Quay lại bản trước lần sửa gần nhất.
   const undo = useCallback(() => inTurn(async () => {
     const prev = undoRef.current;
     if (!prev) return;
     undoRef.current = null;
     notify("none");
-    const { save, gone } = changesBetween(itemsRef.current, prev);
-    await commit(prev, async () => {
-      if (save.length) await saveItems(save, prev);
-      if (gone.length) await deleteItems(gone, prev);
-    });
+    const now = itemsRef.current;
+    await commit(prev.items, () => saveChanges(now, prev.items));
+    prev.onUndo?.();
   }), [inTurn, commit, notify]);
 
   const dismissNotice = useCallback(() => notify("none"), [notify]);
@@ -249,7 +264,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     );
   }
 
-  const value: StoreValue = { ready, loadError, items, brain, settings, hasKey, upsert, remove, replaceAll, reload, undo, notice, dismissNotice, updateSettings, refreshKeys };
+  const value: StoreValue = { ready, loadError, items, brain, settings, hasKey, upsert, remove, replaceAll, rewrite, reload, undo, notice, dismissNotice, updateSettings, refreshKeys };
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
 

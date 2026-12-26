@@ -1,17 +1,9 @@
 # Đánh giá: Thông báo Windows mỗi sáng
 
-- Người đánh giá: <AI không viết code của task này>
-- Đã chạy: <lệnh nào, kết quả ra sao>
-- Chưa kiểm tra được: <...>
+- Người đánh giá: một agent phụ của Claude, không biết phiên viết code. Vẫn chờ Gemini hoặc ChatGPT xem.
+- Đã chạy: `npx tsc --noEmit` và 126 test của các phần liên quan, đều đạt. Đọc cả nhánh từ `c7642ca` tới `0f55e68`.
+- Chưa kiểm tra được: hình thức trên màn hình, app thật, `cargo test`.
 
 ## Nhận xét
 
-Mỗi nhận xét một dòng: mức, file và dòng, sai ở đâu, cách sửa. `[BLOCKER]` phải sửa, `[WARN]` sửa hoặc ghi lý do để lại, `[NIT]` tuỳ người viết.
-
-- [BLOCKER] `<file>:<dòng>`: <...>
-- [WARN] `<file>:<dòng>`: <...>
-- [NIT] `<file>:<dòng>`: <...>
-
-## Trả lời của người viết
-
-- <Nhận xét nào đã sửa, nhận xét nào để lại và vì sao.>
+- Không thấy lỗi khi đọc code. Phần thông báo hiện ra thì người đánh giá không chạy được.

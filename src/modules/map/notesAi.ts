@@ -6,9 +6,11 @@
 import { aiChat } from "../../core/backend";
 import { providerOrder } from "../../core/connections";
 import { daysBetween, dueFromText, dueOf, readDay } from "../../core/dates";
+import { cut } from "../../core/helpers";
 import { describeTree, errorText, routeByKeywords, routeWithAi } from "../../core/routing";
 import type { Brain, RouteResult, Settings } from "../../core/types";
 
+const LINE_CHARS = 300; // dòng dài hơn thì AI chỉ đọc phần đầu, đủ để xếp chỗ
 const DAYS_AHEAD = 14; // AI chỉ gợi ý deadline trong chừng này ngày tới
 const WEEKDAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -40,7 +42,7 @@ export function planPrompt(lines: string[], brain: Brain, today: string): string
     `Tree (branch id=name (meaning): groups):\n${describeTree(brain)}`,
     `Busy days (month-day=open tasks due): ${busyDays(brain, today) || "none"}`,
     "Notes:",
-    ...lines.map((line, i) => `${i + 1}. «${line.replace(/[«»]/g, "")}»`),
+    ...lines.map((line, i) => `${i + 1}. «${cut(line.replace(/[«»]/g, ""), LINE_CHARS)}»`),
   ].join("\n");
 }
 

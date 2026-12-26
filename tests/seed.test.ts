@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { archivedGroupIds } from "../src/core/helpers";
 import { buildSeedItems, clearSamples, ownItems, shouldSeed } from "../src/core/seed";
-import { splitItems } from "../src/core/store";
+import { changesBetween, splitItems } from "../src/core/store";
 import type { BrainNode, Item } from "../src/core/types";
 import { fixtureItems } from "./fixtures/brain";
 
@@ -69,6 +69,12 @@ describe("shouldSeed", () => {
 describe("clearSamples", () => {
   const items = many[0];
   const { branches, groups, nodes } = splitItems(items);
+
+  it("chỉ xoá đúng các mục mẫu, mọi mục khác không bị ghi hay xoá", () => {
+    const mine: Item = { id: "n-1", kind: "node", branchId: "x", groupId: null, text: "Của tôi", type: "Việc", status: 0 };
+    const now = [...items, mine];
+    expect(changesBetween(now, clearSamples(now))).toEqual({ save: [], gone: items.map((it) => it.id) });
+  });
 
   it("chưa sửa gì thì trống trơn", () => {
     expect(clearSamples(items)).toEqual([]);

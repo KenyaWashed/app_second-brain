@@ -86,6 +86,10 @@ describe("findTrips", () => {
     expect(both[0].key).toBe(fromLine.key);
   });
 
+  it("dấu chấm hết câu không phải của tên nơi đến", () => {
+    expect(places([], ["10/1 đi Đà Nẵng", "10/1 đi Đà Nẵng.", "12/1 bay TP.HCM."])).toEqual(["Đà Nẵng@2027-01-10", "TP.HCM@2027-01-12"]);
+  });
+
   it("chuyến gần nhất đứng trước", () => {
     expect(places([], ["20/1 đi Huế", "3/1 đi Sa Pa"])).toEqual(["Sa Pa@2027-01-03", "Huế@2027-01-20"]);
   });

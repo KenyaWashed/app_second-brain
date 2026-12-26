@@ -1024,9 +1024,13 @@
 }
 
 .map-notes-item b {
+  display: -webkit-box;
+  overflow: hidden;
   font-size: 14px;
   font-weight: 500;
   overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3; /* một dòng ghi chú có thể là cả đoạn văn */
 }
 
 .map-notes-item span {

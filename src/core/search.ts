@@ -56,12 +56,17 @@ type Fits = (node: BrainNode, today: string) => boolean;
 /** Chủ nhật của tuần này, vì lịch trong app bắt đầu từ thứ Hai. */
 const weekEnd = (today: string): string => addDays(today, (7 - new Date(today + "T00:00:00Z").getUTCDay()) % 7);
 
-// Xét từ trên xuống, chữ đã dùng thì không xét lại: "chưa xong" phải đứng trước "xong".
-const CLUES: [string[], Fits][] = [
+type Clue = [phrases: string[], fits: Fits];
+const NAME_TOO = "mai"; // vừa là "ngày mai" vừa là tên người, nên vẫn được tìm như một chữ thường
+
+const DAY_CLUES: Clue[] = [
   [["hôm nay", "today"], (n, today) => dueOf(n) === today],
   [["ngày mai", "mai", "tomorrow"], (n, today) => dueOf(n) === addDays(today, 1)],
   [["tuần này", "this week"], (n, today) => (dueOf(n) ?? "") >= today && dueOf(n)! <= weekEnd(today)],
   [["quá hạn", "trễ", "overdue", "late"], (n, today) => n.status !== 2 && (dueOf(n) ?? today) < today],
+];
+// Xét từ trên xuống, chữ đã dùng thì không xét lại: "chưa xong" phải đứng trước "xong".
+const STATUS_CLUES: Clue[] = [
   [["chưa xong", "còn lại", "unfinished"], (n) => n.status !== 2],
   [["đang làm", "doing", "in progress"], (n) => n.status === 1],
   [["chưa làm", "to do", "todo", "not started"], (n) => n.status === 0],
@@ -70,21 +75,23 @@ const CLUES: [string[], Fits][] = [
 const CLUE_SCORE = 4;
 
 /** Tách câu hỏi thành các chữ cần tìm và các điều kiện về thời gian, trạng thái. */
-function readQuestion(question: string): { words: Word[]; clues: Fits[] } {
+function readQuestion(question: string): { words: Word[]; days: Fits[]; states: Fits[] } {
   const words = wordsOf(question);
-  const clues: Fits[] = [];
-  for (const [phrases, fits] of CLUES) {
+  const take = (clues: Clue[]): Fits[] => clues.flatMap(([phrases, fits]) => {
     for (const phrase of phrases) {
       const parts = phrase.split(" ");
       const at = words.findIndex((_, i) => parts.every((part, k) => words[i + k] && says(words[i + k], part)));
       if (at < 0) continue;
-      words.splice(at, parts.length);
-      clues.push(fits);
-      break;
+      if (phrase !== NAME_TOO) words.splice(at, parts.length);
+      return [fits];
     }
-  }
+    return [];
+  });
+  const days = take(DAY_CLUES), states = take(STATUS_CLUES);
+  const aboutAi = /(?<!\p{L})AI(?!\p{L})/u.test(question); // viết hoa là trí tuệ nhân tạo, viết thường là "ai làm"
+  const vague = (w: Word) => w.raw.length < 2 || (STOP.some((stop) => says(w, stop)) && !(aboutAi && w.raw === "ai"));
   const seen = new Set<string>();
-  return { words: words.filter((w) => w.raw.length > 1 && !STOP.some((stop) => says(w, stop)) && !seen.has(w.raw) && seen.add(w.raw)), clues };
+  return { words: words.filter((w) => !vague(w) && !seen.has(w.raw) && seen.add(w.raw)), days, states };
 }
 
 /* ---------- Các mục được tìm ---------- */
@@ -136,8 +143,8 @@ function matchOf(word: Word, doc: Doc): number {
 
 /** Các mục hợp với câu hỏi, hợp nhất trước. */
 export function searchBrain(question: string, sources: Sources, scope: Scope, today: string): Hit[] {
-  const { words, clues } = readQuestion(question);
-  if (!words.length && !clues.length) return [];
+  const { words, days, states } = readQuestion(question);
+  if (!words.length && !days.length && !states.length) return [];
   const docs = docsOf(sources).filter((d) => scope === "all" || d.scope === scope);
   const scores = docs.map(() => 0);
   for (const word of words) {
@@ -145,16 +152,32 @@ export function searchBrain(question: string, sources: Sources, scope: Scope, to
     const rare = Math.log(1 + docs.length / Math.max(1, matches.filter(Boolean).length)); // chữ hiếm nặng hơn chữ hay gặp
     matches.forEach((m, i) => { scores[i] += m * rare; });
   }
-  // Có chữ khớp thì điều kiện chỉ xếp lại các mục đã khớp, nếu không câu "E2D đã xong chưa" kéo theo mọi task đã xong.
-  const named = scores.some(Boolean);
+  const top = Math.max(0, ...scores), least = top / 4; // mục chỉ khớp một chữ vu vơ thì bỏ
   docs.forEach(({ node }, i) => {
-    if (node && (scores[i] || !named)) scores[i] += CLUE_SCORE * clues.filter((fits) => fits(node, today)).length;
+    if (!node) return;
+    const count = (clues: Fits[]) => clues.filter((fits) => fits(node, today)).length;
+    // Hỏi về ngày thì task của ngày đó luôn có mặt và đứng trước, dù chữ khác trong câu khớp với mục nào.
+    // Trạng thái thì chỉ xếp lại các mục đã khớp chữ, nếu không câu "E2D đã xong chưa" kéo theo mọi task đã xong.
+    const state = scores[i] || !top ? CLUE_SCORE * count(states) : 0;
+    scores[i] += Math.max(CLUE_SCORE, top) * count(days) + state;
   });
-  const least = Math.max(...scores) / 4; // mục chỉ khớp một chữ vu vơ thì bỏ
   return docs
     .map(({ id, kind, title, detail, text, url }, i): Hit => ({ id, kind, title, detail, text, url, score: scores[i] }))
     .filter((h) => h.score > 0 && h.score >= least)
     .sort((a, b) => b.score - a.score);
+}
+
+const keyOf = ({ kind, id }: Pick<Hit, "kind" | "id">): string => kind + id;
+export const sameHit = (a: Hit, b: Hit): boolean => keyOf(a) === keyOf(b);
+
+/** Nguồn của câu trước, theo dữ liệu bây giờ: task vừa đánh dấu xong thì ghi là đã xong, mục đã xoá thì bỏ. Paper không đổi nên giữ nguyên. */
+export function freshHits(hits: Hit[], sources: Sources): Hit[] {
+  const now = new Map(docsOf(sources).map((doc) => [keyOf(doc), doc]));
+  return hits.flatMap((hit) => {
+    if (hit.kind === "paper") return [hit];
+    const doc = now.get(keyOf(hit));
+    return doc ? [{ ...hit, title: doc.title, detail: doc.detail, text: doc.text }] : [];
+  });
 }
 
 /** Các mục được gửi cho AI: nguồn của câu trước đứng đầu, rồi mục mới tìm được, trong giới hạn số mục và số chữ. */
@@ -162,7 +185,7 @@ export function fitHits(found: Hit[], kept: Hit[] = []): Hit[] {
   const out = new Map<string, Hit>();
   let chars = 0;
   for (const hit of [...kept.slice(0, MOST_KEPT), ...found]) {
-    const key = hit.kind + hit.id;
+    const key = keyOf(hit);
     if (out.size === MOST_HITS || out.has(key) || chars + hit.text.length > MOST_CHARS) continue;
     out.set(key, hit);
     chars += hit.text.length;

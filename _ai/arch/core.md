@@ -5,13 +5,13 @@ Thư mục `src/core/`, cùng `src/App.tsx` và `src/main.tsx`. Mọi module đ�
 ## File
 
 - `types.ts`: `Branch`, `Group`, `BrainNode`, `NewsItem` (gộp lại là `Item`), `Brain`, `Settings`, `RouteResult`. Bảng `BRANCH_SHAPES`, `STATUS_LABEL`, `TOPICS`. Thêm `Paper`, `PaperAsk`, `PaperPrefs` của bảng tin paper: paper không phải `Item`.
-- `store.tsx`: `StoreProvider`, `useStore()`, `newId(prefix)`. Giữ dữ liệu trong bộ nhớ và nhớ đúng một bước hoàn tác. `createQueue` xếp các lần lưu theo thứ tự, `changesBetween` tìm phần khác nhau để hoàn tác chỉ ghi lại đúng phần đó.
+- `store.tsx`: `StoreProvider`, `useStore()`, `newId(prefix)`. Giữ dữ liệu trong bộ nhớ và nhớ đúng một bước hoàn tác. `createQueue` xếp các lần lưu theo thứ tự, `changesBetween` tìm phần khác nhau để hoàn tác và `rewrite` chỉ ghi đúng phần đó.
 - `backend.ts`: mọi lệnh gọi xuống Rust. `isTauri()` cho biết đang chạy trong app hay trong trình duyệt. `loadPapers`, `fetchPapers`, `savePapers` là của bảng tin paper.
 - `dates.ts`: mọi phép tính ngày của deadline và lịch: `dayKey`, `dueOf`, `addDays`, `monthWeeks` (tuần bắt đầu từ thứ Hai), `groupByDue`, `byDue`, `longDay`, `dayText`, `dueNotice`, `dueFromText` (ngày viết trong một dòng ghi chú). Ngày là chuỗi `2026-12-30` theo lịch của máy.
 - `useToday.ts`: ngày hôm nay, tự đổi lúc nửa đêm và khi cửa sổ được mở lại.
 - `connections.ts`: các cách nối AI mà bản này có (đọc `edition.json`), `providerOrder` (thứ tự hỏi), `readyProviders`, `hasAi`, `effortOf` (mức suy nghĩ đang dùng của một AI), `modelOf` (model đang chọn của một cách nối, đã bỏ đuôi mức suy nghĩ do bản cũ lưu).
 - `routing.ts`: `routeByKeywords`, `guessFromLink`, `routeWithAi`, `settleRoute` (nhánh không còn thì đổi sang chỗ có thật), `askFirstWorking` (hỏi lần lượt từng AI), `errorText`.
-- `search.ts`: `searchBrain` tìm theo chữ trong task, project, nhánh, News, ghi chú nháp và paper. `fitHits` chọn mục gửi cho AI (tối đa 12 mục, 3000 ký tự).
+- `search.ts`: `searchBrain` tìm theo chữ trong task, project, nhánh, News, ghi chú nháp và paper. Hỏi về ngày (hôm nay, mai, tuần này, trễ) thì task của ngày đó luôn đứng trước. `fitHits` chọn mục gửi cho AI (tối đa 12 mục, 3000 ký tự), `freshHits` đọc lại nguồn của câu trước theo dữ liệu bây giờ.
 - `askBrain.ts`: dựng câu hỏi từ các mục tìm được, hỏi AI, đọc số nguồn `[1]` trong câu trả lời. `brainAsText`: tóm tắt cả bộ não, dùng khi không tìm được mục nào khớp rõ.
 - `paper.ts`: đọc một paper đã lưu (`cleanPaper`) và link arXiv của nó. Module `news` và thanh hỏi cùng dùng.
 - `brainName.ts`: tên bộ não. Hiện tên thì luôn qua `brainNameOf(settings)`.
@@ -30,7 +30,8 @@ Thư mục `src/core/`, cùng `src/App.tsx` và `src/main.tsx`. Mọi module đ�
 
 ## Cách dùng
 
-- Sửa dữ liệu: `await upsert([item], "Đã đổi ...")`. Có nhãn thì hiện nút Hoàn tác, không có nhãn thì sửa im lặng.
+- Sửa dữ liệu: `await upsert([item], "Đã đổi ...")`. Có nhãn thì hiện nút Hoàn tác, không có nhãn thì sửa im lặng. Tham số thứ ba chạy sau khi hoàn tác xong, để trả lại thứ nơi gọi đã bỏ đi.
+- Sửa cả danh sách theo một luật thì dùng `rewrite(luật, nhãn)`. `replaceAll` xoá mọi mục không có trong danh sách đưa vào, kể cả mục vừa đồng bộ về, nên chỉ dùng cho nhập JSON và về dữ liệu mẫu.
 - `upsert` đổi màn hình trước rồi mới lưu. Lưu hỏng thì thông báo ở cuối trang tự báo và hàm ném lỗi. Trang bắt lỗi để trả lại chữ vừa gõ, không cần tự báo thêm.
 - Thao tác lưu mới phải đi qua `inTurn` trong `store.tsx`, nếu không hai lần lưu gần nhau có thể đè nhau.
 - Tạo item mới thì lấy id từ `newId`, để hai máy không tạo trùng id.

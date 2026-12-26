@@ -28,7 +28,7 @@ Quy định của các hãng ghi ở đây đọc từ trang chính thức ngày
 
 - Key và token đang nằm dạng chữ thường trong bảng `secrets` của `brain.sqlite`. Ai chép được file đó là dùng được. Chuyển sang kho bí mật của hệ điều hành (Windows Credential Manager, macOS Keychain).
 - Ký file `.exe` bằng chứng chỉ, nếu không thì Windows hiện cảnh báo chặn.
-- Viết trang chính sách riêng tư: app gửi gì cho hãng AI (chữ người dùng gõ, tên nhánh, nội dung link, cả danh sách việc khi hỏi về bộ não), gửi gì lên máy chủ đồng bộ.
+- Viết trang chính sách riêng tư: app gửi gì cho hãng AI (chữ người dùng gõ, tên nhánh, nội dung link, và khi hỏi bộ não thì các task, ghi chú nháp, News, paper hợp với câu hỏi hoặc cả danh sách task), gửi gì lên máy chủ đồng bộ.
 
 ## File cài
 

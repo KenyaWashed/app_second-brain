@@ -61,7 +61,7 @@ addWords({
   "nếu lỗi thì": "on error, then",
   "Bạn đang mở bằng trình duyệt: gọi AI, đọc link và đồng bộ chỉ chạy trong app cài trên máy.": "You are in a browser: AI calls, link reading and sync only run in the installed app.",
   "Nối AI": "Connect AI",
-  "Nối tài khoản AI bạn đang có. AI đọc link, tóm tắt và chọn chỗ cho từng mục. Câu hỏi đi thẳng từ máy bạn tới hãng AI, không qua máy chủ nào khác. Mỗi câu gửi kèm tên các nhánh trong bộ não, riêng lúc hỏi về bộ não thì gửi cả danh sách task.": "Connect the AI accounts you already have. AI reads links, summarises and picks a place for each item. Questions go straight from your computer to the AI provider, through no other server. Each question carries the branch names of your brain, and questions about the brain carry the task list too.",
+  "Nối tài khoản AI bạn đang có. AI đọc link, tóm tắt và chọn chỗ cho từng mục. Câu hỏi đi thẳng từ máy bạn tới hãng AI, không qua máy chủ nào khác. Lúc xếp chỗ thì gửi kèm tên các nhánh và project. Lúc hỏi bộ não thì gửi các mục hợp với câu hỏi (task, ghi chú nháp, News, paper), không có mục nào khớp rõ thì gửi thêm danh sách task và News.": "Connect the AI accounts you already have. AI reads links, summarises and picks a place for each item. Questions go straight from your computer to the AI provider, through no other server. Sorting an item also sends your branch and project names. Asking your brain sends the items that match the question (tasks, draft notes, News, papers), and when nothing matches clearly, the list of tasks and News too.",
   "Thứ tự hỏi": "Ask order",
   "App đi từ trên xuống, AI nào trả lời được thì dừng ở đó.": "The app goes from top to bottom and stops at the first AI that answers.",
   "Hỏi {0} trước": "Ask {0} first",

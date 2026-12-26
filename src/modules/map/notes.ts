@@ -10,7 +10,6 @@ export const SCAN_AFTER = 4000; // ngừng gõ chừng này mili giây thì đ�
 export const SCAN_LAST_AFTER = 12000; // ngừng lâu chừng này thì đọc cả dòng cuối chưa xuống dòng
 export const SCAN_MOST = 6; // mỗi lượt đọc tối đa chừng này dòng, để một trang ghi chú dài không tốn token một lúc
 const SHORTEST = 4; // dòng ngắn hơn thì chưa thành ý
-const LONGEST = 300; // dòng dài hơn thì chỉ gửi phần đầu
 export const MOST_TEXT = 20000; // ô ghi chú nhận tối đa chừng này chữ
 const MOST_SEEN = 300; // nhớ chừng này dòng đã đọc, để mở lại app không hỏi AI lại
 
@@ -71,8 +70,8 @@ export const linesToKeep = (text: string, lines: Iterable<string>): string[] => 
   return [...new Set(lines)].filter((line) => here.has(line)).slice(-MOST_SEEN);
 };
 
-/** Bỏ dấu đầu dòng ("-", "*", "•", "1.") và khoảng trắng thừa. Cắt theo ký tự trọn vẹn, không để lại nửa emoji. */
-const clean = (line: string): string => Array.from(line.replace(/^\s*(?:[-*+•–]|\d{1,2}[.)])\s+/, "").replace(/\s+/g, " ").trim()).slice(0, LONGEST).join("");
+/** Bỏ dấu đầu dòng ("-", "*", "•", "1.") và khoảng trắng thừa. Không cắt bớt: thêm xong thì dòng gốc bị xoá, cắt ở đây là mất chữ. */
+const clean = (line: string): string => line.replace(/^\s*(?:[-*+•–]|\d{1,2}[.)])\s+/, "").replace(/\s+/g, " ").trim();
 
 /** Các ý trong ghi chú: mỗi dòng một ý. Bỏ dòng quá ngắn và dòng trùng. */
 export function noteLines(text: string): string[] {

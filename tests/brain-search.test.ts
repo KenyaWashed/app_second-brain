@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 import { askPrompt, brainAsText, citedNumbers, splitAnswer } from "../src/core/askBrain";
-import { fitHits, searchBrain, type Hit, type Scope } from "../src/core/search";
+import { fitHits, freshHits, searchBrain, type Hit, type Scope } from "../src/core/search";
 import type { Brain, BrainNode, Paper } from "../src/core/types";
 
 const TODAY = "2026-12-26"; // thứ Bảy
@@ -69,6 +69,25 @@ describe("searchBrain", () => {
     expect(ids("task nào chưa xong")).not.toContain("slides");
   });
 
+  it("hỏi về ngày thì task của ngày đó luôn đứng trước, dù chữ khác trong câu khớp với mục khác", () => {
+    const more = { ...sources, brain: { ...brain, nodes: [...brain.nodes, node("dl", "Hỏi thầy về deadline"), node("quan", "Đọc bài về quan sát")] } };
+    const found = (question: string) => searchBrain(question, more, "all", TODAY).map((h) => h.id);
+    expect(found("Hôm nay có deadline nào?")).toEqual(["related", "dl"]);
+    expect(found("Hôm nay có việc gì quan trọng không?")[0]).toBe("related");
+    expect(found("deadline nào đang trễ")[0]).toBe("report");
+  });
+
+  it("Mai vừa là ngày mai vừa là tên người", () => {
+    const more = { ...sources, brain: { ...brain, nodes: [...brain.nodes, node("mai", "Gọi Mai về hợp đồng")] } };
+    expect(searchBrain("Mai", more, "all", TODAY).map((h) => h.id).sort()).toEqual(["mai", "me"]);
+  });
+
+  it("AI viết hoa là thứ cần tìm, ai viết thường là chữ để hỏi", () => {
+    const more = { ...sources, brain: { ...brain, nodes: [...brain.nodes, node("agent", "Học về AI agent")] } };
+    expect(searchBrain("task về AI", more, "all", TODAY).map((h) => h.id)).toEqual(["agent"]);
+    expect(searchBrain("ai làm", more, "all", TODAY)).toEqual([]);
+  });
+
   it("câu không có chữ nào đáng tìm thì không ra gì", () => {
     expect(ids("tôi nên làm gì")).toEqual([]);
     expect(ids("???")).toEqual([]);
@@ -80,6 +99,17 @@ describe("searchBrain", () => {
     expect(ids("merging", "note")).toEqual(["thử merging hai model nhỏ"]);
     expect(ids("merging", "paper").sort()).toEqual(["2612.00002", "n1"]); // paper đã lưu vào News thì chỉ hiện bài trong News
     expect(ids("merging").sort()).toEqual(["2612.00002", "n1", "thử merging hai model nhỏ"].sort());
+  });
+});
+
+describe("freshHits", () => {
+  it("nguồn của câu trước theo dữ liệu bây giờ: trạng thái mới, mục đã xoá thì bỏ, paper giữ nguyên", () => {
+    const before = searchBrain("báo cáo", sources, "all", TODAY), paperHit = searchBrain("experts", sources, "all", TODAY);
+    const now = { brain: { ...brain, nodes: [node("report", "Báo cáo tuần", { branchId: "job", status: 2 })] }, notes: [], papers: [] };
+    const tea = searchBrain("mua trà", sources, "all", TODAY);
+    const fresh = freshHits([...before, ...tea, ...paperHit], now);
+    expect(fresh.map((h) => h.id)).toEqual(["report", "2612.00002"]);
+    expect(fresh[0].text).toContain("done");
   });
 });
 
@@ -135,7 +165,7 @@ describe("askPrompt", () => {
 
   it("hỏi tiếp thì số trong câu trả lời trước đi theo số mới của mục, mục không còn thì mất số", () => {
     const [a, b, c] = ["a", "b", "c"].map((id): Hit => ({ id, kind: "item", title: id, detail: "", text: id, score: 1 }));
-    const prompt = askPrompt({ question: "còn nữa không", hits: [c, a], today: TODAY, previous: { question: "gì", answer: "Có a [1], b [2] và c [3].", hits: [a, b, c] } });
+    const prompt = askPrompt({ question: "còn nữa không", hits: [{ ...c, text: "vừa đổi" }, a], today: TODAY, previous: { question: "gì", answer: "Có a [1], b [2] và c [3].", hits: [a, b, c] } });
     expect(prompt).toContain("Previous answer: Có a [2], b  và c [1].");
   });
 
