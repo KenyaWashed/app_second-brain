@@ -244,6 +244,13 @@ describe("xếp bằng AI", () => {
     expect(r.why).toContain("chưa nối AI nào");
   });
 
+  it("chữ dài bị cắt đúng giữa emoji thì không để lại nửa ký tự, vì lõi Rust từ chối chữ hỏng", async () => {
+    vi.mocked(aiChat).mockResolvedValue(answer({ pid: "learn", title: "x".repeat(89) + "🧠" }));
+    const r = await routeWithAi("a".repeat(599) + "🧠", seed, settings, { claude: true }, "job");
+    expect(vi.mocked(aiChat).mock.calls[0][0].prompt).not.toMatch(/\p{Surrogate}/u);
+    expect(r.title).toBe("x".repeat(89));
+  });
+
   it("đọc được JSON dù AI bọc thêm chữ, và chặn giá trị quá cỡ", async () => {
     vi.mocked(aiChat).mockResolvedValue(answer("Đây nhé:\n```json\n" + JSON.stringify({ pid: "comp", group: "Kaggle", title: "x".repeat(200), kind: "Ý tưởng", conf: 999, tags: ["a", "", 5, "b", "c", "d"], dep: "linh tinh" }) + "\n```"));
     const r = await routeWithAi("học docker", seed, settings, { claude: true }, "job");

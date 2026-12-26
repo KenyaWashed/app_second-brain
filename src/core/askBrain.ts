@@ -70,9 +70,9 @@ export function brainAsText(brain: Brain): string {
   const all = writeBrain(brain, true);
   if (all.length <= BRAIN_CHARS) return all;
   const open = writeBrain(brain, false), done = brain.nodes.filter((n) => leafKind(n) === "done").length;
-  const note = (cut: boolean) => `(Left out because the list is too long: ${[done && `${done} done items`, cut && "the end of the list"].filter(Boolean).join(" and ")}. If the question needs them, say they are missing here.)\n`;
+  const note = (endGone: boolean) => `(Left out because the list is too long: ${[done && `${done} done items`, endGone && "the end of the list"].filter(Boolean).join(" and ")}. If the question needs them, say they are missing here.)\n`;
   const short = note(false) + open;
-  return short.length <= BRAIN_CHARS ? short : (note(true) + open).slice(0, BRAIN_CHARS);
+  return short.length <= BRAIN_CHARS ? short : cut(note(true) + open, BRAIN_CHARS);
 }
 
 function writeBrain(brain: Brain, withDone: boolean): string {

@@ -5,6 +5,7 @@
 import { t } from "./i18n";
 import { aiChat, readLink, type LinkInfo } from "./backend";
 import { providerOrder } from "./connections";
+import { cut } from "./helpers";
 import type { Brain, Branch, RouteResult, Settings, Topic } from "./types";
 import { TOPICS } from "./types";
 
@@ -136,7 +137,7 @@ export function routeByKeywords(text: string, brain: Brain, fallbackBranchId: st
   const link = findLink(text);
   if (link) {
     const guess = guessFromLink(link);
-    const title = guess.title.slice(0, 90);
+    const title = cut(guess.title, 90);
     if (guess.target === "news" || brain.branches.some((b) => b.id === guess.branchId)) return { ...guess, title };
     // guessFromLink đoán theo một bộ nhánh cố định. Bộ não này không có nhánh đó thì dò từ khoá của các nhánh đang có,
     // không khớp nữa thì để vào nhánh đang mở, nếu không task mới sẽ nằm ở chỗ không ai thấy.
@@ -150,17 +151,17 @@ export function routeByKeywords(text: string, brain: Brain, fallbackBranchId: st
   const lower = text.toLowerCase();
   const type = /^(ý tưởng|idea)/.test(lower) ? "Ý tưởng" : "Việc";
   if (/^(đọc|read)\b/.test(lower)) {
-    return { target: "news", topic: "Khác", title: text.slice(0, 90), type, confidence: 62, why: t("Bạn muốn đọc sau nên đặt vào News."), by: "từ khoá" };
+    return { target: "news", topic: "Khác", title: cut(text, 90), type, confidence: 62, why: t("Bạn muốn đọc sau nên đặt vào News."), by: "từ khoá" };
   }
 
   const match = matchKeywords(lower, brain);
   if (!match) {
-    return { target: "node", branchId: fallbackBranchId, groupName: null, title: text.slice(0, 90), type, confidence: 41, why: t("Chưa chắc nhánh nào, tạm để vào nhánh đang mở. Bạn chọn lại nếu sai."), by: "từ khoá" };
+    return { target: "node", branchId: fallbackBranchId, groupName: null, title: cut(text, 90), type, confidence: 41, why: t("Chưa chắc nhánh nào, tạm để vào nhánh đang mở. Bạn chọn lại nếu sai."), by: "từ khoá" };
   }
 
   const { branch, groupName } = match;
   return {
-    target: "node", branchId: branch.id, groupName, title: text.slice(0, 90), type,
+    target: "node", branchId: branch.id, groupName, title: cut(text, 90), type,
     confidence: groupName ? 78 : 64,
     why: t("Thấy từ khoá khớp nhánh {0}.", branch.name + (groupName ? " › " + groupName : "")),
     by: "từ khoá",
@@ -200,7 +201,7 @@ function describePage(page: LinkInfo): string {
     if (part.length >= LONG) body = flat(body.replaceAll(part, ""));
     else if (part && body.startsWith(part) && !/^[\p{L}\p{N}]/u.test(body.slice(part.length))) body = body.slice(part.length).trim();
   }
-  return [title, description, body].filter(Boolean).join("\n").slice(0, PAGE_CHARS);
+  return cut([title, description, body].filter(Boolean).join("\n"), PAGE_CHARS);
 }
 
 /** Lấy khối JSON đầu tiên trong câu trả lời của AI (AI hay bọc thêm chữ hoặc ```json). */
@@ -217,7 +218,7 @@ function extractJson(text: string): Record<string, unknown> | null {
 
 /** Cắt chuỗi an toàn: không phải chuỗi thì trả "", dài quá thì cắt. */
 function cleanString(value: unknown, max: number): string {
-  return typeof value === "string" ? value.trim().slice(0, max) : "";
+  return typeof value === "string" ? cut(value.trim(), max) : "";
 }
 
 /** Người dùng đã thôi chờ chưa. Thôi rồi thì đừng hỏi thêm AI nào, vì câu trả lời sẽ bị bỏ. */
@@ -261,7 +262,7 @@ export async function routeWithAi(text: string, brain: Brain, settings: Settings
 
   const prompt = [
     `Tree (branch id=name (meaning): groups):\n${describeTree(brain)}`,
-    `Item: «${text.slice(0, 600)}»`,
+    `Item: «${cut(text, 600)}»`,
     page ? `Page: «${describePage(page)}»` : "",
   ].filter(Boolean).join("\n");
 
@@ -281,7 +282,7 @@ export async function routeWithAi(text: string, brain: Brain, settings: Settings
   const tags = Array.isArray(v.tags) ? v.tags.map((t) => cleanString(t, 24)).filter(Boolean).slice(0, 3) : [];
   const conf = v.conf == null || v.conf === "" ? NaN : Number(v.conf);
   const common = {
-    title: cleanString(v.title, 90) || page?.title?.slice(0, 90) || base.title,
+    title: cleanString(v.title, 90) || cut(page?.title ?? "", 90) || base.title,
     type: (v.kind === "Ý tưởng" ? "Ý tưởng" : "Việc") as RouteResult["type"],
     confidence: Math.max(0, Math.min(100, Math.round(Number.isNaN(conf) ? 70 : conf))),
     why: answer.note + (cleanString(v.why, 240) || t("{0} xếp mục này vào đây.", answer.by)),
