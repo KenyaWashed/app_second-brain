@@ -4,7 +4,7 @@
 - Nhánh git: `dashboard`, chưa đẩy lên, chưa gộp vào `main`.
 - Mười lăm task đang chờ Gemini hoặc ChatGPT đánh giá, xem `_ai/TASKS.md`. Năm task mới nhất làm theo `docs/superpowers/plans/2026-12-26-dashboard.md`.
 
-## Đã xong lần này, chưa có trong file .exe chủ app đang dùng
+## Đã xong lần này, đã có trong file .exe chủ app đang dùng
 
 - Khung mới: năm tab, cột bên trong Dự án (Dự án, Cây, Sửa), Settings chia năm mục, có nút "Về trang đầu".
 - Người mới đặt được tên bộ não và nhận bộ não mẫu tiếng Anh, mỗi lần một bộ khác, xoá được bằng một nút. Người đang dùng giữ tên và dữ liệu cũ.
@@ -13,8 +13,8 @@
 
 ## File .exe
 
-- Bản đang dùng: build ngày 2026-12-25, sha256 bắt đầu bằng `a4bdef7e5518c176`, ở `KenyaWashed/KenyaWashed.exe` và `kenyawashed.exe`. Chưa có project, task, lưu trữ, tiếng Anh và mọi thứ ở mục trên.
-- Bản ngay trước và bản chép hai thư mục `data`: `D:\kenyawashed\backup\2026-12-25-truoc-esc-ve-ban-do`. Trong đó có ghi chú thật và key: không mở, không chép đi đâu.
+- Bản đang dùng: build ngày 2026-12-27, thay cùng ngày, sha256 bắt đầu bằng `d2a7a15cce964565`, ở `KenyaWashed/KenyaWashed.exe` và `kenyawashed.exe`. Chưa ai mở bản này trên dữ liệu thật.
+- Bản ngay trước và bản chép hai thư mục `data`: `D:\kenyawashed\backup\2026-12-27-truoc-dashboard`. Trong đó có ghi chú thật và key: không mở, không chép đi đâu.
 - Thay app thì dùng `_ai/skills/kiem-tra-va-build/thay-exe.ps1`, app phải đang tắt, chủ app phải đồng ý trước.
 
 ## Đã kiểm tra
@@ -39,5 +39,4 @@
 
 ## Việc tiếp theo
 
-- Thay file .exe cho chủ app khi chủ app đồng ý. Bản mới đã build: `D:\kenyawashed\cache\target\release\kenyawashed.exe`, sha256 bắt đầu bằng `d2a7a15cce964565`.
 - Gemini hoặc ChatGPT đánh giá các task. Hết `[BLOCKER]` thì Claude chuyển thư mục task vào `_ai/archive/`.
