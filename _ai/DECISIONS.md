@@ -2,6 +2,13 @@
 
 Mới nhất ở trên cùng. Mỗi mục ghi ngắn: chọn gì, vì sao, ngày nào. Quyết định bị thay thì sửa mục cũ thành "đã thay bằng ..." chứ không xoá.
 
+## Một file app, một thư mục data
+
+- Chọn: app của chủ app chỉ còn `kenyawashed.exe` và `data/` ở thư mục gốc. `setup.ps1` và `thay-exe.ps1` không còn ghi vào `KenyaWashed/`.
+- Vì sao: mỗi file `.exe` dùng thư mục `data` cạnh nó, nên hai file là hai bộ ghi chú không đồng bộ với nhau. Chủ app đồng ý ngày 2026-12-27.
+- `KenyaWashed/` vẫn còn trên máy, có thể có ghi chú thật và key. Chờ chủ app xem rồi mới chuyển vào `D:\kenyawashed\backup\`. AI không tự chuyển, không tự xoá. `.gitignore` và `_ai/RULES.md` vẫn chặn thư mục này.
+- Ngày: 2026-12-27
+
 ## Thông báo Windows
 
 - Chọn: thêm thư viện Rust chính thức `tauri-plugin-notification`. Giao diện gọi thẳng lệnh `plugin:notification|notify` của nó, không thêm gói npm và không thêm lệnh Tauri riêng.
@@ -76,7 +83,8 @@ Mới nhất ở trên cùng. Mỗi mục ghi ngắn: chọn gì, vì sao, ngày
 
 ## Chép dự phòng dữ liệu trước khi thay file .exe
 
-- Chọn: mỗi lần thay hai file `.exe` chủ app đang dùng, chép cả hai thư mục `data` vào `D:\kenyawashed\backup\<tên>\du-lieu` trước, bằng `_ai/skills/kiem-tra-va-build/thay-exe.ps1`. Script chỉ chép, đếm file và so mã băm, không mở nội dung.
+- Từ ngày 2026-12-27 chỉ còn một file `.exe` và một thư mục `data`, xem "Một file app, một thư mục data".
+- Chọn: mỗi lần thay file `.exe` chủ app đang dùng, chép thư mục `data` vào `D:\kenyawashed\backup\<tên>\du-lieu` trước, bằng `_ai/skills/kiem-tra-va-build/thay-exe.ps1`. Script chỉ chép, đếm file và so mã băm, không mở nội dung.
 - Vì sao: ngày 2026-12-24 chủ app dặn phải lưu lại dữ liệu đã viết trước khi cập nhật app.
 - Đây là ngoại lệ duy nhất của luật "không chép thư mục `data`" trong `_ai/RULES.md`. Ngoài việc này, luật đó giữ nguyên: không mở, không đọc, không chép đi nơi khác, không đưa vào git.
 - Bản chép có ghi chú thật và key. Nó chỉ nằm ở `D:\kenyawashed\backup\`. Bản cũ thì chủ app tự xoá khi không cần, AI không tự xoá.

@@ -2,7 +2,7 @@
 
 - Ngày: 2026-12-27. Người làm: Claude.
 - Nhánh git: `dashboard`, chưa đẩy lên, chưa gộp vào `main`.
-- Mười lăm task đang chờ Gemini hoặc ChatGPT đánh giá, xem `_ai/TASKS.md`. Năm task mới nhất làm theo `docs/superpowers/plans/2026-12-26-dashboard.md`.
+- Mười sáu task đang chờ Gemini hoặc ChatGPT đánh giá, xem `_ai/TASKS.md`. Năm task mới nhất làm theo `docs/superpowers/plans/2026-12-26-dashboard.md`.
 
 ## Đã xong lần này, đã có trong file .exe chủ app đang dùng
 
@@ -10,6 +10,10 @@
 - Người mới đặt được tên bộ não và nhận bộ não mẫu tiếng Anh, mỗi lần một bộ khác, xoá được bằng một nút. Người đang dùng giữ tên và dữ liệu cũ.
 - Dashboard: trợ lý ở cột trái (hôm nay, ngày mai, quá hạn, nhắc đặt vé), thanh hỏi bộ não ở dưới thay cho ô ghi, thanh ghi chú bên phải nhận hết việc của ô ghi.
 - Thông báo Windows mỗi sáng, mặc định tắt, bật ở Settings, mục Trợ lý.
+
+## Dọn chỗ để app, chưa commit
+
+- `setup.ps1`, `thay-exe.ps1` và tài liệu chỉ còn dùng `kenyawashed.exe` và `data/` ở thư mục gốc, xem `_ai/DECISIONS.md`. `KenyaWashed/` chờ chủ app xem ghi chú bên trong rồi mới chuyển vào backup.
 
 ## File .exe
 

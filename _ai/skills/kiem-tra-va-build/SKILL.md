@@ -30,7 +30,7 @@ npx tauri build --no-bundle
 
 - Lệnh này tự build lại `dist/`, rồi đặt file ở `D:\kenyawashed\cache\target\release\kenyawashed.exe`.
 - `--no-bundle` là không làm file cài. Cần file cài thì dùng `setup.bat -Installer`.
-- Chủ app cũng có thể bấm đúp `setup.bat`: script tự cài công cụ còn thiếu, build và chép file vào `KenyaWashed/`. Script xoá `D:\kenyawashed\temp` khi xong, nên đừng chạy khi AI khác đang làm.
+- Chủ app cũng có thể bấm đúp `setup.bat`: script tự cài công cụ còn thiếu, build và chép file thành `kenyawashed.exe` ở thư mục gốc. Script xoá `D:\kenyawashed\temp` khi xong, nên đừng chạy khi AI khác đang làm.
 
 ## Chạy thử app thật
 
@@ -49,13 +49,13 @@ Start-Process 'D:\kenyawashed\cache\target\release\kenyawashed.exe'
 
 - Chỉ làm khi mọi kiểm tra đã đạt và app thật đã chạy thử được.
 - App phải đang tắt. App đang mở thì không tự đóng app của chủ app: chờ, hoặc nhờ chủ app đóng.
-- Có hai file: `KenyaWashed/KenyaWashed.exe` và `kenyawashed.exe` ở thư mục gốc (bản cài). Mỗi file dùng thư mục `data` cạnh nó. Thay cả hai để chúng cùng phiên bản.
+- Chỉ có một file: `kenyawashed.exe` ở thư mục gốc, dùng thư mục `data` cạnh nó. Thư mục `KenyaWashed/` là chỗ cũ, script không đụng tới.
 - Dùng script, đừng chép tay:
 
 ```powershell
 powershell -File _ai/skills/kiem-tra-va-build/thay-exe.ps1 -Ten 2026-12-24-truoc-ten-viec
 ```
 
-- Script chép hai file `.exe` cũ và cả hai thư mục `data` vào `D:\kenyawashed\backup\<tên>`, so mã băm, rồi mới thay. Chủ app dặn phải lưu lại dữ liệu trước khi thay app, xem `_ai/DECISIONS.md`. Bước nào không khớp thì script dừng, chưa thay gì.
-- Ngoài script này thì vẫn không mở, không đọc, không chép hai thư mục `data`. Việc thay app không sửa gì trong đó, script tự kiểm điều này ở bước cuối.
-- Mã thoát 0 là xong. In ra "dữ liệu còn nguyên: True" cho cả hai thư mục thì mới báo là đã thay.
+- Script chép file `.exe` cũ và thư mục `data` vào `D:\kenyawashed\backup\<tên>`, so mã băm, rồi mới thay. Chủ app dặn phải lưu lại dữ liệu trước khi thay app, xem `_ai/DECISIONS.md`. Bước nào không khớp thì script dừng, chưa thay gì.
+- Ngoài script này thì vẫn không mở, không đọc, không chép thư mục `data` hay `KenyaWashed/data`. Việc thay app không sửa gì trong đó, script tự kiểm điều này ở bước cuối.
+- Mã thoát 0 là xong. In ra "dữ liệu còn nguyên sau khi thay .exe: True" thì mới báo là đã thay.

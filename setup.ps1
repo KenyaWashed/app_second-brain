@@ -13,7 +13,7 @@
          tools\BuildTools            Visual C++ Build Tools
          cache\npm, cache\target     bộ đệm npm và thư mục build
          temp                        file tạm trong lúc build (TEMP trỏ về đây)
-    4. Build app, chép file chạy vào thư mục KenyaWashed cạnh script này.
+    4. Build app, chép file chạy thành kenyawashed.exe cạnh script này.
     5. Dọn file tạm.
 
   Tuỳ chọn:
@@ -47,7 +47,8 @@ $BaseDir    = Split-Path $ProjectDir -Parent        # D:\kenyawashed
 $ToolsDir   = Join-Path $BaseDir 'tools'
 $CacheDir   = Join-Path $BaseDir 'cache'
 $TempDir    = Join-Path $BaseDir 'temp'
-$OutDir     = Join-Path $ProjectDir 'KenyaWashed'
+$AppExe     = Join-Path $ProjectDir 'kenyawashed.exe'   # dữ liệu nằm ở data\ cạnh file này
+$OldDataDir = Join-Path $ProjectDir 'KenyaWashed\data'  # chỗ các bản setup.ps1 cũ để dữ liệu
 $LogFile    = Join-Path $ProjectDir 'setup-log.txt'
 
 $RustupHome = Join-Path $ToolsDir 'rustup'
@@ -341,22 +342,15 @@ try {
         Pop-Location
     }
 
-    # Chép file chạy ra thư mục KenyaWashed cạnh script. Dữ liệu app nằm trong KenyaWashed\data.
+    # Chép file chạy ra cạnh script. Chỉ có một chỗ này, để không sinh ra hai bộ dữ liệu riêng.
     $exe = Join-Path $TargetDir 'release\kenyawashed.exe'
     if (-not (Test-Path $exe)) { throw "Build xong nhưng không thấy $exe" }
-    New-Item -ItemType Directory -Force -Path (Join-Path $OutDir 'data') | Out-Null
-    Copy-Item $exe (Join-Path $OutDir 'KenyaWashed.exe') -Force
-    Write-Ok "App: $OutDir\KenyaWashed.exe"
-    # Nếu máy đang dùng bản cài cũ (shortcut desktop trỏ tới kenyawashed.exe ở thư mục gốc) thì cập nhật luôn file đó, giữ nguyên dữ liệu trong data\.
-    $installedExe = Join-Path $ProjectDir 'kenyawashed.exe'
-    if (Test-Path $installedExe) {
-        try {
-            Copy-Item $exe $installedExe -Force
-            Write-Ok "Đã cập nhật bản cài cũ: $installedExe"
-        } catch {
-            Write-Warn "Không ghi đè được $installedExe (app đang mở?). Hãy đóng app rồi chạy lại setup.bat."
-        }
+    try {
+        Copy-Item $exe $AppExe -Force
+    } catch {
+        throw "Build xong nhưng không ghi đè được $AppExe (app đang mở?). Hãy đóng app rồi chạy lại setup.bat."
     }
+    Write-Ok "App: $AppExe"
     if ($Installer) {
         Get-ChildItem (Join-Path $TargetDir 'release\bundle\nsis') -Filter '*.exe' | ForEach-Object {
             Copy-Item $_.FullName $ProjectDir -Force
@@ -375,7 +369,11 @@ try {
     Write-Ok ("Ổ C: dùng thêm khoảng {0} GB trong lần chạy này" -f [math]::Max($usedC, 0))
 
     Write-Host ""
-    Write-Host "Xong. Mở app bằng: $OutDir\KenyaWashed.exe" -ForegroundColor Green
+    Write-Host "Xong. Mở app bằng: $AppExe" -ForegroundColor Green
+    # Máy cài bằng setup.ps1 cũ mà chưa có data\ thì app mới mở ra sẽ trống. Báo cách chuyển, không tự chuyển.
+    if ((Test-Path $OldDataDir) -and -not (Test-Path (Join-Path $ProjectDir 'data'))) {
+        Write-Warn "Ghi chú cũ của bạn đang ở $OldDataDir. Trước khi mở app, hãy chép cả thư mục đó ra $ProjectDir\data."
+    }
     Write-Info 'Lần sau sửa code, chỉ cần chạy lại setup.bat: công cụ có rồi thì script bỏ qua bước cài.'
 }
 catch {

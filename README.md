@@ -35,7 +35,9 @@ Press `/` to search. Press `Esc` on any other page to go back to the map. The su
 
 1. Put the source in `D:\kenyawashed\app_secondbrain`.
 2. Double-click `setup.bat`. The script checks the machine, prints a plan, waits for you to type `Y`, then installs what is missing (Rust, Node.js, Visual C++ Build Tools, WebView2) and builds the app.
-3. Open `KenyaWashed\KenyaWashed.exe`. Your data lives in `KenyaWashed\data`.
+3. Open `kenyawashed.exe` in the same folder. Your data lives in `data`, next to it.
+
+If you built the app with an older `setup.bat`, your notes are in `KenyaWashed\data`. Close the app and copy that folder to `data` before opening the new `kenyawashed.exe`. If you already have a `data` folder, do not overwrite it: the two folders hold separate notes.
 
 The first build takes about 10 to 20 minutes. To see what the machine is missing without installing anything: `setup.bat -CheckOnly`.
 

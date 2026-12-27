@@ -1,6 +1,6 @@
-﻿# Chép dự phòng rồi thay hai file .exe mà chủ app đang dùng bằng bản vừa build.
+﻿# Chép dự phòng rồi thay file .exe mà chủ app đang dùng bằng bản vừa build.
 # Cách dùng (app phải đang tắt):  powershell -File _ai/skills/kiem-tra-va-build/thay-exe.ps1 -Ten 2026-12-24-truoc-ten-viec
-# Script chép cả hai thư mục data vào thư mục dự phòng, vì chủ app dặn phải lưu lại dữ liệu trước khi thay app
+# Script chép thư mục data vào thư mục dự phòng, vì chủ app dặn phải lưu lại dữ liệu trước khi thay app
 # (xem _ai/DECISIONS.md). Nó không mở nội dung dữ liệu: chỉ chép, đếm file và so mã băm.
 # Bước nào không khớp thì dừng ngay, chưa thay file .exe nào.
 param([Parameter(Mandatory = $true)][string]$Ten)
@@ -10,11 +10,9 @@ $root = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot
 $new = 'D:\kenyawashed\cache\target\release\kenyawashed.exe'
 $dst = Join-Path 'D:\kenyawashed\backup' $Ten
 $targets = @(
-  @{ file = "$root\KenyaWashed\KenyaWashed.exe"; keep = "$dst\app-trong-thu-muc-KenyaWashed.exe" },
   @{ file = "$root\kenyawashed.exe"; keep = "$dst\app-o-thu-muc-goc.exe" }
 )
 $datas = @(
-  @{ from = "$root\KenyaWashed\data"; to = "$dst\du-lieu\KenyaWashed-data" },
   @{ from = "$root\data"; to = "$dst\du-lieu\data" }
 )
 
@@ -54,17 +52,16 @@ $note = @"
 Thư mục này được tạo ngày $(Get-Date -Format 'yyyy-MM-dd HH:mm'), ngay trước khi thay file .exe của app Kenyawashed second brain.
 
 Trong này có gì
-- app-trong-thu-muc-KenyaWashed.exe, app-o-thu-muc-goc.exe: hai file app cũ.
+- app-o-thu-muc-goc.exe: file app cũ.
 - du-lieu\data: bản chép thư mục data nằm cạnh kenyawashed.exe ở thư mục gốc.
-- du-lieu\KenyaWashed-data: bản chép thư mục data nằm trong thư mục KenyaWashed.
 
 Cần biết
-- Hai thư mục du-lieu có ghi chú thật và key AI của bạn. Đừng gửi cho ai.
+- Thư mục du-lieu có ghi chú thật và key AI của bạn. Đừng gửi cho ai.
 - Bản app mới không xoá và không đổi ghi chú. Bản chép này chỉ để phòng khi có chuyện.
 - Không cần nữa thì xoá cả thư mục này đi.
 
 Muốn quay lại bản app cũ
-- Đóng app. Chép app-trong-thu-muc-KenyaWashed.exe đè lên $root\KenyaWashed\KenyaWashed.exe, và app-o-thu-muc-goc.exe đè lên $root\kenyawashed.exe.
+- Đóng app. Chép app-o-thu-muc-goc.exe đè lên $root\kenyawashed.exe.
 
 Muốn lấy lại ghi chú như lúc chép
 - Đóng app. Chép mọi thứ trong du-lieu\data đè lên $root\data. Ghi chú viết sau lúc chép sẽ mất.
