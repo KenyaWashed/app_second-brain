@@ -22,7 +22,7 @@ interface StoreValue {
   upsert: (changed: Item[], undoLabel?: string, onUndo?: () => void) => Promise<void>;
   remove: (ids: string[], undoLabel?: string) => Promise<void>;
   replaceAll: (next: Item[], undoLabel?: string) => Promise<void>;
-  rewrite: (change: (items: Item[]) => Item[], undoLabel?: string) => Promise<void>;
+  rewrite: (change: (items: Item[]) => Item[], undoLabel?: string, onUndo?: () => void) => Promise<void>;
   reload: () => Promise<void>;
   undo: () => Promise<void>;
   dismissNotice: () => void;
@@ -205,10 +205,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   // Thay toàn bộ dữ liệu (nhập JSON, về dữ liệu mẫu).
   const replaceAll = useCallback((next: Item[], label?: string) => inTurn(() => commit(next, () => replaceAllItems(next), label)), [inTurn, commit]);
 
-  // Sửa cả danh sách theo một luật (xoá mẫu). Luật nhận danh sách lúc tới lượt, không phải lúc bấm nút.
-  const rewrite = useCallback((change: (items: Item[]) => Item[], label?: string) => inTurn(async () => {
+  // Sửa cả danh sách theo một luật (xoá mẫu, lệnh trong ghi chú). Luật nhận danh sách lúc tới lượt, không phải lúc bấm nút.
+  const rewrite = useCallback((change: (items: Item[]) => Item[], label?: string, onUndo?: () => void) => inTurn(async () => {
     const now = itemsRef.current, next = change(now);
-    await commit(next, () => saveChanges(now, next), label);
+    await commit(next, () => saveChanges(now, next), label, onUndo);
   }), [inTurn, commit]);
 
   // Quay lại bản trước lần sửa gần nhất.

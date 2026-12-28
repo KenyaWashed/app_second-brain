@@ -10,7 +10,7 @@ Thư mục `src/modules/map/`. Class CSS có tiền tố `map-`.
 - `GroupPanel.tsx`: bảng của nhóm đang mở. Mỗi việc một dòng, việc đang chọn mở ra tóm tắt, thẻ, link, nút đổi trạng thái và ô deadline (News thì là nút đánh dấu đã đọc). Đổi sang Xong thì việc rời bản đồ và rời bảng, thông báo nói rõ điều đó.
 - `MapBackdrop.tsx`: chỉ cảnh 3D, làm hình cho trang giới thiệu. Luôn vẽ một bộ não mẫu mới, không đọc dữ liệu trong máy.
 - `SampleNotice.tsx`: dòng "Đây là bộ não mẫu" và nút xoá mẫu.
-- `NotesPanel.tsx`: thanh ghi chú bên phải, chỗ thêm mới duy nhất ở Dashboard. Mỗi dòng một ý, ngừng gõ thì AI (hoặc từ khoá) gợi ý chỗ xếp. `NoteHint.tsx`: một gợi ý, bấm "Sửa" thì đổi được tên, nhánh, project, loại, chủ đề, tóm tắt trước khi thêm. `notes.ts`: phần tính toán, có test. `notesAi.ts`: `planNotes` hỏi một câu cho cả loạt dòng thường, `planLink` đọc trang rồi hỏi riêng cho dòng có link.
+- `NotesPanel.tsx`: thanh ghi chú bên phải, chỗ thêm mới duy nhất ở Dashboard. Mỗi dòng một ý, ngừng gõ thì AI (hoặc từ khoá) gợi ý chỗ xếp. `NoteHint.tsx`: một gợi ý, bấm "Sửa" thì đổi được tên, nhánh, project, loại, chủ đề, tóm tắt trước khi thêm. `notes.ts`: phần tính toán, có test. `notesAi.ts`: `planNotes` hỏi một câu cho cả loạt dòng thường, `planLink` đọc trang rồi hỏi riêng cho dòng có link. `noteJobs.ts`: lệnh sửa bộ não và nghĩ cùng. `noteEdits.ts`: áp dụng và hoàn tác lệnh. `NoteCards.tsx`: thẻ xem trước, thẻ kết quả, thẻ nghĩ cùng.
 - `UsageBox.tsx`: ô nhỏ ở góc dưới phải, số token các AI đã dùng tính theo M (class `map-tokens`).
 - `en.ts`: bản tiếng Anh cho chữ của Dashboard. `MapView.tsx` và `scene/graph.ts` nạp nó. Chữ trong cảnh 3D (tên khung, tên nhóm giả, dòng trạng thái) được dịch lúc `buildGraph` chạy.
 - `useGraph.ts`: dựng bố cục từ dữ liệu và danh sách AI đang nối. Chỉ `MapView` dùng.
@@ -54,6 +54,9 @@ Trong `scene/`:
 - Từ 1100px, mở một project thì bảng của nó thay chỗ ghi chú trong `.map-right`, ô token luôn ở đáy cột đó. Hẹp hơn thì `.map-right` là `display: contents`, bảng tự đứng trên bản đồ.
 - Thanh hỏi rộng tối đa 700px, đứng giữa hai cột nhờ `padding` của `.map-hud`. Máy quay chừa chỗ theo chiều cao của thanh hỏi lúc không có thẻ (`rest` trong `MapView.tsx`).
 - Gợi ý và việc đọc của ô ghi chú nằm ngoài component (`hints`, `seen`, `scan` trong `NotesPanel.tsx`), nên mở nhóm hay sang trang khác rồi quay lại không hỏi AI lại, và mỗi lúc chỉ có một lượt đọc. Chữ đang ghi và các dòng đã đọc nằm ở localStorage, khoá `kw-map-notes-v1`. Mỗi lượt đọc tối đa 6 dòng, chưa nối AI thì `planByKeywords`. Gợi ý xong được lưu vào localStorage cùng ghi chú.
+- Dòng là lệnh hay ý nghĩ dở: `planNotes` chỉ nhận ra nó (`jobs`), rồi `follow` trong `NotesPanel.tsx` hỏi thêm một câu bằng `noteJobs.ts`. AI có thể trả nhiều điều kiện cho một lệnh ("hôm nay hoặc hôm qua"), `finds` giữ hết. `pickItems` chọn mục gửi đi: lệnh có nói ngày thì mọi mục đúng ngày đều có mặt, chữ chỉ xếp thứ tự. `readEdit` đòi câu "say" ở cuối, thiếu là câu trả lời bị cắt nên không tự làm.
+- `noteEdits.ts` sửa bộ não (`applyOps`), quyết định có phải hỏi trước không (`whyAsk`) và hoàn tác (`revertChanges`). Nút Hoàn tác trên thẻ chỉ trả lại các mục của lệnh đó, khác với nút ở Toast là quay cả kho về trước lần sửa gần nhất. Lệnh chỉ tự chạy khi thanh ghi chú đang hiện và dòng còn nguyên trong ô.
+- Lệnh chạy xong thì dòng bị quên khỏi `seen`, để hôm sau viết lại đúng câu đó vẫn chạy. Lệnh bị hoàn tác thì dòng về ô kèm bản xem trước và nằm trong `seen`, để không tự chạy lại.
 - Dòng AI bỏ qua (tiêu đề, câu chào) nằm trong trường `skipped` của `kw-map-notes-v1`, hiện mờ với nút "Vẫn thêm". Khi thêm một dòng, chữ người dùng viết không được mất: `summaryOf` trong `notes.ts` giữ nó ở tóm tắt, đủ cả dòng dài (chỉ câu gửi AI mới cắt ở 300 chữ). Bấm Hoàn tác thì `putBack` đưa các dòng về lại ô ghi chú, dù đang ở trang nào.
 - Khung vàng quanh nguồn là thẻ HTML (`scene/sources.ts`), không phải hình 3D. Chỉ mục AI nhắc tới bằng số mới có khung. Các nguồn chung một khung nhánh thì máy quay bay tới đó, khác nhau thì về toàn cảnh.
 - Khi một nhóm mở, mọi thứ khác mờ đi trong shader: mỗi hình mang số thứ tự nhóm của nó (`own`), hàm `calm` trong `shaders.ts` so với `uOpen`. Thêm loại hình mới thì phải ghi `own`.
@@ -78,4 +81,4 @@ Trong `scene/`:
 
 ## Test
 
-`tests/map-graph.test.ts` cho `graph.ts`, `tests/map-spot.test.ts` cho `spot.ts`, `tests/map-notes.test.ts` cho `notes.ts`, `tests/brain-search.test.ts` cho phần tìm và hỏi ở `core`. Phần vẽ thì xem bằng ảnh, theo `_ai/skills/chup-man-hinh/SKILL.md`.
+`tests/map-graph.test.ts` cho `graph.ts`, `tests/map-spot.test.ts` cho `spot.ts`, `tests/map-notes.test.ts` cho `notes.ts`, `tests/note-jobs.test.ts` cho `noteJobs.ts` và `noteEdits.ts`, `tests/brain-search.test.ts` cho phần tìm và hỏi ở `core`. Phần vẽ thì xem bằng ảnh, theo `_ai/skills/chup-man-hinh/SKILL.md`.

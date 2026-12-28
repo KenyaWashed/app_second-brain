@@ -4,6 +4,8 @@
 import { t } from "../../core/i18n";
 import { findLink } from "../../core/routing";
 import type { Brain, RouteResult } from "../../core/types";
+import { readPlanSaved, type Plan } from "./noteEdits";
+import type { Talk, Turn } from "./noteJobs";
 
 export const NOTES_KEY = "kw-map-notes-v1"; // khoá localStorage: chữ đang ghi và ô đang mở hay thu gọn
 export const SCAN_AFTER = 4000; // ngừng gõ chừng này mili giây thì đọc các dòng đã viết xong
@@ -13,11 +15,15 @@ const SHORTEST = 4; // dòng ngắn hơn thì chưa thành ý
 export const MOST_TEXT = 20000; // ô ghi chú nhận tối đa chừng này chữ
 const MOST_SEEN = 300; // nhớ chừng này dòng đã đọc, để mở lại app không hỏi AI lại
 
+/** Thẻ của một dòng không phải gợi ý thêm mục: lệnh sửa bộ não chờ bấm, hoặc cuộc nghĩ cùng AI. */
+export type Card = { kind: "plan"; plan: Plan } | { kind: "think"; talk: Talk };
+
 export interface NotesState {
   text: string;
   open: boolean;
   seen: string[]; // các dòng đã được đọc hoặc đã bị bỏ: không tự đọc lại, kể cả sau khi mở lại app
   hints: Record<string, RouteResult>; // gợi ý đã có cho từng dòng: mở lại app vẫn còn, không tốn token hỏi lại
+  cards: Record<string, Card>; // lệnh đang chờ bấm và cuộc nghĩ dở của từng dòng
   skipped: string[]; // các dòng AI coi là tiêu đề hay câu chào: vẫn hiện để người dùng thêm được nếu AI hiểu sai
   size: number; // chiều cao ô chữ, người dùng kéo thanh ngăn để chia chỗ với danh sách gợi ý
 }
@@ -31,16 +37,16 @@ export function readNotes(raw: string | null): NotesState {
   try {
     const saved: unknown = raw ? JSON.parse(raw) : null;
     if (saved && typeof saved === "object") {
-      const { text, open, seen, hints, skipped, size } = saved as Record<string, unknown>;
+      const { text, open, seen, hints, cards, skipped, size } = saved as Record<string, unknown>;
       return {
         text: typeof text === "string" ? Array.from(text).slice(0, MOST_TEXT).join("") : "", open: open !== false,
-        seen: readLines(seen), hints: readHints(hints), skipped: readLines(skipped), size: fitSize(size),
+        seen: readLines(seen), hints: readHints(hints), cards: readCards(cards), skipped: readLines(skipped), size: fitSize(size),
       };
     }
   } catch {
     // chữ lưu hỏng thì coi như chưa có
   }
-  return { text: "", open: true, seen: [], hints: {}, skipped: [], size: SIZE.usual };
+  return { text: "", open: true, seen: [], hints: {}, cards: {}, skipped: [], size: SIZE.usual };
 }
 
 const readLines = (raw: unknown): string[] => (Array.isArray(raw) ? raw.filter((s): s is string => typeof s === "string").slice(-MOST_SEEN) : []);
@@ -50,16 +56,45 @@ function readHints(raw: unknown): Record<string, RouteResult> {
   const out: Record<string, RouteResult> = {};
   if (!raw || typeof raw !== "object") return out;
   for (const [line, v] of Object.entries(raw as Record<string, unknown>).slice(-MOST_SEEN)) {
-    const r = v as Partial<RouteResult> | null;
-    if (r && typeof r.title === "string" && (r.target === "node" || r.target === "news") && (r.type === "Việc" || r.type === "Ý tưởng") && typeof r.by === "string") {
-      out[line] = { ...r, confidence: Number(r.confidence) || 0, why: typeof r.why === "string" ? r.why : "" } as RouteResult;
-    }
+    const route = readRoute(v);
+    if (route) out[line] = route;
   }
   return out;
 }
 
+function readRoute(raw: unknown): RouteResult | null {
+  const r = raw as Partial<RouteResult> | null;
+  if (!r || typeof r.title !== "string" || (r.target !== "node" && r.target !== "news") || (r.type !== "Việc" && r.type !== "Ý tưởng") || typeof r.by !== "string") return null;
+  return { ...r, confidence: Number(r.confidence) || 0, why: typeof r.why === "string" ? r.why : "" } as RouteResult;
+}
+
+function readCards(raw: unknown): Record<string, Card> {
+  const out: Record<string, Card> = {};
+  if (!raw || typeof raw !== "object") return out;
+  for (const [line, v] of Object.entries(raw as Record<string, { kind?: unknown; plan?: unknown; talk?: unknown } | null>).slice(-MOST_SEEN)) {
+    const plan = v?.kind === "plan" ? readPlanSaved(v.plan) : null, talk = v?.kind === "think" ? readTalk(v.talk) : null;
+    if (plan) out[line] = { kind: "plan", plan };
+    else if (talk) out[line] = { kind: "think", talk };
+  }
+  return out;
+}
+
+function readTalk(raw: unknown): Talk | null {
+  const talk = raw as Partial<Talk> | null;
+  if (!talk || typeof talk.by !== "string" || !Array.isArray(talk.turns)) return null;
+  const words = (v: unknown) => (typeof v === "string" ? v : "");
+  const turns = (talk.turns as (Partial<Turn> | null)[]).map((turn): Turn => ({
+    ...(words(turn?.you) && { you: words(turn?.you) }), say: words(turn?.say), ask: words(turn?.ask),
+    ideas: (Array.isArray(turn?.ideas) ? turn.ideas : []).flatMap((idea) => {
+      const route = readRoute(idea?.route);
+      return route ? [{ route, ...(idea.added === true && { added: true }) }] : [];
+    }),
+  }));
+  return turns.length ? { by: talk.by, turns } : null;
+}
+
 /** Gợi ý để lưu lại: chỉ giữ gợi ý của dòng còn nằm trong ghi chú. */
-export function hintsToKeep(text: string, hints: Iterable<[string, RouteResult]>): Record<string, RouteResult> {
+export function hintsToKeep<T>(text: string, hints: Iterable<[string, T]>): Record<string, T> {
   const here = new Set(noteLines(text));
   return Object.fromEntries([...hints].filter(([line]) => here.has(line)).slice(-MOST_SEEN));
 }

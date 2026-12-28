@@ -12,9 +12,10 @@ interface Props {
   onChange: (route: RouteResult) => void;
   onAdd: () => void;
   onSkip: () => void;
+  onThink?: () => void; // thiếu khi chưa nối AI hoặc AI đang bận
 }
 
-export default function NoteHint({ route, onChange, onAdd, onSkip }: Props) {
+export default function NoteHint({ route, onChange, onAdd, onSkip, onThink }: Props) {
   const { brain } = useStore();
   const [editing, setEditing] = useState(false);
   const isNews = route.target === "news", isTask = !isNews && route.type === "Việc";
@@ -36,6 +37,7 @@ export default function NoteHint({ route, onChange, onAdd, onSkip }: Props) {
       <div className="map-notes-acts">
         <button type="button" className="pri" disabled={!route.title.trim()} onClick={onAdd}>{t("Thêm")}</button>
         <button type="button" aria-expanded={editing} onClick={() => setEditing(!editing)}>{editing ? t("Thu gọn") : t("Sửa")}</button>
+        {onThink && <button type="button" onClick={onThink}>{t("Nghĩ thêm")}</button>}
         <button type="button" onClick={onSkip}>{t("Bỏ")}</button>
       </div>
     </>

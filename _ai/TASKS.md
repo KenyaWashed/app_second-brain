@@ -21,4 +21,5 @@ Task xong thì chuyển thư mục vào `_ai/archive/` và xoá dòng ở đây.
 | TASK-tro-ly | Trợ lý bên trái Dashboard | Claude | chờ đánh giá |
 | TASK-hoi-bo-nao | Thanh hỏi bộ não, thanh ghi chú nhận việc của ô ghi cũ | Claude | chờ đánh giá |
 | TASK-thong-bao-windows | Thông báo Windows mỗi sáng | Claude | chờ đánh giá |
+| TASK-ghi-chu-ra-lenh-va-nghi-cung | Ghi chú biết sửa bộ não theo lệnh và nghĩ cùng người dùng | Claude | chờ đánh giá |
 | TASK-mot-cho-de-app | Một file app và một thư mục data ở thư mục gốc | Claude | chờ đánh giá |

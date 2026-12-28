@@ -999,6 +999,8 @@
 
 .map-notes-status button,
 .map-notes-acts button,
+.map-notes-ideas button,
+.map-notes-reply button,
 .map-notes-all {
   flex-shrink: 0;
   min-height: 30px;
@@ -1074,8 +1076,71 @@
 
 .map-notes-acts {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 6px;
+}
+
+/* Các mục một lệnh đã đổi hay sắp đổi, và các ý AI đưa ra. */
+.map-notes-changes,
+.map-notes-ideas {
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+  padding-left: 10px;
+  border-left: 1px solid var(--line-strong);
+}
+
+.map-notes-changes li,
+.map-notes-ideas li {
+  display: grid;
+  gap: 2px;
+}
+
+.map-notes-ideas li {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 10px;
+}
+
+.map-notes-ideas li span {
+  grid-column: 1;
+}
+
+.map-notes-ideas li button {
+  grid-area: 1 / 2 / span 2;
+}
+
+.map-notes-changes b,
+.map-notes-ideas b {
+  font-size: 13px;
+}
+
+.map-notes-turn {
+  display: grid;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.map-notes-turn p {
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.map-notes-turn .is-ask {
+  font-weight: 500;
+}
+
+.map-notes-reply {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.map-notes-reply .field {
+  flex: 1;
+  min-width: 0;
 }
 
 .map-notes-all {

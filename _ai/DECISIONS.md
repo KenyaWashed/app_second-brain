@@ -2,6 +2,15 @@
 
 Mới nhất ở trên cùng. Mỗi mục ghi ngắn: chọn gì, vì sao, ngày nào. Quyết định bị thay thì sửa mục cũ thành "đã thay bằng ..." chứ không xoá.
 
+## Ghi chú ra lệnh và nghĩ cùng
+
+- Chọn: dòng ghi chú là lệnh thì AI sửa bộ não. Lệnh rõ thì làm luôn, có thẻ kết quả và nút Hoàn tác. Có xoá, có gộp, đổi hơn 10 mục, AI chưa chắc, hoặc còn mục chưa xét thì hiện bản xem trước và chờ bấm. Ý do AI tự nghĩ ra thì luôn chờ bấm.
+- Vì sao: chủ app ghi "dời hết task hôm nay sang mai" mà app chỉ gợi ý thêm một task mang tên đó. Chủ app chọn mức này ngày 2026-12-27. Nó thay cho luật cũ "bấm Thêm mới vào bộ não" của mục "Ô ghi chú trên bản đồ", chỉ với dòng là lệnh.
+- Token: câu hỏi đầu vẫn chung cho cả loạt và không gửi nội dung task. Dòng là lệnh hay ý nghĩ dở thì hỏi thêm một câu, chỉ kèm các mục liên quan (lệnh tối đa 40 mục và 10 project).
+- Trường mới trong khoá `kw-map-notes-v1`: `cards` (lệnh chờ bấm và cuộc nghĩ dở của từng dòng). Bản lưu cũ không có thì coi như trống. Không đổi bảng SQLite hay lệnh Tauri.
+- Lệnh không sửa nhánh, không sửa bài trong News, không xoá project.
+- Ngày: 2026-12-27
+
 ## Một file app, một thư mục data
 
 - Chọn: app của chủ app chỉ còn `kenyawashed.exe` và `data/` ở thư mục gốc. `setup.ps1` và `thay-exe.ps1` không còn ghi vào `KenyaWashed/`.
